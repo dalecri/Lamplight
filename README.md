@@ -14,14 +14,14 @@ Samples are added once to an empty browser library. Existing personal libraries 
 
 - **Import EPUBs** from the device's file picker. Cover art, metadata, chapter list, and word stream are all extracted client-side (via `epub.js` + `JSZip`) and stored locally.
 - **RSVP reading mode** — flashes words at a configurable speed (words per minute), with adjustable chunk size (1–3 words), a focus-marker style (highlight / notch / underline) on the optimal recognition point of each word, scrub-to-rewind while paused, and double-tap-to-seek ±10 words while playing.
-- **Normal reading mode** — paginated (swipe) or continuous scroll, with page-turn animations (fade / flip / slide), adjustable font, size, and text alignment, and a drop cap + chapter counter on chapter openings.
+- **Normal reading mode** — laid out like a book: indented paragraphs, short lines, and two facing pages when the screen is wide enough. A chapter is poured into CSS columns and each column is a page (`makePager`), so lines are never cut or skipped. Pages turn under your finger (flip, slide or fade), or the whole book scrolls. Every chapter opens on its own page with the picture and lettering from the book's spine. The room comes along: the light falls on the paper (tap it to switch it off), and the cat trots along the shelf as you read. **Aa → Show the room** hides all of it.
 - **Four built-in reading themes** (Night, Lamplight, Day, Campfire) each pairing a color palette with an animated "sky" (stars, clouds, campfire, or a pull-cord lamp), plus nine additional flat-color palettes ("More colors"). Every theme's interactive fixture (moon/sun/lamp/fire) can be press-and-pulled like a real fixture for a bit of tactile delight.
-- **Reading stats** (the flame, top right) — today's words against your goal, a daily streak, the week and the month, all derived from a local activity log.
+- **Reading stats** (the flame, top right) — today's words against your goal, a daily streak, the week and the month, all derived from a local activity log. Pages count too, if you stay on them long enough to have read them.
 - **Shelf** — one dock at the bottom: add a book, continue the one you're reading, and change the room. Tap a book to open it, hold it for its card (rename, change spine, delete). When there are too many books for one shelf, up to three appear.
 - **Spines** — a book whose title is in `SPINE_LOOKS` wears that design. Any other book without a cover gets one made for it, and **Change spine → Shuffle** makes more. The designs come from the Digital Bookshelf widget.
 - **Cats** — one lives on the shelf under each light, and sits on your place in the book while you're paused. Tap it to wake it. Tap the lamp, moon, sun or fire and the lights go out.
 - **Room sounds** — rain, crickets, sea or fire to match the light. They are made in code (`buildSound`), so there are no sound files.
-- **Highlights** — hold a word on a page. They are listed in Contents.
+- **Highlights** — hold a word on a page. Tap a highlight to remove or copy it. They are listed in Contents.
 - Each book opens the way you last read it: speed reading or pages.
 - **Sleep timer** with preset durations (15/30/45/60 min) that pauses playback when it elapses.
 - **A one-time onboarding flow** that walks through typeface, text size, a real timed reading-speed calibration (not a guess), reading theme, and an optional set of curated starter books.
@@ -45,7 +45,7 @@ Everything lives in a single `index.html`. No build step, no bundler. All third-
 
 ## Key files/sections to know if you're editing this
 
-- `KNOBS` (top of the script) — the easy settings: how long the cat stays up, cat size, light pixel size, how dark lights-out is, sound volume, most shelves, shelf wood colours.
+- `KNOBS` (top of the script) — the easy settings: how long the cat stays up, cat size, light pixel size, how dark lights-out is, sound volume, most shelves, shelf wood colours, and for pages: line length, line height, light strength and turning speed.
 - `SPINE_LOOKS` — one line per book spine: colours, lettering, pattern and little picture.
 - `CATS` — the pixel cats and which light each one lives under.
 - The interface pieces (`Sheet`, `Seg`, `Toggle`, `Slide`, `PixelIcon`) sit just above `App`, and the screens built from them are under the `SCREENS` heading inside it. Their styles are under `INTERFACE` in the `<style>` block.
