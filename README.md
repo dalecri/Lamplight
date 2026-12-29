@@ -6,7 +6,7 @@ A calm, single-file EPUB reader built around RSVP (Rapid Serial Visual Presentat
 
 Web visitors land directly on the shelf with three bundled classics: **Frankenstein**, **A Christmas Carol**, and **Dracula**. Both normal and RSVP reading work immediately, without an upload or external download. The texts and their Project Gutenberg notices are retained in `books-data.js`.
 
-Samples are added once to an empty browser library. Existing personal libraries are left alone, progress persists normally, and deleted samples stay deleted. **Reading Stats → Restore sample books** (or **Try sample books** on an empty shelf) restores missing titles without resetting existing progress. Native Capacitor builds retain their onboarding flow and optional book selection. Web users can still access setup through **Reading Stats → Replay intro**.
+Samples are added once to an empty browser library. Existing personal libraries are left alone, progress persists normally, and deleted samples stay deleted. **Your room (the light button) → Restore sample books** (or **Try sample books** on an empty shelf) restores missing titles without resetting existing progress. Native Capacitor builds retain their onboarding flow and optional book selection. Web users can still access setup through **Your room → Replay intro**.
 
 ## What it does
 
@@ -14,17 +14,22 @@ Samples are added once to an empty browser library. Existing personal libraries 
 - **RSVP reading mode** — flashes words at a configurable speed (words per minute), with adjustable chunk size (1–3 words), a focus-marker style (highlight / notch / underline) on the optimal recognition point of each word, scrub-to-rewind while paused, and double-tap-to-seek ±10 words while playing.
 - **Normal reading mode** — paginated (swipe) or continuous scroll, with page-turn animations (fade / flip / slide), adjustable font, size, and text alignment, and a drop cap + chapter counter on chapter openings.
 - **Four built-in reading themes** (Night, Lamplight, Day, Campfire) each pairing a color palette with an animated "sky" (stars, clouds, campfire, or a pull-cord lamp), plus nine additional flat-color palettes ("More colors"). Every theme's interactive fixture (moon/sun/lamp/fire) can be press-and-pulled like a real fixture for a bit of tactile delight.
-- **Reading stats** — lifetime words read, a daily streak, and a 7-day words/wpm chart, all derived from a local activity log.
+- **Reading stats** (the flame, top right) — today's words against your goal, a daily streak, the week and the month, all derived from a local activity log.
+- **Shelf** — one dock at the bottom: add a book, continue the one you're reading, and change the room. Tap a book to open it, hold it for its card (rename, change spine, delete). When there are too many books for one shelf, up to three appear.
+- **Spines** — a book whose title is in `SPINE_LOOKS` wears that design. Any other book without a cover gets one made for it, and **Change spine → Shuffle** makes more. The designs come from the Digital Bookshelf widget.
+- **Cats** — one lives on the shelf under each light, and sits on your place in the book while you're paused. Tap it to wake it. Tap the lamp, moon, sun or fire and the lights go out.
+- **Room sounds** — rain, crickets, sea or fire to match the light. They are made in code (`buildSound`), so there are no sound files.
+- **Highlights** — hold a word on a page. They are listed in Contents.
+- Each book opens the way you last read it: speed reading or pages.
 - **Sleep timer** with preset durations (15/30/45/60 min) that pauses playback when it elapses.
 - **A one-time onboarding flow** that walks through typeface, text size, a real timed reading-speed calibration (not a guess), reading theme, and an optional set of curated starter books.
-- **Cross-device progress sync** via manual JSON export/import (title + author + progress only — no book text leaves the device).
-- **Small-screen landscape handling**: on a small phone turned sideways, the moon/sun/lamp/fire art hides (a small "tip" of moon/sun still peeks through; lamp/fire fixtures fully hide) while their light beam stays, and the speed slider collapses into a compact vertical rail on one edge instead of a wide horizontal bar.
+- **Small-screen landscape**: on a phone turned sideways the speed ruler and the play buttons sit side by side.
 
 ## Architecture
 
 Everything lives in a single `index.html`. No build step, no bundler. All third-party dependencies are vendored locally (`vendor/`, `fonts/`, `fonts.css`) — nothing loads from a CDN at runtime, so the app works fully offline once the folder is served.
 
-- **UI**: React 18 (vendored UMD build, `vendor/react.production.min.js` + `vendor/react-dom.production.min.js`) written entirely as `React.createElement(...)` calls — there's no JSX transpilation step, so components are plain functions returning nested `createElement` trees. Styling is Tailwind via the vendored play-CDN script (`vendor/tailwind.js`, does its JIT compilation in-browser same as before, just loaded from disk instead of `cdn.tailwindcss.com`), plus a `<style>` block for anything Tailwind can't express (custom keyframes, `::first-letter` drop caps, slider thumbs, etc.). Fonts (Fraunces, Inter, IBM Plex Mono, Lexend, Atkinson Hyperlegible, OpenDyslexic) are self-hosted woff2/woff files under `fonts/`, referenced from `fonts.css`.
+- **UI**: React 18 (vendored UMD build, `vendor/react.production.min.js` + `vendor/react-dom.production.min.js`) written entirely as `React.createElement(...)` calls — there's no JSX transpilation step, so components are plain functions returning nested `createElement` trees. Styling is Tailwind via the vendored play-CDN script (`vendor/tailwind.js`, does its JIT compilation in-browser same as before, just loaded from disk instead of `cdn.tailwindcss.com`), plus a `<style>` block for anything Tailwind can't express (custom keyframes, `::first-letter` drop caps, slider thumbs, etc.). Fonts (Fraunces, Inter, IBM Plex Mono, Lexend, Atkinson Hyperlegible, OpenDyslexic, and twelve display faces for the book spines) are self-hosted woff2/woff files under `fonts/`, referenced from `fonts.css`.
 - **EPUB parsing**: `epub.js` (via a global `window.ePub`) reads spine items, extracts plain text per chapter, strips `<style>`/`<script>` tags, splits it into a flat word array (with a special `PARA_BREAK` sentinel marking paragraph boundaries), and pulls chapter titles from the parsed navigation/TOC matched against spine hrefs.
 - **State**: one big function component (`App`). No external state library — everything is `useState`/`useEffect`/`useRef`, with a handful of module-level pure helper functions above the component (word-timing math, color math, template/theme lookups, etc.).
 - **Persistence**: two local stores, both scoped entirely to the browser/WebView:
@@ -34,12 +39,16 @@ Everything lives in a single `index.html`. No build step, no bundler. All third-
 
 ## Key files/sections to know if you're editing this
 
+- `KNOBS` (top of the script) — the easy settings: how long the cat stays up, cat size, light pixel size, how dark lights-out is, sound volume, most shelves, shelf wood colours.
+- `SPINE_LOOKS` — one line per book spine: colours, lettering, pattern and little picture.
+- `CATS` — the pixel cats and which light each one lives under.
+- The interface pieces (`Sheet`, `Seg`, `Toggle`, `Slide`, `PixelIcon`) sit just above `App`, and the screens built from them are under the `SCREENS` heading inside it. Their styles are under `INTERFACE` in the `<style>` block.
+
 - `THEMES` — the six font-family options (Serif/Mono/Sans/Lexend/Atkinson/Dyslexic) shown in the font picker.
 - `READING_PRESETS` / `READING_EXTRAS` — the reading color themes. Presets pair a palette with a "sky" (animated background scene); extras are palette-only and reuse whatever sky is already active.
 - `readingThemeTokens()` — turns one theme object into the full token set a component actually consumes (`bg`, `ink`, `pivot`, `chip`, `panel`, etc.). If you add a new theme, you only need `bg`/`ink`/`accent`/`sky` — this function derives the rest.
 - `renderRichSegment()` — turns the flat word array back into paragraphs/headings for normal reading mode (drop caps, chapter counters, paragraph breaks).
 - `getRsvpChunk()` / `rsvpWordDelay()` — the RSVP timing engine: how many words to flash together, and how long to hold each one (punctuation and word length both adjust the hold time).
-- App-level `const`s defined just before the final `return` (e.g. `fontSection`, `sizeSection`, `speedTrackContent`, the `rsvp*Btn`s) — reusable pieces of the Customize panel and RSVP footer, shared between the RSVP and normal-reading layouts so the same JSX isn't duplicated per layout.
 
 ## Local development
 
