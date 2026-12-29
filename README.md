@@ -25,6 +25,10 @@ Samples are added once to an empty browser library. Existing personal libraries 
 - **A one-time onboarding flow** that walks through typeface, text size, a real timed reading-speed calibration (not a guess), reading theme, and an optional set of curated starter books.
 - **Small-screen landscape**: on a phone turned sideways the speed ruler and the play buttons sit side by side.
 
+## The promo page
+
+`about/` is the page that introduces Lamplight, live at [heycristobal.com/Lamplight/about/](https://heycristobal.com/Lamplight/about/). It is one file, `about/index.html`, and borrows the app's fonts and icon. The headline, first light, reading speed and shelf books are in `KNOBS` at the top; the rest of the words are plain HTML under "THE PAGE". The lamp, cats, spines and sounds are copies of the app's, so a change to them in the app does not reach this page by itself. `app-screen.webp` is the picture in the tablet and `share.jpg` is the picture people see when the link is shared.
+
 ## Architecture
 
 Everything lives in a single `index.html`. No build step, no bundler. All third-party dependencies are vendored locally (`vendor/`, `fonts/`, `fonts.css`) — nothing loads from a CDN at runtime, so the app works fully offline once the folder is served.

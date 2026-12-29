@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en" data-light="lamp">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lamplight reading app</title>
+<meta name="description" content="Lamplight is a cozy reading app for the books you already have. One word at a time, or a page at a time.">
+<meta name="theme-color" content="#f3ede0">
+<link rel="canonical" href="https://heycristobal.com/Lamplight/about/">
+<!-- What people see when the link is shared. The picture is share.jpg, beside this file -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heycristobal.com/Lamplight/about/">
+<meta property="og:title" content="Lamplight, a calmer way to read">
+<meta property="og:description" content="A cozy reading app for the books you already have.">
+<meta property="og:image" content="https://heycristobal.com/Lamplight/about/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon-180.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<!-- The lettering is shared with the app, so there is nothing extra to download -->
+<link rel="stylesheet" href="../fonts.css">
+
+<script>
+// ============================================================================
+// THE EASY THINGS TO CHANGE
+// The rest of the page's words are plain HTML, further down under "THE PAGE".
+// ============================================================================
+const KNOBS = {
+  app: '../',              // where every "Open Lamplight" button goes
+  firstLight: 'lamp',      // the light people see first: lamp, stars, clouds or campfire
+  headline: [              // the big words take turns, one word at a time. The first one stays
+    'A calmer way to read.',
+    'One word at a time.',
+    'Or a page at a time.'
+  ],
+  headlineSpeed: 260,      // how long each word of the headline shows (1000 = one second)
+  headlineRest: 2600,      // how long a finished headline stays before the next one
+  readingSpeed: 300,       // words a minute when the reading demo starts (100 to 800)
+  soundVolume: 0.5,        // 0 is silent, 1 is loud
+  catNapSeconds: 14,       // how long a cat stays up after you wake it
+  shelf: [                 // the books on the big shelf, all old enough to be free to use
+    ['Dracula', 'Bram Stoker'], ['Anne of Green Gables', 'L. M. Montgomery'], ['Frankenstein', 'Mary Shelley'], ['Moby-Dick', 'Herman Melville'],
+    ['Jane Eyre', 'Charlotte Brontë'], ['A Christmas Carol in Prose', 'Charles Dickens'], ['The Time Machine', 'H. G. Wells'], ['Emma', 'Jane Austen'],
+    ['Treasure Island', 'Robert Louis Stevenson'], ['Wuthering Heights', 'Emily Brontë'], ['Les Misérables', 'Victor Hugo'], ['The Secret Garden', 'Frances Hodgson Burnett'],
+    ['Middlemarch', 'George Eliot'], ['Don Quijote', 'Miguel de Cervantes'], ['Little Women', 'Louisa May Alcott'], ['The Odyssey', 'Homer'],
+    ['Pride and Prejudice', 'Jane Austen'], ['Persuasion', 'Jane Austen'], ['Walden', 'Henry David Thoreau'], ['The Jungle Book', 'Rudyard Kipling'],
+    ['Great Expectations', 'Charles Dickens'], ['Kidnapped', 'Robert Louis Stevenson'], ['The Moonstone', 'Wilkie Collins'], ['Carmilla', 'Sheridan Le Fanu']
+  ],
+  yourBook: 'The Count of Monte Cristo'   // the title already typed in the spine maker
+};
+// The four lights: page colour, lettering, highlight, raised parts, sunken parts, quiet text, shelf wood
+const LIGHTS = {
+  lamp:     {name: 'Lamplight', sound: 'Rain',     cat: 'cali',   bg: '#f3ede0', ink: '#3a3128', accent: '#c9793a', on: '#ffffff', card: '#fbf8f3', well: '#ece8e3', soft: '#6d665e', wood: '#8a5a35'},
+  stars:    {name: 'Night',     sound: 'Crickets', cat: 'neo',    bg: '#2a2136', ink: '#eee6f5', accent: '#b98fd9', on: '#1c1522', card: '#3e3549', well: '#50475a', soft: '#b6adbd', wood: '#dcc9a0'},
+  clouds:   {name: 'Day',       sound: 'Sea',      cat: 'diego',  bg: '#cbd8f5', ink: '#2c3560', accent: '#5b6fd6', on: '#ffffff', card: '#ebf0fb', well: '#dde2f0', soft: '#525a80', wood: '#6d7bb8'},
+  campfire: {name: 'Campfire',  sound: 'Fire',     cat: 'ramses', bg: '#16202f', ink: '#f2ebe0', accent: '#f79728', on: '#1c1522', card: '#2c3441', well: '#404651', soft: '#aeaba7', wood: '#6b4426'}
+};
+</script>
+
+<style>
+  @font-face { font-family:'OpenDyslexic'; font-weight:400; font-display:swap; src:url('../fonts/opendyslexic-latin-400-normal.woff2') format('woff2'), url('../fonts/opendyslexic-latin-400-normal.woff') format('woff'); }
+  :root { --bg:#f3ede0; --ink:#3a3128; --accent:#c9793a; --on:#ffffff; --card:#fbf8f3; --well:#ece8e3; --soft:#6d665e; --wood:#8a5a35; --shadow:0 14px 38px -10px #55534e59; }
+  :root { --spring:cubic-bezier(.3,1.35,.4,1); --glide:cubic-bezier(.22,.9,.25,1); --edge:max(20px,5vw); }
+  * { box-sizing:border-box; min-width:0; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.55 'Lexend','Inter',sans-serif; transition:background-color .6s, color .6s; overflow-x:clip; -webkit-tap-highlight-color:transparent; }
+  h1, h2, p { margin:0; }
+  h1, h2, .wordmark { font-family:'Fraunces',Georgia,serif; font-weight:600; letter-spacing:-.03em; }
+  h2 { font-size:clamp(38px,6vw,76px); line-height:1.02; text-wrap:balance; }
+  a { color:inherit; }
+  button, input { font:inherit; color:inherit; }
+  button { border:0; background:none; padding:0; cursor:pointer; }
+  [hidden] { display:none !important; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+  canvas, svg { display:block; }
+  .px { image-rendering:pixelated; shape-rendering:crispEdges; }
+  section { position:relative; padding:clamp(90px,13vw,190px) var(--edge); }
+  .wrap { max-width:1180px; margin:0 auto; }
+  .say { max-width:26em; margin-top:18px; font-size:clamp(17px,1.5vw,20px); color:color-mix(in srgb, var(--ink) 82%, var(--bg)); }
+
+  /* the bar on top, and the one button of the page (it looks like the app's own play button) */
+  .top { position:fixed; z-index:30; top:0; left:0; right:0; display:flex; justify-content:flex-end; align-items:center; padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left)); pointer-events:none; }
+  .top > * { pointer-events:auto; }
+  .home { position:absolute; z-index:29; top:max(12px,env(safe-area-inset-top)); left:max(20px,env(safe-area-inset-left)); }
+  .wordmark { font-size:24px; line-height:48px; text-decoration:none; }
+  .open { display:inline-flex; align-items:center; gap:18px; height:72px; padding:0 8px 0 28px; border-radius:36px; background:var(--card); color:var(--ink); font-weight:600; font-size:19px; text-decoration:none; white-space:nowrap; box-shadow:var(--shadow); transition:transform .3s var(--spring), background-color .6s, color .6s, opacity .3s, visibility .3s; }
+  .open i { width:56px; height:56px; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:var(--on); transition:background-color .6s, transform .35s var(--spring); }
+  .open:active { transform:scale(.96); }
+  @media (hover:hover) { .open:hover i { transform:scale(1.08); } }
+  .top .open { height:48px; padding:0 5px 0 18px; gap:12px; font-size:15px; border-radius:24px; }
+  .top .open i { width:38px; height:38px; }
+  .top .open.away { opacity:0; visibility:hidden; transform:translateY(-14px); }
+
+  /* the light switch at the bottom */
+  .dock { position:fixed; z-index:30; left:50%; bottom:max(16px,env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; gap:2px; padding:6px; border-radius:34px; background:var(--card); box-shadow:var(--shadow); transition:transform .5s var(--glide), opacity .3s, background-color .6s, visibility .3s; }
+  .dock.away { transform:translate(-50%,110px); opacity:0; visibility:hidden; }
+  @media (min-width:1000px), (max-height:480px) { .dock { left:auto; right:max(24px,env(safe-area-inset-right)); transform:none; } .dock.away { transform:translateY(110px); } }
+  .dock button { width:56px; height:56px; border-radius:50%; display:grid; place-items:center; color:var(--soft); transition:background-color .3s, color .3s; }
+  .dock button[aria-pressed="true"] { background:var(--accent); color:var(--on); }
+
+  /* the first screen: a room with a light, the headline and a shelf */
+  .room { min-height:max(100svh,700px); padding:0; overflow:hidden; display:flex; flex-direction:column; align-items:center; isolation:isolate; }
+  .sky { position:absolute; inset:0; z-index:-3; pointer-events:none; }
+  .sky > * { position:absolute; }
+  .star { animation:twinkle 4s steps(3) infinite; }
+  .cloud { animation:drift 60s linear infinite alternate; }
+  @keyframes twinkle { 50% { opacity:.25; } }
+  @keyframes drift { to { transform:translateX(9vw); } }
+  .ground { position:absolute; left:0; right:0; bottom:0; height:118px; z-index:-2; }
+  .beam { position:absolute; left:50%; transform:translateX(-50%); z-index:-2; pointer-events:none; }
+  .fixture { position:absolute; left:50%; top:0; z-index:2; transform:translateX(-50%); cursor:pointer; touch-action:pan-y; }
+  .fixture > div { transform-origin:top center; }
+  .fixture .snap { transition:transform .7s cubic-bezier(.2,2.4,.4,1); }
+  .fixture.fire { top:auto; bottom:86px; z-index:-1; }
+  .hero-words { flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:178px var(--edge) 24px; }
+  h1 { width:100%; font-size:clamp(46px,9.2vw,124px); line-height:.98; min-height:1.96em; display:grid; align-content:center; }
+  h1 .whole { text-wrap:balance; max-width:9.5em; margin:0 auto; }
+  .flash { display:grid; grid-template-columns:1fr auto 1fr; white-space:pre; }
+  .flash > :first-child { text-align:right; } .flash > :last-child { text-align:left; }
+  .flash b { font-weight:inherit; color:var(--accent); position:relative; }
+  .flash b::before { content:''; position:absolute; z-index:-1; left:50%; top:52%; width:1.5em; height:1.5em; transform:translate(-50%,-50%); background:radial-gradient(closest-side, color-mix(in srgb, var(--accent) 34%, transparent), transparent); }
+  .hero-words .say { margin:20px 0 26px; text-wrap:balance; }
+  .when { margin-top:16px; font-size:15px; color:color-mix(in srgb, var(--ink) 76%, var(--bg)); }
+  .shelf { position:relative; width:100%; margin-bottom:176px; }
+  .shelf .row { display:flex; justify-content:center; align-items:flex-end; gap:2px; }
+  .shelf .middle { display:flex; justify-content:center; align-items:flex-end; }
+  .plank { position:relative; height:20px; background:linear-gradient(var(--wood-light) 0 4px, var(--wood) 4px 15px, var(--wood-dark) 15px); transition:background-color .6s; }
+  .plank::before { content:''; position:absolute; left:0; right:0; top:8px; height:3px; opacity:.6; background:repeating-linear-gradient(to right, transparent 0 22px, var(--wood-dark) 22px 58px, transparent 58px 130px, var(--wood-dark) 130px 146px, transparent 146px 210px); }
+  .plank::after { content:''; position:absolute; left:3%; right:3%; top:20px; height:26px; background:linear-gradient(color-mix(in srgb, #000 20%, transparent), transparent); opacity:.5; }
+  .spine { position:relative; flex:none; overflow:hidden; border-radius:2px; box-shadow:0 2px 5px rgba(0,0,0,.18); transition:transform .45s var(--spring); }
+  .spine::after { content:''; position:absolute; inset:0; background:linear-gradient(to right, rgba(255,255,255,.2) 0 2px, transparent 2px calc(100% - 4px), rgba(0,0,0,.2) calc(100% - 4px)); }
+  .spine > * { position:absolute; }
+  .spine .title { left:0; right:0; display:flex; align-items:center; justify-content:center; }
+  .spine .title span { writing-mode:vertical-rl; -webkit-writing-mode:vertical-rl; white-space:nowrap; text-align:center; letter-spacing:0; }
+  @media (hover:hover) { .shelf .spine:hover { transform:translateY(-14px); } }
+  /* on a wide screen everything fits at once: the words in the middle, the books at the sides */
+  @media (min-width:1000px) and (orientation:landscape) {
+    h1 { font-size:min(8.6vw,14.5vh,136px); min-height:1.02em; } h1 .whole { max-width:none; }
+    .hero-words { justify-content:flex-start; padding-top:max(168px,20.5vh); padding-bottom:300px; } .hero-words .say { max-width:none; margin:18px 0 22px; }
+    .shelf { position:absolute; left:0; bottom:0; margin-bottom:116px; }
+    .fixture.fire { bottom:12px; }
+  }
+  .cat { position:relative; flex:none; cursor:pointer; }
+
+  /* one word at a time */
+  .reader { text-align:center; }
+  .reader h2, .reader .say { margin-left:auto; margin-right:auto; }
+  .big-word { margin:clamp(40px,7vw,90px) 0 clamp(26px,4vw,50px); font-family:'Fraunces',Georgia,serif; font-weight:500; letter-spacing:-.02em; font-size:clamp(50px,12vw,170px); line-height:1.15; user-select:none; -webkit-user-select:none; }
+  .pace { display:flex; align-items:center; justify-content:center; gap:22px; }
+  .play { flex:none; width:80px; height:80px; border-radius:50%; background:var(--accent); color:var(--on); display:grid; place-items:center; transition:transform .3s var(--spring), background-color .6s; }
+  .play:active { transform:scale(.9); }
+  .ruler { position:relative; width:min(420px,62vw); }
+  .ruler output { display:block; font-size:17px; } .ruler output b { font-family:'Fraunces',serif; font-size:34px; font-weight:600; letter-spacing:-.02em; font-variant-numeric:lining-nums tabular-nums; }
+  .ticks { position:relative; height:46px; overflow:hidden; cursor:grab; touch-action:pan-y; -webkit-mask-image:linear-gradient(to right,transparent,#000 22%,#000 78%,transparent); mask-image:linear-gradient(to right,transparent,#000 22%,#000 78%,transparent); }
+  .ticks:active { cursor:grabbing; }
+  .ticks i { position:absolute; top:4px; width:2px; background:var(--ink); }
+  .ticks > div { position:absolute; left:50%; top:0; height:100%; }
+  .ticks > u { position:absolute; left:50%; top:4px; width:4px; height:30px; margin-left:-2px; border-radius:2px; background:var(--accent); }
+  .stack { --clock:170px; max-width:980px; margin:clamp(60px,9vw,120px) auto 0; text-align:left; }
+  .stack > div { display:flex; align-items:center; gap:16px; margin-top:3px; }
+  .flat { flex:none; height:clamp(52px,6.4vw,78px); display:flex; align-items:center; border-radius:3px; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  .flat span { flex:1; padding:0 14px; white-space:nowrap; overflow:hidden; text-align:center; line-height:1.3; }
+  .flat em { flex:none; align-self:stretch; aspect-ratio:1.1; display:grid; place-items:center; } .flat em svg { width:56%; }
+  .stack b { white-space:nowrap; font-family:'Fraunces',serif; font-weight:600; letter-spacing:-.02em; font-size:clamp(20px,2.6vw,32px); font-variant-numeric:tabular-nums; }
+
+  /* pages */
+  .pages .wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:clamp(40px,7vw,110px); align-items:center; }
+  .fonts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:34px; max-width:440px; }
+  .fonts button { height:68px; border-radius:20px; background:var(--card); font-size:18px; transition:box-shadow .25s, background-color .6s; }
+  .fonts button[aria-pressed="true"] { box-shadow:inset 0 0 0 3px var(--accent); }
+  .paper { background:var(--card); border-radius:6px; padding:clamp(28px,4.5vw,64px); font-size:clamp(17px,1.55vw,20px); line-height:1.75; box-shadow:var(--shadow); transition:background-color .6s; }
+  .paper h3 { font-size:1.9em; line-height:1.1; margin:0 0 .7em; letter-spacing:-.02em; }
+  .paper p + p { margin-top:1.1em; }
+  .paper p:first-of-type::first-letter { float:left; font-size:3.5em; line-height:.82; padding:.06em .1em 0 0; font-weight:700; }
+
+  /* four lights */
+  .lights { padding-left:0; padding-right:0; padding-bottom:0; }
+  .lights .wrap { padding:0 var(--edge); display:flex; justify-content:space-between; align-items:flex-end; gap:30px; }
+  .sound { flex:none; display:flex; align-items:center; gap:12px; height:60px; padding:0 26px 0 18px; border-radius:30px; background:var(--card); font-weight:600; font-size:17px; box-shadow:var(--shadow); transition:background-color .6s; }
+  .panels { display:grid; grid-template-columns:repeat(4,1fr); margin-top:clamp(40px,6vw,80px); }
+  .panel { position:relative; height:min(76vh,680px); min-height:440px; overflow:hidden; text-align:left; isolation:isolate; }
+  .panel:focus-visible { outline-offset:-8px; }
+  .panel .name { position:absolute; left:22px; bottom:20px; font-family:'Fraunces',serif; font-weight:600; font-size:clamp(22px,2.3vw,32px); letter-spacing:-.02em; line-height:1.1; }
+  .panel .name small { display:block; margin-top:5px; font:500 15px/1.3 'Lexend',sans-serif; letter-spacing:0; }
+  .panel .plank { position:absolute; left:14%; right:14%; bottom:190px; } .panel .plank::after { display:none; }
+  .panel .cat { position:absolute; left:50%; bottom:210px; transform:translateX(-50%); }
+  .panel .ground { height:104px; z-index:-1; }
+
+  /* the spine maker */
+  .maker .wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:clamp(40px,6vw,90px); align-items:end; }
+  .maker form { display:flex; gap:10px; margin-top:32px; max-width:480px; }
+  .maker input { flex:1; height:64px; padding:0 22px; border:0; border-radius:22px; background:var(--card); font-size:18px; box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--ink) 16%, transparent); transition:background-color .6s; }
+  .maker input:focus { outline:3px solid var(--accent); outline-offset:0; }
+  .maker form button { flex:none; height:64px; padding:0 24px; border-radius:22px; background:var(--accent); color:var(--on); font-weight:600; transition:transform .3s var(--spring), background-color .6s; }
+  .maker form button:active { transform:scale(.95); }
+  .maker .row { gap:3px; }
+  .spine.yours { transform:translateY(-22px); }
+  .spine.yours.drop { animation:drop .6s var(--spring); }
+  @keyframes drop { from { transform:translateY(-120px) rotate(3deg); opacity:0; } }
+
+  /* the real app in a tablet */
+  .try { text-align:center; }
+  .try .say { margin-left:auto; margin-right:auto; }
+  .tablet { position:relative; width:min(600px,100%); margin:clamp(36px,5vw,64px) auto 0; aspect-ratio:820/1180; border-radius:clamp(26px,4.4vw,44px); padding:clamp(9px,1.5vw,16px); background:#17151a; box-shadow:inset 0 0 0 2px #3b373f, 0 40px 80px -30px rgba(0,0,0,.55); }
+  .tablet .screen { position:relative; width:100%; height:100%; border-radius:clamp(17px,3vw,29px); overflow:hidden; background:var(--bg); }
+  .tablet iframe { width:100%; height:100%; border:0; display:block; }
+  .tablet button { position:absolute; inset:0; width:100%; }
+  .tablet button img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; }
+
+  /* what it does, in short lines */
+  .facts ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:0 clamp(30px,6vw,90px); }
+  .facts { padding-top:0; }
+  .facts li { display:flex; align-items:center; gap:24px; padding:26px 0; border-top:2px solid color-mix(in srgb, var(--ink) 14%, transparent); font-family:'Fraunces',serif; font-weight:500; font-size:clamp(22px,2.4vw,31px); line-height:1.2; letter-spacing:-.015em; }
+  .facts li i { flex:none; color:var(--accent); }
+
+  /* lights out */
+  .end { padding:0; min-height:max(100svh,640px); display:flex; flex-direction:column; align-items:center; text-align:center; overflow:hidden; isolation:isolate; background:#0b0910; color:#f3ede0; transition:background-color .35s, color .35s; }
+  .end.lit { background:var(--bg); color:var(--ink); }
+  .end-words { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:210px var(--edge) 30px; }
+  .end h2 { margin-bottom:34px; font-size:clamp(44px,8vw,104px); }
+  .end .when { color:inherit; opacity:.82; }
+  .end .beam { opacity:0; } .end.lit .beam { opacity:1; }
+  .end .fixture { opacity:.5; } .end.lit .fixture { opacity:1; }
+  .end:not(.lit) .bulb { fill:#57524b; }
+  .end-shelf { position:relative; width:min(420px,70%); }
+  .end-shelf .cat { margin:0 auto; } .end:not(.lit) .cat canvas { visibility:hidden; }
+  .end:not(.lit) .plank { opacity:.16; }
+  .eye { position:absolute; display:none; animation:blink 5s infinite; } .end:not(.lit) .eye { display:block; }
+  @keyframes blink { 0%,94%,100% { transform:none; } 97% { transform:scaleY(.1); } }
+  footer { width:100%; display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; padding:70px var(--edge) max(26px,env(safe-area-inset-bottom)); font-size:15px; } footer a { text-underline-offset:4px; display:inline-block; padding:8px 0; } footer span { padding:8px 0; }
+
+  @media (max-width:860px) {
+    .pages .wrap, .maker .wrap { grid-template-columns:minmax(0,1fr); }
+    .fonts { max-width:none; }
+    .panels { grid-template-columns:1fr 1fr; } .panel { height:400px; min-height:0; }
+    .panel .plank { bottom:140px; } .panel .cat { bottom:160px; } .panel .ground { height:84px; }
+    .facts ul { grid-template-columns:minmax(0,1fr); }
+  }
+  @media (max-width:560px) {
+    h2 { font-size:clamp(30px,8.8vw,46px); }
+    .lights .wrap { flex-direction:column; align-items:flex-start; } .end h2 { font-size:clamp(44px,13vw,60px); }
+    .shelf { margin-bottom:158px; } .hero-words { padding-top:160px; }
+    .flat span { padding:0 8px; }
+    .pace { flex-direction:column-reverse; gap:12px; } .ruler { width:min(340px,86vw); }
+    .maker form { flex-wrap:wrap; } .maker input { flex:1 1 100%; } .maker form button { flex:1; }
+    .stack { --clock:126px; } .stack > div { gap:12px; }
+  }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition-duration:.01ms !important; } }
+</style>
+</head>
+<!-- =====================================================================
+     THE PAGE. Change any of the words between the tags.
+     ===================================================================== -->
+<body>
+<a class="wordmark home" href="#top">Lamplight</a>
+<header class="top">
+  <a class="open away" href="../" data-open>Open <i data-icon="play" data-size="18"></i></a>
+</header>
+
+<main id="top">
+
+<section class="room" id="room">
+  <div class="hero-words">
+    <h1 aria-label="A calmer way to read."><span class="whole" aria-hidden="true">A calmer way to read.</span></h1>
+    <p class="say">Lamplight is a cozy reading app for the books you already have.</p>
+    <a class="open" href="../" data-open id="hero-open">Open Lamplight <i data-icon="play" data-size="26"></i></a>
+    <p class="when">On the web today. App Store soon.</p>
+  </div>
+  <div class="shelf"><div class="row" id="shelf"></div><div class="plank"></div></div>
+</section>
+
+<section class="reader" id="words">
+  <h2>Your eyes stay still. The book moves.</h2>
+  <div class="big-word flash" id="word" aria-hidden="true"></div>
+  <div class="pace">
+    <button class="play" id="play" aria-label="Play"></button>
+    <div class="ruler">
+      <output><b id="wpm">300</b> words a minute</output>
+      <div class="ticks" id="ticks" role="slider" tabindex="0" aria-label="Reading speed in words a minute" aria-valuemin="100" aria-valuemax="800"></div>
+    </div>
+  </div>
+  <div class="stack" id="stack"></div>
+</section>
+
+<section class="pages" id="pages">
+  <div class="wrap">
+    <div>
+      <h2>Or turn pages, in letters that suit you.</h2>
+      <div class="fonts" id="fonts"></div>
+    </div>
+    <article class="paper" id="paper">
+      <h3>Letter 1</h3>
+      <p>You will rejoice to hear that no disaster has accompanied the commencement of an enterprise which you have regarded with such evil forebodings. I arrived here yesterday, and my first task is to assure my dear sister of my welfare and increasing confidence in the success of my undertaking.</p>
+      <p>I am already far north of London, and as I walk in the streets of Petersburgh, I feel a cold northern breeze play upon my cheeks, which braces my nerves and fills me with delight.</p>
+    </article>
+  </div>
+</section>
+
+<section class="lights" id="lights">
+  <div class="wrap">
+    <h2>Pick a light.<br>The cat comes with it.</h2>
+    <button class="sound" id="sound" aria-pressed="false"></button>
+  </div>
+  <div class="panels" id="panels"></div>
+</section>
+
+<section class="maker" id="spines">
+  <div class="wrap">
+    <div>
+      <h2>No cover?<br>It gets a spine.</h2>
+      <form id="maker" autocomplete="off">
+        <input id="book-title" maxlength="60" aria-label="Type a book title" placeholder="Type a book title">
+        <button type="submit">Shuffle</button>
+      </form>
+    </div>
+    <div class="shelf-small"><div class="row" id="made" style="display:flex;justify-content:center;align-items:flex-end"></div><div class="plank"></div></div>
+  </div>
+</section>
+
+<section class="try" id="try">
+  <h2>This one is the real app.</h2>
+  <p class="say">Tap the screen, then tap a book.</p>
+  <div class="tablet"><div class="screen" id="screen"></div></div>
+</section>
+
+<section class="facts">
+  <ul class="wrap">
+    <li><i data-icon="add" data-size="44"></i>Opens EPUB, PDF, Word and plain text.</li>
+    <li><i data-icon="home" data-size="44"></i>No account. Your books stay on your device.</li>
+    <li><i data-icon="stars" data-size="44"></i>A sleep timer, from 15 minutes to an hour.</li>
+    <li><i data-icon="campfire" data-size="44"></i>Counts the days you read in a row.</li>
+    <li><i data-icon="mark" data-size="44"></i>Hold a word to highlight it.</li>
+    <li><i data-icon="page" data-size="44"></i>Three classics are waiting on the shelf.</li>
+  </ul>
+</section>
+
+<section class="end" id="end">
+  <div class="end-words">
+    <h2>One more chapter?</h2>
+    <a class="open" href="../" data-open>Open Lamplight <i data-icon="play" data-size="26"></i></a>
+    <p class="when">On the web today. App Store soon.</p>
+  </div>
+  <div class="end-shelf" id="end-shelf"><div class="plank"></div></div>
+  <footer><span>Lamplight</span><a href="https://heycristobal.com/">Made by Cristobal</a></footer>
+</section>
+
+</main>
+
+<nav class="dock" id="dock" aria-label="Change the light"></nav>
+
+<script>
+{
+// ============================================================================
+// HOW IT WORKS. Everything below is the machinery. You can leave it alone.
+// The cats, lights, spines and sounds are the app's own drawings and sounds.
+// ============================================================================
+const $ = id => document.getElementById(id);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const make = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const k in props) k === 'style' ? Object.assign(e.style, props[k]) : k in e ? e[k] = props[k] : e.setAttribute(k, props[k]); e.append(...kids); return e; };
+const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const isLight = hex => { const [r, g, b] = rgb(hex); return r * .299 + g * .587 + b * .114 > 150; };
+const hashString = str => { let n = 0; for (let i = 0; i < str.length; i++) n = n * 31 + str.charCodeAt(i) >>> 0; return n; };
+// Only animates things you can see
+const onScreen = (el, start, stop, room = '0px') => new IntersectionObserver(([e]) => e.isIntersecting ? start() : stop(), {rootMargin: room}).observe(el);
+
+// ---------- little pixel icons, 11 by 11. Change a # to a . to edit one ----------
+const ICONS = {
+  home: ['...........', '.....#.....', '....###....', '...#####...', '..#######..', '.#########.', '..#######..', '..##...##..', '..##...##..', '..##...##..', '...........'],
+  mark: ['...........', '........##.', '.......###.', '......###..', '.....###...', '....###....', '...###.....', '..##.......', '...........', '.#########.', '.#########.'],
+  add: ['...........', '...........', '.....#.....', '.....#.....', '.....#.....', '..#######..', '.....#.....', '.....#.....', '.....#.....', '...........', '...........'],
+  page: ['...........', '.####.####.', '#....#....#', '#....#....#', '#....#....#', '#....#....#', '#....#....#', '#....#....#', '#.###.###.#', '##...#...##', '...........'],
+  play: ['..#........', '..###......', '..#####....', '..#######..', '..#########', '..#########', '..#########', '..#######..', '..#####....', '..###......', '..#........'],
+  pause: ['...........', '..###.###..', '..###.###..', '..###.###..', '..###.###..', '..###.###..', '..###.###..', '..###.###..', '..###.###..', '..###.###..', '...........'],
+  lamp: ['.....#.....', '.....#.....', '....###....', '...#####...', '..#######..', '.#########.', '...........', '...#.#.#...', '..#..#..#..', '.#...#...#.', '...........'],
+  stars: ['....####...', '..###......', '.###.......', '.##........', '###........', '###........', '.##........', '.###.....#.', '..#######..', '....####...', '...........'],
+  clouds: ['.....#.....', '.#.......#.', '....###....', '...#####...', '..#######..', '#.#######.#', '..#######..', '...#####...', '....###....', '.#.......#.', '.....#.....'],
+  campfire: ['.....#.....', '....##.....', '....###....', '...####.#..', '..#####.##.', '..#########', '.####.####.', '.###...###.', '.###...###.', '..###.###..', '...#####...'],
+  sound: ['...........', '....#......', '...##...#..', '####..#..#.', '####...#.#.', '####...#.#.', '####...#.#.', '####..#..#.', '...##...#..', '....#......', '...........'],
+  quiet: ['...........', '....#......', '...##......', '####..#...#', '####...#.#.', '####....#..', '####...#.#.', '####..#...#', '...##......', '....#......', '...........']
+};
+const icon = (name, size) => `<svg class="px" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 11 11" fill="currentColor">${ICONS[name].map((row, y) => [...row.matchAll(/#+/g)].map(r => `<rect x="${r.index}" y="${y}" width="${r[0].length}" height="1.02"/>`).join('')).join('')}</svg>`;
+document.querySelectorAll('[data-icon]').forEach(e => { e.innerHTML = icon(e.dataset.icon, e.dataset.size); });
+document.querySelectorAll('[data-open]').forEach(a => { a.href = KNOBS.app; });
+
+// ---------- the light sources and their beams ----------
+const discRows = d => Array.from({length: d}, (_, row) => { const r = d / 2, y = row - r + .5; return [row, Math.round(Math.sqrt(Math.max(0, r * r - y * y)) * 2)]; }).filter(r => r[1] > 0);
+const disc = (d, fill, o = 1) => `<g fill="${fill}" opacity="${o}">${discRows(d).map(([row, w]) => `<rect x="${25 - w / 2}" y="${25 - d / 2 + row}" width="${w}" height="1.03"/>`).join('')}</g>`;
+const R = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const lampArt = (size, cord, ink) => { const s = size / 300; return `<svg class="px" width="${size}" height="${(cord + 54) * s}" viewBox="0 0 300 ${cord + 54}" style="overflow:visible"><g fill="${ink}">${R(148, -400, 4, cord + 400) + R(145, cord, 10, 16) + R(130, cord + 16, 40, 10) + R(115, cord + 26, 70, 10) + R(98, cord + 36, 104, 12)}</g><rect class="bulb" x="130" y="${cord + 48}" width="40" height="6" fill="#ffcf5c"/></svg>`; };
+let clips = 0;
+const moonArt = size => { const id = 'moon' + clips++, c = 25; return `<svg class="px" width="${size}" height="${size}" viewBox="0 0 50 50" style="overflow:visible"><clipPath id="${id}">${discRows(26).map(([row, w]) => R(c - w / 2, c - 13 + row, w, 1.03)).join('')}</clipPath>${disc(46, '#dcd8c9', .05) + disc(40, '#dcd8c9', .08) + disc(34, '#dcd8c9', .12) + disc(29, '#dcd8c9', .17) + disc(26, '#dcd8c9')}
+  <g fill="#969389" clip-path="url(#${id})">${[[-10, -9, 5, 3], [-11, -6, 6, 3], [-10, -3, 5, 3], [-8, 0, 5, 3], [-6, 3, 4, 3], [-3, 5, 4, 2], [-12, -1, 3, 3], [-13, 2, 3, 3], [4, -8, 3, 3], [6, -5, 4, 3], [3, -2, 3, 2]].map(([x, y, w, h]) => R(c + x, c + y, w, h)).join('')}</g>
+  <g fill="#e5e2d7" clip-path="url(#${id})">${[[-1, 7, 3, 2], [3, 8, 4, 2], [-5, 8, 3, 2], [1, 10, 2, 2], [2, -11, 3, 2], [-9, -10, 2, 2]].map(([x, y, w, h]) => R(c + x, c + y, w, h)).join('')}</g></svg>`; };
+const sunArt = size => `<svg class="px" width="${size}" height="${size}" viewBox="0 0 50 50" style="overflow:visible">${[[46, .04], [40, .06], [34, .09], [29, .13]].map(([d, o]) => disc(d, '#eab567', o)).join('')}${[[26, '#e0913f'], [22, '#e8a352'], [18, '#efb666'], [14, '#f4c87e'], [10, '#f8daa0']].map(([d, f]) => disc(d, f)).join('')}</svg>`;
+const FIRE = ['0000000 0004000 0044000 0045400 0457540 0867680 0233320 1111111', '0040000 0044000 0454000 0465400 0857640 0867680 0233320 1111111', '0004000 0044400 0056500 0467540 0457640 0867680 0233320 1111111', '0000400 0004400 0045400 0046540 0467580 0867680 0233320 1111111', '0000000 0000000 0004000 0045400 0456540 0867680 0233320 1111111'].map(f => f.split(' '));
+const FIRE_INK = {1: '#311f11', 2: '#51341c', 3: '#7a381f', 4: '#e3311e', 5: '#f15b22', 6: '#f79728', 7: '#fbce3b', 8: '#b24320'};
+const fireArt = size => {
+  const c = make('canvas', {width: 70, height: 80, className: 'px', style: {width: size + 'px', height: size * 8 / 7 + 'px'}}), x = c.getContext('2d'); let f = 0, t;
+  const draw = () => { x.clearRect(0, 0, 70, 80); FIRE[f].forEach((row, y) => [...row].forEach((n, i) => { if (n > 0) { x.fillStyle = FIRE_INK[n]; x.fillRect(i * 10, y * 10, 10, 10); x.fillStyle = 'rgba(0,0,0,.15)'; x.fillRect(i * 10, y * 10 + 5, 10, 5); } })); f = (f + 1) % 5; };
+  draw(); if (!still) onScreen(c, () => { clearInterval(t); t = setInterval(draw, 170); }, () => clearInterval(t));
+  return c;
+};
+const DOTS = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+// A beam made of dots, wide or narrow, falling down or rising up
+const beam = (from, to, tall, color, strength, up, cell = 5) => {
+  const wide = Math.max(from, to), cols = Math.ceil(wide / cell), rows = Math.ceil(tall / cell);
+  const c = make('canvas', {width: cols, height: rows, className: 'px beam', style: {width: cols * cell + 'px', height: rows * cell + 'px'}}), x = c.getContext('2d'); x.fillStyle = color;
+  for (let y = 0; y < rows; y++) { const t = y / rows, half = (from + (to - from) * t) / 2 / cell, fade = (1 - Math.min(1, t / .95)) ** 1.15;
+    for (let i = 0; i < cols; i++) { const off = Math.abs(i + .5 - cols / 2); if (off > half) continue; const v = fade * Math.min(1, (half - off) / (half * .3) + .25) * 5, level = Math.floor(v) + (v % 1 > (DOTS[(y % 4) * 4 + i % 4] + .5) / 16 ? 1 : 0); if (level) { x.globalAlpha = level / 5 * strength; x.fillRect(i, up ? rows - 1 - y : y, 1, 1); } } }
+  return c;
+};
+const BEAM = {lamp: ['#f1bb54', .5], stars: ['#d6d2c4', .3], clouds: ['#fff0c2', .62], campfire: ['#f7a238', .34]};
+const GROUND = {clouds: 'linear-gradient(#65c8e9 0 9%,#43b4db 9% 13%,#60c4e5 13% 26%,#3bb1d8 26% 36%,#258ba9 36% 40%,#3bafd5 40% 53%,#278daf 53% 81%,#256781 81%)', campfire: 'linear-gradient(#2c4a30 0 34%,#1e3a24 34% 64%,#152a1c 64%)'};
+const CLOUD = `<g fill="#93a6f0" opacity=".85">${R(10, 14, 44, 8) + R(16, 8, 8, 6) + R(24, 4, 10, 4) + R(34, 6, 12, 6) + R(46, 10, 8, 4) + R(6, 18, 52, 6)}</g><g fill="#fff">${R(8, 10, 44, 8) + R(14, 4, 8, 6) + R(22, 0, 10, 4) + R(32, 2, 12, 6) + R(44, 6, 8, 4) + R(4, 14, 52, 6)}</g>`;
+const spread = (i, k) => (Math.sin(i * 12.9898 + k * 78.233) * 43758.5453 % 1 + 1) % 1;   // scattered, but the same every visit
+const sky = (kind, count) => {
+  const s = make('div', {className: 'sky'});
+  if (kind === 'stars' || kind === 'campfire') for (let i = 0; i < count; i++) { const z = 8 + spread(i, 3) * 6; s.insertAdjacentHTML('beforeend', `<svg class="px star" viewBox="0 0 16 16" width="${z}" height="${z}" fill="#fff3c4" style="left:${spread(i, 1) * 98}%;top:${spread(i, 2) * (kind === 'campfire' ? 76 : 96)}%;opacity:${.35 + spread(i, 4) * .4};animation-delay:-${spread(i, 5) * 4}s">${R(7, 0, 2, 4) + R(7, 12, 2, 4) + R(0, 7, 4, 2) + R(12, 7, 4, 2) + R(6, 6, 4, 4)}</svg>`); }
+  if (kind === 'clouds') for (let i = 0; i < count / 3; i++) { const z = 60 + spread(i, 3) * 90; s.insertAdjacentHTML('beforeend', `<svg class="px cloud" viewBox="0 0 64 26" width="${z}" style="left:${spread(i, 1) * 96 - 4}%;top:${8 + spread(i, 2) * 66}%;opacity:${.3 + spread(i, 4) * .4};animation-duration:${50 + spread(i, 5) * 50}s">${CLOUD}</svg>`); }
+  return s;
+};
+
+// ---------- the cats ----------
+const CATS = {
+  cali: {
+    name: 'Cali', glow: '#c6f27a',
+    colors: {o: '#4a3a34', b: '#fbf6ea', l: '#ffffff', p: '#eaa79b', e: '#5f8f4e', n: '#d98a80', c: '#4a3a34', x: '#e08a3c', y: '#40343a'},
+    sit: [
+      '......................',
+      '...oo......oo.........',
+      '...oxo....obo.........',
+      '...oxxo..oyyo.........',
+      '...oxpxooypyo.........',
+      '...oxxxbbbyyo.........',
+      '..oxxxxbbbbyyo........',
+      '..oxxebbbbebbo........',
+      '..obbebbbbebbo........',
+      '..obbblnnlbbbo........',
+      '...obbllllbbo.....oo..',
+      '....oobbbboo.....oybo.',
+      '....obbbbbbo......oyyo',
+      '...obbbllbbbo.....oyyo',
+      '...oyyllllbbo.....oyyo',
+      '..oyyyllllbbbo....oxxo',
+      '..oyyyllllxxbo...oxxo.',
+      '..oyybbllxxxbo..oxxo..',
+      '..obbobbbxoxbo.oxbo...',
+      '..obbobbbboxboxxbo....',
+      '..ollloobblllobbo.....',
+      '..ooooooooooooooo.....'
+    ],
+    sleep: [
+      '..........................',
+      '..oo...oo.................',
+      '..oxo.oyo....ooooooo......',
+      '..oxxoyyo..oobxxxxbboo....',
+      '.oxpbbbpyooobxxxxxxbbbo...',
+      '.oxxxbbyyyobbbxxxxxbbyyo..',
+      'oxxxbbbbyybobbbxxbbbyyyo..',
+      'oxccbbbccbbobbbbbbbbyyyyo.',
+      'obbblnnlbbbobbbbbbbbbyyyo.',
+      '.obbllllbboobyybbbbbbyybo.',
+      '.ooobbbbooxxbooooooobbbbo.',
+      '...ooooooxxxxbbyyyybbbbo..',
+      '.........oooooooooooooo...'
+    ]
+  },
+  neo: {
+    name: 'Neo', glow: '#9fdcff',
+    colors: {o: '#575064', b: '#f6f3f7', l: '#ffffff', p: '#eab3b3', e: '#6fa8c9', n: '#e0989a', c: '#575064', x: '#7d7280', y: '#544a5c'},
+    sit: [
+      '......................',
+      '...oo......oo.........',
+      '...oxo....obo.........',
+      '...oxxo..oxbo.........',
+      '...oxpxooxpxo.........',
+      '...oxxyxxyxxo.........',
+      '..oxxxyxxyxxxo........',
+      '..oxbebbbbebxo........',
+      '..obbebbbbebbo........',
+      '..obbblnnlbbbo........',
+      '...obbllllbbo.....oo..',
+      '....oobbbboo.....oxbo.',
+      '....obbbbbbo......oxxo',
+      '...obbbllbbbo.....oyyo',
+      '...obbllllbbo.....oxxo',
+      '..obbbllllbbbo....oyyo',
+      '..obbbllllbbbo...oxxo.',
+      '..obbbbllbbbbo..oybo..',
+      '..obbobbbbobbo.obbo...',
+      '..obbobbbbobbobbbo....',
+      '..ollloobblllobbo.....',
+      '..ooooooooooooooo.....'
+    ],
+    sleep: [
+      '..........................',
+      '..oo...oo.................',
+      '..oxo.oxo....ooooooo......',
+      '..oxxoxxo..oobbbbbbboo....',
+      '.oxpbbbpxooobbbbbbbbbbo...',
+      '.oxxyxyxxbobbbbbbbbbbbbo..',
+      'oxxxyxyxxxbobbbbbbbbbbbo..',
+      'obccbbbccbbobbbbbbbbbbbbo.',
+      'obbblnnlbbbobbbbbbbbbbbbo.',
+      '.obbllllbboobbbbbbbbbbbbo.',
+      '.ooobbbboobbbooooooobbbxo.',
+      '...ooooooxxyxxyxxyxxyxxo..',
+      '.........oooooooooooooo...'
+    ]
+  },
+  ramses: {
+    name: 'Ramses', glow: '#d6f27a',
+    colors: {o: '#5a3a1e', b: '#e2b36c', l: '#f7e2b8', p: '#d98f6e', e: '#6d9a3a', n: '#a85a48', c: '#5a3a1e', x: '#4d3018', y: '#4d3018'},
+    sit: [
+      '......................',
+      '...oo......oo.........',
+      '...obo....obo.........',
+      '...obbo..obbo.........',
+      '...obpboobpbo.........',
+      '...obxbxxbxbo.........',
+      '..oxbbxbbxbbxo........',
+      '..obbebbbbebbo........',
+      '..obbebbbbebbo........',
+      '..oxbblnnlbbxo........',
+      '...obbllllbbo.....oo..',
+      '....oobbbboo.....oxbo.',
+      '....obbbbbbo......obbo',
+      '...oxbbllbxbo.....oxxo',
+      '...obxllllbbo.....obbo',
+      '..oxbbllllbxbo....oxxo',
+      '..obxbllllxbbo...obbo.',
+      '..oxbxbllxbxbo..oxbo..',
+      '..obbobbbbobbo.obbo...',
+      '..oxbobbbbobboxbbo....',
+      '..ollloobblllobbo.....',
+      '..ooooooooooooooo.....'
+    ],
+    sleep: [
+      '..........................',
+      '..oo...oo.................',
+      '..obo.obo....ooooooo......',
+      '..obbobbo..oobxbbbbxoo....',
+      '.obpbbbpboooxbbbbxbbbbo...',
+      '.obxbxbbbbobbbbxbbbbxbbo..',
+      'oxbbxbbxbbbobxbbbbxbbbbo..',
+      'obccbbbccbbobbbbxbbbbxbbo.',
+      'obbblnnlbbbobbxbbbbxbbbbo.',
+      '.obbllllbbooxbbbbxbbbbxbo.',
+      '.ooobbbboobbbooooooobbbbo.',
+      '...ooooooxxbbbxxbbbxxbbo..',
+      '.........oooooooooooooo...'
+    ]
+  },
+  diego: {
+    name: 'Diego', glow: '#c8f56a',
+    colors: {o: '#4b2a18', b: '#c9853f', l: '#f0cf9a', p: '#cf8568', e: '#8bb04a', n: '#b0604a', c: '#4b2a18', x: '#5b3018', y: '#8a4f22'},
+    sit: [
+      '......................',
+      '...oo......oo.........',
+      '...obo....obo.........',
+      '...obbo..obbo.........',
+      '...obpboobpbo.........',
+      '...oxbxbbxbxo.........',
+      '..oxbxbxxbxbxo........',
+      '..oxbebbbbebxo........',
+      '..obbebbbbebbo........',
+      '..oxxblnnlbxxo........',
+      '...obbllllbbo.....oo..',
+      '....ooxbbxoo.....oxbo.',
+      '....oxbbbbxo......oxxo',
+      '...oxxbllbxxo.....obbo',
+      '...oxbllllbxo.....oxxo',
+      '..oxxbllllbxxo....obbo',
+      '..oxybllllyxxo...oxbo.',
+      '..oxxbbllbxxbo..obbo..',
+      '..oxbobbbboxbo.oxbo...',
+      '..oxxobbbboxboxbbo....',
+      '..ollloobblllobbo.....',
+      '..ooooooooooooooo.....'
+    ],
+    sleep: [
+      '..........................',
+      '..oo...oo.................',
+      '..obo.obo....ooooooo......',
+      '..obbobbo..oobxxbbbxoo....',
+      '.obpbbbpbooobxyyxbxbbbo...',
+      '.obxbxbbbbobbbxxbbbxxbbo..',
+      'oxbbxbbxbbboxbbbbbxyyxbo..',
+      'obccbbbccbbobbbxxbbxxbbbo.',
+      'oxxblnnlxxbobbxyyxbbbbxbo.',
+      '.obbllllbbooxbbxxbbbbxbbo.',
+      '.ooobbbboobbbooooooobbbbo.',
+      '...ooooooxxbbxxxbbxxxbbo..',
+      '.........oooooooooooooo...'
+    ]
+  }
+};
+const HEART = ['.r.r.', 'rrrrr', 'rrrrr', '.rrr.', '..r..'], ZED = ['zzzz', '..z.', '.z..', 'zzzz'], CW = 30, CH = 31;
+const makeCat = (who, size, ink, tag = 'button') => {
+  const cat = CATS[who], canvas = make('canvas', {width: CW, height: CH, className: 'px', style: {width: CW * size + 'px', height: CH * size + 'px', marginBottom: 0}});
+  const box = make(tag, {className: 'cat', style: {width: 27 * size + 'px', height: CH * size + 'px'}}, canvas); if (tag === 'button') { box.type = 'button'; box.setAttribute('aria-label', 'Pet ' + cat.name + ' the cat'); }
+  const x = canvas.getContext('2d'), me = {pose: 'sleep', until: 0, act: 0, love: 0, naps: 0}; let tick = Math.floor(Math.random() * 40), blinkAt = 20, timer;
+  const paint = (rows, ox, oy, colors) => rows.forEach((row, y) => [...row].forEach((ch, i) => { const c = colors[ch]; if (c) { x.fillStyle = c; x.fillRect(ox + i, oy + y, 1, 1); } }));
+  const draw = () => {
+    const now = Date.now(); tick++; if (tick % 46 === 45) blinkAt = 5 + Math.floor(Math.random() * 38);
+    if (me.pose === 'sit' && now > me.until) me.pose = 'sleep';
+    x.clearRect(0, 0, CW, CH); const acting = me.act > now, t = acting ? 1 - (me.act - now) / 1400 : 0; let shift = '';
+    if (me.pose === 'sleep') {
+      const oy = CH - cat.sleep.length, breathe = !still && tick % 14 < 7;
+      cat.sleep.forEach((row, y) => { paint([row.slice(0, 11)], 0, oy + y, cat.colors); if (y < 9 && breathe) { paint([row.slice(11)], 11, oy + y - 1, cat.colors); if (y === 8) paint([row.slice(11)], 11, oy + y, cat.colors); } else paint([row.slice(11)], 11, oy + y, cat.colors); });
+      const z = tick % 34; if (!still && z < 22 && me.love < now) { x.globalAlpha = z < 16 ? .7 : .35; paint(ZED, 9 + Math.floor(z / 6), oy - 3 - Math.floor(z / 5), {z: ink()}); x.globalAlpha = 1; }
+    } else {
+      const oy = CH - cat.sit.length, blink = blinkAt === tick % 46 || acting && who !== 'diego' && who !== 'ramses', lift = acting && who === 'cali' ? 1 : 0, wag = !still && tick % 12 < 6 ? 1 : 0;
+      cat.sit.forEach((r, y) => { if (blink) r = y === 7 ? r.replace(/e/g, 'b') : y === 8 ? r.replace(/e/g, 'c') : r; if (acting && who === 'diego' && y === 10) r = r.replace('llll', 'lool');
+        paint([r.slice(0, 15)], 0, oy + y - (y < 11 ? lift : 0), cat.colors); if (lift && y === 10) paint([r.slice(0, 15)], 0, oy + y, cat.colors); paint([r.slice(15)], 15 + (y < 16 ? wag : 0), oy + y, cat.colors); });
+      if (acting && who === 'diego') { const far = Math.floor(t * 9) % 3; x.fillStyle = ink(); [[16 + far, oy + 5, 3, 1], [17 + far, oy + 8, 4, 1], [16 + far, oy + 11, 3, 1]].forEach(b => x.fillRect(...b)); if (!still) shift = `translateX(${tick % 2 ? 2 : -2}px)`; }
+      if (acting && who === 'ramses' && !still) shift = `translateY(${-Math.round(Math.sin(Math.min(1, t * 1.7) * Math.PI) * 22) * size}px)`;
+    }
+    if (me.love > now) { const f = 1 - (me.love - now) / 1500; x.globalAlpha = f > .75 ? .5 : 1; paint(HEART, me.pose === 'sleep' ? 5 : 14, (me.pose === 'sleep' ? CH - 17 : 7) - Math.floor(f * 5), {r: '#e2647c'}); x.globalAlpha = 1; }
+    canvas.style.transform = shift;
+  };
+  box.wake = (ms = KNOBS.catNapSeconds * 1000) => { me.pose = 'sit'; me.until = Date.now() + ms; draw(); };
+  box.pet = () => { const now = Date.now(); if (me.pose === 'sleep') { if (who === 'neo' && me.naps++ % 2 === 0) { me.love = now + 1500; return; } me.pose = 'sit'; } else if (me.act < now) { me.act = now + 1400; if (who !== 'diego') me.love = now + 1500; } me.until = now + KNOBS.catNapSeconds * 1000; draw(); };
+  if (tag === 'button') box.onclick = box.pet;
+  draw(); onScreen(box, () => { clearInterval(timer); timer = setInterval(draw, 110); }, () => clearInterval(timer));
+  return box;
+};
+
+// ---------- the book spines ----------
+const SPINE_LOOKS = {
+  "Dracula": {bg: '#e5c91a', ink: '#8f1212', acc: '#8f1212', font: 'gothic', style: 'foot', art: 'moon', w: 36, h: 97},
+  "Frankenstein": {bg: '#e9eedd', ink: '#2f5a2c', acc: '#7d9c52', font: 'deco', style: 'split', art: 'eye', w: 33, h: 91},
+  "A Christmas Carol in Prose": {bg: '#6b2a22', ink: '#f3e0b8', acc: '#d9a441', font: 'italic', style: 'bars', art: 'stars', w: 32, h: 88},
+  "Agnes Aubert's Mystical Cat Shelter": {bg: '#7a3b5e', ink: '#ffe9c9', acc: '#f0b429', font: 'chunky', style: 'foot', art: 'paw', w: 32, h: 92},
+  "Alchemised": {bg: '#1d3a47', ink: '#e3bd62', acc: '#e3bd62', font: 'roman', style: 'bars', art: 'flask', w: 44, h: 99},
+  "Sunrise on the Reaping": {bg: '#3a2a6b', ink: '#ffd23f', acc: '#e2543a', font: 'anton', style: 'cap', art: 'sunrise', w: 34, h: 94},
+  "Shroud": {bg: '#2a1f3d', ink: '#f0573f', acc: '#d9c93b', font: 'wide', style: 'zigzag', art: 'eye', w: 32, h: 95},
+  "Blood Over Bright Haven": {bg: '#e8e0cc', ink: '#8c1d18', acc: '#c8392b', font: 'roman', style: 'bars', art: 'drop', w: 36, h: 96},
+  "The Only One Left": {bg: '#e8431f', ink: '#3b2a8c', acc: '#3b2a8c', font: 'fat', style: 'foot', art: 'house', w: 32, h: 92},
+  "Whalefall": {bg: '#0f4a4c', ink: '#e9e4b8', acc: '#3fa69a', font: 'wide', style: 'waves', art: 'whale', w: 29, h: 96},
+  "Fruit Fly": {bg: '#86c81e', ink: '#163d12', acc: '#e8622a', font: 'chunky', style: 'foot', art: 'fly', w: 30, h: 90},
+  "Hidden Pictures": {bg: '#5a2417', ink: '#ff7a4d', acc: '#ff7a4d', font: 'tall', style: 'cap', art: 'pencil', w: 32, h: 93},
+  "Carl's Doomsday Scenario": {bg: '#241436', ink: '#7df9d4', acc: '#e8267f', font: 'arcade', style: 'checks', art: 'sword', w: 34, h: 97},
+  "Empire of Pain": {bg: '#2b2612', ink: '#d9c27a', acc: '#d9c27a', font: 'fat', style: 'split', art: 'pill', w: 38, h: 98},
+  "The Midnight Library": {bg: '#1d4a6b', ink: '#cfe8ff', acc: '#f0b429', font: 'fat', style: 'dots', art: 'stars', w: 30, h: 90},
+  "Piranesi": {bg: '#2b2148', ink: '#e8a07f', acc: '#e8a07f', font: 'roman', style: 'bars', art: 'column', w: 27, h: 86},
+  "Dungeon Crawler Carl": {bg: '#16121f', ink: '#f0c24b', acc: '#e8267f', font: 'arcade', style: 'checks', art: 'sword', w: 34, h: 97},
+  "Iron Gold": {bg: '#9fb9c4', ink: '#7a1c12', acc: '#e0541f', font: 'anton', style: 'cap', art: 'flame', w: 38, h: 94},
+  "Morning Star": {bg: '#20242c', ink: '#e8e4da', acc: '#c8392b', font: 'anton', style: 'cap', art: 'sun', w: 36, h: 94},
+  "Dark Matter": {bg: '#101018', ink: '#f2f2f2', acc: '#5a7df0', font: 'mono', style: 'split', art: 'moon', w: 30, h: 92},
+  "Stolen Tongues": {bg: '#d8a53a', ink: '#33240f', acc: '#33240f', font: 'gothic', style: 'foot', art: 'pines', w: 27, h: 88},
+  "Six of Crows": {bg: '#17130f', ink: '#e8dcc0', acc: '#8c6a2f', font: 'roman', style: 'bars', art: 'bird', w: 36, h: 95},
+  "The Fifth Season": {bg: '#8c3a1d', ink: '#ffe9c9', acc: '#2a1a12', font: 'tall', style: 'zigzag', art: 'meteor', w: 34, h: 94},
+  "The Nightingale": {bg: '#2f4744', ink: '#f0b93a', acc: '#f0b93a', font: 'italic', style: 'plain', art: 'bird', w: 34, h: 100},
+  "Children of Time": {bg: '#0d3b2e', ink: '#d6f2dd', acc: '#4fc08a', font: 'wide', style: 'cap', art: 'spider', w: 36, h: 96},
+  "A Little Life": {bg: '#3d4540', ink: '#f1eee4', acc: '#a9b3a4', font: 'fat', style: 'plain', art: 'drop', w: 42, h: 98},
+  "A Court of Thorns and Roses": {bg: '#b3121b', ink: '#ffe2c9', acc: '#1c0b0c', font: 'italic', style: 'foot', art: 'rose', w: 34, h: 92},
+  "Golden Son": {bg: '#4a210f', ink: '#f5a524', acc: '#f5a524', font: 'anton', style: 'cap', art: 'laurel', w: 34, h: 94},
+  "Red Rising": {bg: '#d63a1c', ink: '#fff0d8', acc: '#6b5a1c', font: 'anton', style: 'cap', art: 'wing', w: 32, h: 94},
+  "The Three-Body Problem Trilogy": {bg: '#0d1b2e', ink: '#cfe8ff', acc: '#e2543a', font: 'wide', style: 'dots', art: 'planet', w: 44, h: 97},
+  "The Art of Thinking Clearly": {bg: '#fbe9df', ink: '#1f1b1a', acc: '#c79a2b', font: 'tall', style: 'plain', art: 'ring', w: 27, h: 84},
+  "Aristotle and Dante Discover the Secrets of the Universe": {bg: '#152238', ink: '#dfe9f2', acc: '#6fb3d9', font: 'italic', style: 'dots', art: 'stars', w: 37, h: 95},
+  "The Song of Achilles": {bg: '#a08a1f', ink: '#fff6cf', acc: '#3a3209', font: 'roman', style: 'bars', art: 'lyre', w: 33, h: 91},
+  "The Well of Ascension": {bg: '#3d4a3a', ink: '#f2e8d0', acc: '#c9a24b', font: 'deco', style: 'foot', art: 'mist', w: 42, h: 93},
+  "The Name of the Wind": {bg: '#5e2a1d', ink: '#f7e9d6', acc: '#d98a3a', font: 'roman', style: 'bars', art: 'lyre', w: 40, h: 96},
+  "The Egg": {bg: '#dfe5d2', ink: '#26312a', acc: '#3d7f78', font: 'fat', style: 'plain', art: 'egg', w: 21, h: 79},
+  "Mistborn": {bg: '#7a5a45', ink: '#f7e9d6', acc: '#2c1c14', font: 'deco', style: 'foot', art: 'mist', w: 42, h: 93},
+  "Jonathan Strange & Mr Norrell": {bg: '#e6ddc8', ink: '#2a2a33', acc: '#7a6a3a', font: 'roman', style: 'label', art: 'bird', w: 42, h: 95},
+  "Altered Carbon": {bg: '#1a2e3a', ink: '#a8e6ff', acc: '#e2543a', font: 'mono', style: 'checks', art: 'chip', w: 32, h: 92},
+  "La sombra del viento": {bg: '#4a2c3a', ink: '#f2d9b8', acc: '#c96a3a', font: 'italic', style: 'foot', art: 'house', w: 34, h: 93},
+  "Tuesdays with Morrie": {bg: '#cdbcb4', ink: '#7c2340', acc: '#5b4a86', font: 'italic', style: 'label', art: 'cup', w: 24, h: 80},
+  "The Rise of Endymion": {bg: '#4a2352', ink: '#f3d9ee', acc: '#e07fc0', font: 'retro', style: 'split', art: 'sunrise', w: 40, h: 97},
+  "Endymion": {bg: '#8d7cc4', ink: '#1f1838', acc: '#cfe0da', font: 'retro', style: 'split', art: 'moon', w: 36, h: 97},
+  "A Game of Thrones": {bg: '#c9c0a6', ink: '#7d1a17', acc: '#3a3b38', font: 'roman', style: 'foot', art: 'crown', w: 44, h: 94},
+  "Assassin's Apprentice": {bg: '#2e4a3a', ink: '#e8f2d9', acc: '#c9a24b', font: 'roman', style: 'foot', art: 'pines', w: 34, h: 94},
+  "Snow Crash": {bg: '#e8e8f2', ink: '#1a1a2e', acc: '#c8392b', font: 'mono', style: 'split', art: 'chip', w: 36, h: 93},
+  "A Fire Upon the Deep": {bg: '#2a1a4a', ink: '#ffd7a8', acc: '#e2543a', font: 'retro', style: 'dots', art: 'flame', w: 38, h: 96},
+  "A Return to Love": {bg: '#f2e3d9', ink: '#7c3a4a', acc: '#c98a6a', font: 'italic', style: 'plain', art: 'rose', w: 28, h: 86},
+  "The Fall of Hyperion": {bg: '#1a1512', ink: '#f04a32', acc: '#f0a92e', font: 'retro', style: 'split', art: 'meteor', w: 35, h: 97},
+  "Hyperion": {bg: '#f2c21b', ink: '#17443f', acc: '#1f6a60', font: 'retro', style: 'split', art: 'sun', w: 34, h: 97},
+  "The Alchemist": {bg: '#e9dfc0', ink: '#8c2f1d', acc: '#4d7f94', font: 'deco', style: 'foot', art: 'pyramid', w: 24, h: 83},
+  "Neuromancer": {bg: '#1f5f96', ink: '#d3f4ff', acc: '#0c2742', font: 'mono', style: 'checks', art: 'chip', w: 28, h: 87},
+  "Pet Sematary": {bg: '#2a0c0d', ink: '#f2ded0', acc: '#d3231c', font: 'gothic', style: 'cap', art: 'paw', w: 36, h: 89},
+  "Cosmos": {bg: '#2c1f4f', ink: '#f7b7a0', acc: '#e2543a', font: 'deco', style: 'dots', art: 'planet', w: 33, h: 96},
+  "Do Androids Dream of Electric Sheep?": {bg: '#d9c9a8', ink: '#3a2a1a', acc: '#8c5a2f', font: 'mono', style: 'label', art: 'eye', w: 30, h: 88},
+  "Cien años de soledad": {bg: '#e8b93a', ink: '#5e2a1d', acc: '#2f7a5e', font: 'fat', style: 'waves', art: 'sun', w: 38, h: 94},
+  "Dune": {bg: '#e07b28', ink: '#3a2340', acc: '#5f5474', font: 'anton', style: 'waves', art: 'dune', w: 40, h: 90},
+  "Atlas Shrugged": {bg: '#4f7a5b', ink: '#fdf3dc', acc: '#e2492f', font: 'tall', style: 'cap', art: 'globe', w: 46, h: 91},
+  "The Lord of the Rings": {bg: '#6e1a1c', ink: '#e6c77b', acc: '#e6c77b', font: 'roman', style: 'bars', art: 'ring', w: 46, h: 100},
+  "And Then There Were None": {bg: '#2a2a33', ink: '#f2e8d0', acc: '#c8392b', font: 'deco', style: 'cap', art: 'house', w: 28, h: 86},
+  "The Hobbit": {bg: '#2f5d3a', ink: '#f7e9b8', acc: '#c9a24b', font: 'roman', style: 'bars', art: 'ring', w: 32, h: 90},
+  "Man's Search for Meaning": {bg: '#4b3563', ink: '#ffd2b8', acc: '#f0805a', font: 'tall', style: 'foot', art: 'wire', w: 25, h: 82},
+  "Narrative of the Life of Frederick Douglass": {bg: '#5b3413', ink: '#f3d9a4', acc: '#f3d9a4', font: 'fat', style: 'label', art: 'chain', w: 30, h: 88}
+};
+const LINE_ART = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"';
+const ART = {
+  flask:`<path d="M9 2h6v2h-1v5l6 10a2 2 0 0 1-2 3H6a2 2 0 0 1-2-3l6-10V4H9z"/>`,
+  eye:`<path fill-rule="evenodd" d="M12 5c6 0 10 7 10 7s-4 7-10 7S2 12 2 12s4-7 10-7zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>`,
+  house:`<path fill-rule="evenodd" d="M12 2l10 9h-3v11H5V11H2zm-2 11v5h4v-5z"/>`,
+  whale:`<path d="M2 12c0-1 1-1 2 0 1-2 3-2 3 0-1 1-2 2-2 3 2 2 5 1 7-1 3-3 10-3 10 2 0 4-4 6-9 6S4 20 3 15c-1-1-1-2-1-3z"/><path ${LINE_ART} d="M17 7V4M17 5c0-2-3-2-3 0M17 5c0-2 3-2 3 0"/>`,
+  fly:`<ellipse cx="12" cy="15" rx="3.4" ry="6"/><circle cx="12" cy="6.5" r="3"/><path d="M10 10C5 9 1 13 2 18c4 0 8-3 8-8zM14 10c5-1 9 3 8 8-4 0-8-3-8-8z"/>`,
+  pencil:`<path d="M9 2h6v13l-3 7-3-7zM9 2z"/>`,
+  pill:`<path d="M12 2a5 5 0 0 1 5 5v4H7V7a5 5 0 0 1 5-5z"/><path ${LINE_ART} d="M7.8 13v4a4.2 4.2 0 0 0 8.4 0v-4"/>`,
+  column:`<path d="M4 2h16v3H4zM4 19h16v3H4zM6 6h3v12H6zM10.5 6h3v12h-3zM15 6h3v12h-3z"/>`,
+  sword:`<path d="M12 1l2.4 4v9H9.600V5zM5 14h14v2.600H5zM10.600 17h2.800v5h-2.800z"/>`,
+  flame:`<path d="M12 1c1 5 7 7 7 13a7 7 0 0 1-14 0c0-3 2-4 3-7 1 1 2 2 2 4 2-3 3-6 2-10z"/>`,
+  pines:`<path d="M7 3l5 8h-3l4 7H8v4H6v-4H1l4-7H2zM18 8l4 6h-2l3 5h-4v3h-2v-3h-3z"/>`,
+  bird:`<path d="M2 9l4-1c1-4 6-5 9-2l7 9-6-1c-1 4-5 6-9 4l3-1c-4 0-6-3-5-7z"/><path ${LINE_ART} d="M10 18v4M13 17v4"/>`,
+  spider:`<circle cx="12" cy="14" r="4.500"/><circle cx="12" cy="7.500" r="2.500"/><path ${LINE_ART} stroke-width="1.700" d="M8 12L3 9V4M16 12l5-3V4M8 14H2M16 14h6M8 16l-4 3v3M16 16l4 3v3"/>`,
+  drop:`<path d="M12 2c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13z"/>`,
+  rose:`<path fill-rule="evenodd" d="M12 1c5 0 8 3 8 7s-3 7-7 7v3c2-2 4-2 6-2 0 3-3 5-6 4v3h-2v-6c-3 0-5-1-6-4 2 0 4 0 6 2v0c-4 0-7-3-7-7s3-7 8-7zm0 3c-3 0-5 2-5 4 2-2 6-3 9 0 0-2-1-4-4-4z"/>`,
+  laurel:`<path ${LINE_ART} d="M7 3C2 9 4 18 12 21 20 18 22 9 17 3"/><path d="M4 6l5 1-4 3zM3 12l6 0-4 4zM20 6l-5 1 4 3zM21 12h-6l4 4z"/>`,
+  wing:`<path d="M2 4c8-1 18 1 20 12-3 0-5-1-7-2 1 2 2 3 4 5-4 0-7-2-9-4 0 2 1 4 2 6C6 19 2 12 2 4z"/>`,
+  ring:`<circle ${LINE_ART} stroke-width="3.200" cx="12" cy="12" r="8.500"/>`,
+  stars:`<path d="M9 2l1.800 5.200L16 9l-5.200 1.800L9 16l-1.800-5.200L2 9l5.200-1.800zM18 13l1.200 3.300L22.500 17.500l-3.300 1.200L18 22l-1.200-3.300-3.300-1.200 3.300-1.200z"/>`,
+  lyre:`<path ${LINE_ART} d="M8 21h8M12 21v-3M6 3c-4 7-2 15 6 15s10-8 6-15M5 6h14"/><path ${LINE_ART} stroke-width="1.500" d="M10 6v11M14 6v11"/>`,
+  egg:`<path d="M12 2c4 0 8 7 8 12a8 8 0 0 1-16 0c0-5 4-12 8-12z"/>`,
+  mist:`<path ${LINE_ART} stroke-width="2.800" d="M3 6h13M8 11h13M3 16h11M9 21h9"/>`,
+  cup:`<path d="M3 9h14v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path ${LINE_ART} stroke-width="2.200" d="M17 11h2a2.500 2.500 0 0 1 0 5h-2M8 6V3M12 6V3"/>`,
+  sunrise:`<path d="M2 17a10 10 0 0 1 20 0zM2 19h20v2.500H2z"/>`,
+  moon:`<path d="M15 2a10 10 0 1 0 7 15A9 9 0 0 1 15 2z"/>`,
+  meteor:`<circle cx="8" cy="16" r="6"/><path d="M12 8l9-6-6 9zM7 7l6-5-3 6zM17 13l5-5-3 7z"/>`,
+  crown:`<path d="M2 6l5 5 5-8 5 8 5-5-2 12H4zM4 19.500h16V22H4z"/>`,
+  sun:`<circle cx="12" cy="12" r="5.500"/><path ${LINE_ART} d="M12 1.500v2M12 20.500v2M1.500 12h2M20.500 12h2M4.600 4.600L6 6M18 18l1.400 1.400M19.400 4.600L18 6M6 18l-1.400 1.400"/>`,
+  pyramid:`<path d="M9 5L1 20h11zM10.500 5l4.500 15h8z"/>`,
+  chip:`<path fill-rule="evenodd" d="M6 6h12v12H6zm3.500 3.500v5h5v-5z"/><path ${LINE_ART} stroke-width="1.800" d="M9 2.500V6M15 2.500V6M9 18v3.500M15 18v3.500M2.500 9H6M2.500 15H6M18 9h3.500M18 15h3.500"/>`,
+  paw:`<ellipse cx="12" cy="16.500" rx="6" ry="5"/><ellipse cx="4" cy="11" rx="2.300" ry="3"/><ellipse cx="9" cy="6" rx="2.400" ry="3.300"/><ellipse cx="15" cy="6" rx="2.400" ry="3.300"/><ellipse cx="20" cy="11" rx="2.300" ry="3"/>`,
+  planet:`<circle cx="12" cy="12" r="6"/><path ${LINE_ART} stroke-width="2" d="M6 14.500c-4 3-4 4.500-2.500 4.500C7 19 21 9 21 6c0-1.500-2-1-4 0"/>`,
+  dune:`<circle cx="17" cy="6" r="4"/><path d="M1 22c4-8 7-10 10-10 2 0 1 5 12 10z"/>`,
+  globe:`<path ${LINE_ART} stroke-width="2.200" d="M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zM2.500 12h19M12 2.500c-6 5-6 14 0 19 6-5 6-14 0-19z"/>`,
+  wire:`<path ${LINE_ART} d="M2 7h20M2 17h20M7 4l3 6M10 4L7 10M14 14l3 6M17 14l-3 6"/>`,
+  chain:`<rect ${LINE_ART} x="7.500" y="1.500" width="9" height="12" rx="4.500"/><path ${LINE_ART} d="M8 16v2a4 4 0 0 0 8 0M12 13v4"/>`
+};
+const SPINE_FONTS = {
+  anton: ['Anton', 400, 'normal', 1, 1], tall: ['Big Shoulders Display', 900, 'normal', 1, 1.12], fat: ['Abril Fatface', 400, 'normal', 0, 1], chunky: ['Caprasimo', 400, 'normal', 0, 1],
+  roman: ['Cinzel', 800, 'normal', 1, 1], italic: ['Playfair Display', 800, 'italic', 0, 1.02], retro: ['Righteous', 400, 'normal', 0, 1], deco: ['Limelight', 400, 'normal', 0, 1],
+  mono: ['Space Mono', 700, 'normal', 0, 1], gothic: ['UnifrakturCook', 700, 'normal', 0, 1.12], arcade: ['Bungee', 400, 'normal', 1, 0.92], wide: ['Syne', 800, 'normal', 1, 0.95]
+};
+const SPINE_STYLES = ['plain', 'cap', 'foot', 'bars', 'label', 'split', 'dots', 'checks', 'waves', 'zigzag'];
+const lookKey = title => title.split(/[;:]/)[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").toLowerCase().trim();
+const LOOK_BY_TITLE = new Map(Object.entries(SPINE_LOOKS).map(([title, look]) => [lookKey(title), look]));
+const makeLook = seed => { const pick = (list, salt) => list[hashString(seed + salt) % list.length], from = pick(Object.values(SPINE_LOOKS), 'colour'); return {bg: from.bg, ink: from.ink, acc: from.acc, font: pick(Object.keys(SPINE_FONTS), 'font'), style: pick(SPINE_STYLES, 'style'), art: pick(Object.keys(ART), 'art'), w: 27 + hashString(seed + 'w') % 13, h: 84 + hashString(seed + 'h') % 15}; };
+const lookFor = (title, author) => LOOK_BY_TITLE.get(lookKey(title)) || makeLook(title + author);
+const pen = document.createElement('canvas').getContext('2d');
+const widthOf = (text, f) => { pen.font = `${f[2]} ${f[1]} 100px "${f[0]}", Arial`; return pen.measureText(text).width / 100; };
+const fitTitle = (title, f, wide, long) => {
+  const text = f[3] ? title.toUpperCase() : title, words = text.split(/\s+/); let best = {size: Math.min(wide * .74 * f[4], long / widthOf(text, f)), lines: [text]};
+  for (let n = 2; n <= 3 && n <= words.length; n++) { const cuts = n === 2 ? words.slice(1).map((_, i) => [i + 1]) : words.slice(1).flatMap((_, i) => words.slice(i + 2).map((__, j) => [i + 1, i + 2 + j]));
+    for (const cut of cuts.slice(0, 200)) { const lines = []; let from = 0; for (const to of [...cut, words.length]) { lines.push(words.slice(from, to).join(' ')); from = to; } const size = Math.min(wide * .86 * f[4] / n, long / Math.max(...lines.map(l => widthOf(l, f)))); if (size > best.size * 1.08) best = {size, lines}; } }
+  return best;
+};
+const PATTERN = {
+  dots: (c, w) => `radial-gradient(circle, ${c} 34%, transparent 36%) 0 0/${w / 3}px ${w / 3}px`, checks: (c, w) => `conic-gradient(${c} 25%, transparent 0 50%, ${c} 0 75%, transparent 0) 0 0/${w / 2}px ${w / 2}px`,
+  waves: (c, w) => `radial-gradient(circle at 50% 100%, transparent 0 38%, ${c} 39% 60%, transparent 61%) 0 0/${w / 2}px ${w / 3.2}px`, zigzag: (c, w) => `linear-gradient(135deg, ${c} 25%, transparent 25%) 0 0/${w / 2}px ${w / 2}px, linear-gradient(225deg, ${c} 25%, transparent 25%) 0 0/${w / 2}px ${w / 2}px`
+};
+const makeSpine = (title, L, unit) => {
+  const w = Math.round(L.w * unit), hh = Math.round(L.h * unit * 2.9), f = SPINE_FONTS[L.font], a = w * .62, mid = (w - a) / 2, el = make('div', {className: 'spine', title, style: {width: w + 'px', height: hh + 'px', background: L.bg}});
+  const block = (top, height, background, side = 0) => el.append(make('div', {style: {left: side + 'px', right: side + 'px', top: top + 'px', height: height + 'px', background}}));
+  const art = (top, color) => el.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="left:${mid}px;top:${top}px;width:${a}px;height:${a}px;color:${color}">${ART[L.art]}</svg>`);
+  let top = w * .3, end = hh - w * .3, ink = L.ink;
+  if (L.style === 'cap') { const k = w * 1.12; block(0, k, L.acc); art((k - a) / 2, L.bg); top = k + w * .22; }
+  else if (L.style === 'foot') { const k = w * 1.12; block(hh - k, k, L.acc); art(hh - k + (k - a) / 2, L.bg); end = hh - k - w * .22; }
+  else if (L.style === 'bars') { const s = Math.max(2, w * .07); [1, 2.6, hh / s - 3.6, hh / s - 2].forEach(n => block(n * s, s, L.acc)); art(hh - 4.6 * s - a - w * .08, L.acc); top = s * 4.6 + w * .12; end = hh - 4.6 * s - a - w * .26; }
+  else if (L.style === 'label') { const k = hh * .7; block(w * .3, k, '#fff8ea', w * .12); art(hh - a - w * .3, L.acc); top = w * .46; end = w * .3 + k - w * .16; ink = isLight(L.ink) ? L.bg : L.ink; if (isLight(ink)) ink = '#2a2140'; }
+  else if (L.style === 'split') { const k = hh * .24; block(hh - k, k, L.acc); art(hh - k / 2 - a / 2, L.bg); end = hh - k - w * .2; }
+  else if (PATTERN[L.style]) { const k = hh * .2; block(hh - k, k, PATTERN[L.style](L.acc, w)); art(w * .24, L.acc); top = w * .24 + a + w * .2; end = hh - k - w * .2; }
+  else { art(hh - a - w * .28, L.acc); end = hh - a - w * .45; }
+  const t = fitTitle(title.split(/[;:]/)[0].trim() || title, f, L.style === 'label' ? w * .76 : w, end - top), span = make('span', {style: {font: `${f[2]} ${f[1]} ${t.size.toFixed(1)}px/1 '${f[0]}', Arial, sans-serif`}});
+  t.lines.forEach((l, i) => span.append(...(i ? [make('br'), l] : [l])));
+  el.append(make('div', {className: 'title', style: {top: top + 'px', height: end - top + 'px', color: ink}}, span));
+  return el;
+};
+
+// ---------- the room at the top ----------
+let light = LIGHTS[KNOBS.firstLight] ? KNOBS.firstLight : 'lamp', heroParts = [];
+const inkNow = () => LIGHTS[light].ink;
+const small = () => innerWidth < 600;
+const fixture = (kind, size, cord = 92) => { const inner = make('div'); if (kind === 'lamp') inner.innerHTML = lampArt(size, cord, LIGHTS.lamp.ink); else if (kind === 'stars') inner.innerHTML = moonArt(size); else if (kind === 'clouds') inner.innerHTML = sunArt(size); else inner.append(fireArt(size)); return inner; };
+const paintRoom = () => {
+  const room = $('room'), tall = room.offsetHeight, wide = Math.min(innerWidth * 1.3, 900); heroParts.forEach(e => e.remove()); heroParts = [];
+  const put = e => { heroParts.push(e); room.prepend(e); };
+  put(sky(light, small() ? 22 : 46)); if (GROUND[light]) put(make('div', {className: 'ground', style: {background: GROUND[light]}}));
+  const f = make('div', {className: 'fixture' + (light === 'campfire' ? ' fire' : '')}), size = light === 'lamp' ? small() ? 270 : 340 : light === 'campfire' ? small() ? 60 : 80 : small() ? Math.min(170, innerWidth * .42) : 200, s = size / 300;
+  const inner = fixture(light, size, small() ? 78 : 66); f.append(inner); if (light === 'stars' || light === 'clouds') f.style.top = -size * .16 + 'px';
+  put(f); pullable(f, inner);
+  const [c, power] = BEAM[light], top = light === 'lamp' ? ((small() ? 78 : 66) + 54) * s : size * .5;
+  const b = light === 'campfire' ? beam(60, wide * .8, tall - 170, c, power, true) : beam(light === 'lamp' ? size * .35 : size * .5, wide, tall - top - 40, c, power);
+  b.style[light === 'campfire' ? 'bottom' : 'top'] = (light === 'campfire' ? 170 : top) + 'px'; put(b);
+};
+// Pull it and it springs back, like in the app
+const pullable = (el, inner) => { let y0 = null; if (still) return;
+  el.onpointerdown = e => { y0 = e.clientY; inner.classList.remove('snap'); el.setPointerCapture(e.pointerId); };
+  el.onpointermove = e => { if (y0 !== null) { const d = Math.max(-.3, Math.min(1, (e.clientY - y0) / 90)); inner.style.transform = light === 'lamp' ? `scaleY(${1 + d * .3})` : `translateY(${d * 22}px)`; } };
+  el.onpointerup = el.onpointercancel = () => { if (y0 === null) return; y0 = null; inner.classList.add('snap'); inner.style.transform = ''; }; };
+const paintShelf = () => {
+  const row = $('shelf'), wide = innerWidth - 24, unit = small() ? .74 : Math.min(1.06, Math.max(.84, innerHeight / 900)), catSize = small() ? 3 : 4, gap = small() ? 15 : matchMedia('(min-width:1000px) and (orientation:landscape)').matches ? 120 : 36, room = (wide - 27 * catSize) / 2 - gap, sides = [[], []], used = [0, 0]; let n = 0;
+  for (const [title, author] of KNOBS.shelf) { const L = lookFor(title, author), w = Math.round(L.w * unit) + 2, side = n % 2; if (used[side] + w > room) { if (used[1 - side] + w > room) break; } const s = used[side] + w > room ? 1 - side : side; used[s] += w; sides[s].push(makeSpine(title, L, unit)); n++; }
+  const cat = makeCat(LIGHTS[light].cat, catSize, inkNow);
+  row.replaceChildren(...sides[0].reverse(), make('div', {style: {width: gap + 'px'}}), cat, make('div', {style: {width: gap + 'px'}}), ...sides[1]);
+};
+
+// ---------- the headline that reads itself ----------
+const pivotAt = w => { const n = w.length; return n <= 1 ? 0 : n <= 3 ? 1 : n <= 5 ? 2 : n <= 7 ? 3 : n <= 9 ? 4 : n <= 13 ? 5 : 6; };
+const flashWord = (el, w) => { const p = pivotAt(w), b = make('b'); b.textContent = w[p]; const l = make('span'), r = make('span'); l.textContent = w.slice(0, p); r.textContent = w.slice(p + 1); el.replaceChildren(l, b, r); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const readHeadline = async () => {
+  const h1 = document.querySelector('h1'), whole = h1.firstElementChild, flash = make('span', {className: 'flash', hidden: true}); flash.setAttribute('aria-hidden', 'true'); h1.append(flash);
+  whole.textContent = KNOBS.headline[0]; h1.setAttribute('aria-label', KNOBS.headline[0]); if (still) return;
+  await wait(KNOBS.headlineRest);
+  for (const line of [...KNOBS.headline.slice(1), KNOBS.headline[0]]) {
+    whole.hidden = true; flash.hidden = false; for (const w of line.split(' ')) { flashWord(flash, w); await wait(KNOBS.headlineSpeed); }
+    whole.textContent = line; whole.hidden = false; flash.hidden = true; await wait(KNOBS.headlineRest);
+  }
+};
+
+// ---------- one word at a time ----------
+const STORY = 'You will rejoice to hear that no disaster has accompanied the commencement of an enterprise which you have regarded with such evil forebodings. I arrived here yesterday, and my first task is to assure my dear sister of my welfare and increasing confidence in the success of my undertaking. I am already far north of London, and as I walk in the streets of Petersburgh, I feel a cold northern breeze play upon my cheeks, which braces my nerves and fills me with delight. Do you understand this feeling?'.split(' ');
+// Same timing as the app: long words and the ends of sentences get a little longer
+const hold = w => { const n = w.replace(/[^a-z0-9]/gi, '').length; return (n <= 3 ? .85 : n >= 10 ? 1.3 : .85 + (n - 3) / 7 * .45) * (/[.!?]$/.test(w) ? 2 : /[,;:]$/.test(w) ? 1.5 : 1); };
+let speed = KNOBS.readingSpeed, at = 0, playing = false, turn, touched = false;
+const showWord = () => flashWord($('word'), STORY[at]);
+const step = () => { showWord(); turn = setTimeout(() => { at = (at + 1) % STORY.length; step(); }, 60000 / speed * hold(STORY[at])); };
+const setPlaying = on => { if (on === playing) return; playing = on; clearTimeout(turn); $('play').innerHTML = icon(on ? 'pause' : 'play', 36); $('play').setAttribute('aria-label', on ? 'Pause' : 'Play'); if (on) step(); };
+// The real length of each book on the app's shelf, counted with the app's own timing
+const BOOKS = [{title: "A Christmas Carol", look: "A Christmas Carol in Prose", beats: 30503}, {title: "Frankenstein", look: "Frankenstein", beats: 78694}, {title: "Dracula", look: "Dracula", beats: 165070}];
+const TICK = 1.5 * 2;   // how far you pull for ten words a minute
+const showSpeed = () => {
+  $('wpm').textContent = speed; $('ticks').setAttribute('aria-valuenow', speed); $('ticks').firstElementChild.style.transform = `translateX(${-(speed - 100) * TICK / 2}px)`;
+  BOOKS.forEach((b, i) => { const m = b.beats / speed, row = $('stack').children[i], mins = Math.round(m); row.lastElementChild.textContent = mins < 60 ? mins + ' min' : Math.floor(mins / 60) + ' h ' + mins % 60 + ' min'; });
+};
+const setSpeed = v => { speed = Math.min(800, Math.max(100, Math.round(v / 10) * 10)); showSpeed(); };
+const startReader = () => {
+  const strip = make('div'); for (let v = 100; v <= 800; v += 10) strip.append(make('i', {style: {left: (v - 100) * TICK / 2 - 1 + 'px', height: v % 100 ? v % 50 ? '9px' : '16px' : '25px', opacity: v % 100 ? v % 50 ? .3 : .5 : .75}})); $('ticks').append(strip, make('u'));
+  BOOKS.forEach(b => { const L = SPINE_LOOKS[b.look], f = SPINE_FONTS[L.font], name = make('span', {style: {color: L.ink, font: `${f[2]} ${f[1]} clamp(14px,4vw,34px)/1.3 '${f[0]}', serif`}}); name.textContent = b.title; const em = make('em', {style: {background: L.acc, color: L.bg}}); em.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ART[L.art]}</svg>`; $('stack').append(make('div', {}, make('div', {className: 'flat', style: {background: L.bg, width: `calc((100% - var(--clock)) * ${L.h / 97})`}}, name, em), make('b'))); });
+  let from = null; const t = $('ticks'); t.onpointerdown = e => { from = [e.clientX, speed]; t.setPointerCapture(e.pointerId); }; t.onpointermove = e => { if (from) setSpeed(from[1] - (e.clientX - from[0]) / TICK * 2); }; t.onpointerup = t.onpointercancel = () => { from = null; };
+  t.onkeydown = e => { const d = {ArrowRight: 10, ArrowUp: 10, ArrowLeft: -10, ArrowDown: -10}[e.key]; if (d) { setSpeed(speed + d); e.preventDefault(); } };
+  $('play').innerHTML = icon('play', 36); $('play').onclick = () => { touched = true; setPlaying(!playing); }; showWord(); setSpeed(speed);
+  onScreen($('word'), () => { if (!touched && !still) setPlaying(true); }, () => { if (playing) { touched = false; setPlaying(false); } });
+};
+
+// ---------- the six kinds of lettering ----------
+const LETTERS = [['Serif', "'Fraunces',serif"], ['Mono', "'IBM Plex Mono',monospace"], ['Sans', "'Inter',sans-serif"], ['Lexend', "'Lexend',sans-serif"], ['Atkinson', "'Atkinson Hyperlegible',sans-serif"], ['Dyslexic', "'OpenDyslexic',sans-serif"]];
+const startLetters = () => LETTERS.forEach(([name, family], i) => { const b = make('button', {type: 'button', textContent: name, style: {fontFamily: family, fontSize: name === 'Dyslexic' ? '14px' : ''}}); b.setAttribute('aria-pressed', !i); b.onclick = () => { $('paper').style.fontFamily = $('paper').firstElementChild.style.fontFamily = family; [...$('fonts').children].forEach(o => o.setAttribute('aria-pressed', o === b)); }; if (!i) $('paper').style.fontFamily = family; $('fonts').append(b); });
+
+// ---------- the four lights ----------
+const startPanels = () => Object.entries(LIGHTS).forEach(([kind, L]) => {
+  const p = make('button', {type: 'button', className: 'panel', style: {background: L.bg, color: L.ink}}), narrow = innerWidth <= 860, size = kind === 'lamp' ? 240 : kind === 'campfire' ? 72 : 130;
+  wood(p, L.wood); p.setAttribute('aria-pressed', kind === light); p.dataset.kind = kind;
+  const f = make('div', {className: 'fixture'}, fixture(kind, size, narrow ? 40 : 90)); if (kind === 'campfire') Object.assign(f.style, {top: 'auto', bottom: narrow ? '56px' : '84px'}); else if (kind !== 'lamp') f.style.top = narrow ? '-16px' : '6px';
+  const [c, power] = BEAM[kind], top = kind === 'lamp' ? ((narrow ? 40 : 90) + 54) * .8 : (narrow ? 0 : 20) + size * .5, tall = narrow ? 400 : Math.max(440, Math.min(innerHeight * .76, 680)), b = kind === 'campfire' ? beam(40, 230, tall - 160, c, power, true) : beam(kind === 'lamp' ? 84 : 66, 260, tall - top - 60, c, power); b.style[kind === 'campfire' ? 'bottom' : 'top'] = (kind === 'campfire' ? narrow ? 110 : 150 : top) + 'px';
+  const cat = makeCat(L.cat, narrow ? 3 : 4, () => L.ink, 'span'), name = make('span', {className: 'name'}); name.textContent = L.name; const s = make('small'); s.textContent = L.sound; name.append(s);
+  p.append(sky(kind, 14), ...(GROUND[kind] ? [make('div', {className: 'ground', style: {background: GROUND[kind]}})] : []), b, f, make('div', {className: 'plank'}), cat, name); if (kind === 'clouds') name.style.color = '#fff'; if (kind === 'campfire') f.style.zIndex = -1;
+  p.onclick = () => { setLight(kind); cat.wake(5000); }; $('panels').append(p);
+});
+const wood = (el, w) => { el.style.setProperty('--wood', w); el.style.setProperty('--wood-light', mix(w, '#ffffff', .16)); el.style.setProperty('--wood-dark', mix(w, '#000000', .42)); };
+const setLight = kind => {
+  light = kind; const L = LIGHTS[kind], root = document.documentElement; root.dataset.light = kind;
+  for (const k of ['bg', 'ink', 'accent', 'on', 'card', 'well', 'soft']) root.style.setProperty('--' + k, L[k]);
+  root.style.setProperty('--shadow', isLight(L.bg) ? `0 1px 2px ${mix(L.bg, '#000000', .6)}26, 0 14px 38px -10px ${mix(L.bg, '#000000', .65)}59` : '0 1px 2px #00000055, 0 16px 44px -8px #000000a6'); root.style.colorScheme = isLight(L.bg) ? 'light' : 'dark';
+  wood(root, L.wood); document.querySelector('meta[name=theme-color]').content = L.bg;
+  document.querySelectorAll('#dock button, .panel').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === kind));
+  paintRoom(); const old = $('shelf').querySelector('.cat'); if (old) { const cat = makeCat(L.cat, small() ? 3 : 4, inkNow); old.replaceWith(cat); cat.wake(5000); } paintEnd(); soundLabel(); if (Sound.on) Sound.play(kind);
+};
+const startDock = () => ['lamp', 'stars', 'clouds', 'campfire'].forEach(kind => { const b = make('button', {type: 'button', innerHTML: icon(kind, 28), onclick: () => setLight(kind)}); b.dataset.kind = kind; b.setAttribute('aria-label', LIGHTS[kind].name); $('dock').append(b); });
+
+// ---------- sound, made on the spot like in the app ----------
+const makeNoise = ctx => {
+  const buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), d = buf.getChannelData(0);
+  let a = 0, b = 0, c = 0;
+  for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; a = 0.997 * a + w * 0.029; b = 0.985 * b + w * 0.032; c = 0.95 * c + w * 0.048; d[i] = (a + b + c + w * 0.05) * 1.6; }
+  for (let i = 0; i < 2000; i++) { const k = i / 2000; d[i] = d[i] * k + d[d.length - 2000 + i] * (1 - k); }   // no click where it loops
+  return buf;
+};
+// Builds one sound into `out`. Returns a function that adds the small random sounds up to a given time.
+const buildSound = (ctx, out, kind) => {
+  const noise = makeNoise(ctx), t0 = ctx.currentTime;
+  const bed = (type, freq, gain) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = type; f.frequency.value = freq; g.gain.value = gain; s.connect(f).connect(g).connect(out); s.start(); return {f, g}; };
+  const grain = (at, len, freq, q, gain) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.setValueAtTime(gain, at); g.gain.exponentialRampToValueAtTime(0.0001, at + len); s.connect(f).connect(g).connect(out); s.start(at, Math.random() * 3); s.stop(at + len); };
+  let next = t0 + 0.2;
+  if (kind === 'lamp') { bed('highpass', 1100, 0.42); bed('lowpass', 380, 0.12); return until => { while (next < until) { grain(next, 0.03 + Math.random() * 0.05, 1600 + Math.random() * 3800, 9, 0.5 + Math.random() * 0.9); next += 0.03 + Math.random() * 0.16; } }; }
+  if (kind === 'clouds') { const low = bed('lowpass', 520, 0.3), high = bed('highpass', 1500, 0.05); [[low.g.gain, 0.22], [high.g.gain, 0.045]].forEach(([p, amount]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 0.09; g.gain.value = amount; o.connect(g).connect(p); o.start(); }); return () => {}; }
+  if (kind === 'campfire') { bed('lowpass', 260, 0.4); bed('bandpass', 700, 0.05); return until => { while (next < until) { const big = Math.random() < 0.12; grain(next, big ? 0.07 : 0.012 + Math.random() * 0.02, big ? 900 : 1800 + Math.random() * 3600, 2.5, big ? 2.2 : 0.7 + Math.random() * 1.2); next += Math.random() < 0.3 ? 0.03 : 0.08 + Math.random() * 0.5; } }; }
+  bed('lowpass', 420, 0.09);
+  return until => { while (next < until) { const pitch = 4100 + Math.random() * 500, loud = 0.012 + Math.random() * 0.02; for (let i = 0; i < 3; i++) { const o = ctx.createOscillator(), g = ctx.createGain(), at = next + i * 0.055; o.frequency.value = pitch; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud, at + 0.012); g.gain.linearRampToValueAtTime(0, at + 0.04); o.connect(g).connect(out); o.start(at); o.stop(at + 0.05); } next += 0.35 + Math.random() * 0.75; } };
+};
+const SOUND_LEVEL = {lamp: 1, stars: 1.7, clouds: 0.5, campfire: 0.6};   // evens them out, so changing the light never makes you jump
+const Sound = {
+  on: false,
+  ctx: null, now: null,
+  play(kind) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = this.ctx || new AC();
+    this.ctx.resume?.();
+    if (this.now?.kind === kind) return;
+    this.stop();
+    const out = this.ctx.createGain(), t = this.ctx.currentTime;
+    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(KNOBS.soundVolume * (SOUND_LEVEL[kind] || 1), t + 1.5); out.connect(this.ctx.destination);
+    const more = buildSound(this.ctx, out, kind);
+    more(t + 1); this.now = {kind, out, timer: setInterval(() => more(this.ctx.currentTime + 1), 400)};
+  },
+  stop() {
+    if (!this.now) return;
+    const {out, timer} = this.now, t = this.ctx.currentTime; this.now = null;
+    clearInterval(timer); out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 0.8);
+    setTimeout(() => { out.disconnect(); if (!this.now) this.ctx.suspend?.(); }, 900);
+  }
+};
+const soundLabel = () => { const b = $('sound'); b.setAttribute('aria-pressed', Sound.on); b.setAttribute('aria-label', Sound.on ? 'Turn the sound off' : 'Play the sound of this light'); b.innerHTML = icon(Sound.on ? 'sound' : 'quiet', 30) + `<span>${LIGHTS[light].sound}</span>`; };
+
+// ---------- the spine maker ----------
+let shuffles = 0;
+const paintMade = drop => {
+  const row = $('made'), title = $('book-title').value.trim() || KNOBS.yourBook, wide = row.clientWidth, unit = Math.min(1.75, Math.max(1.12, wide / 330)), yours = makeSpine(title, shuffles ? makeLook(title + 'shuffle' + shuffles) : lookFor(title, ''), unit * 1.12), others = []; let room = wide - yours.offsetWidth - parseInt(yours.style.width) - 10;
+  for (const [t, a] of KNOBS.shelf.slice(3)) { const s = makeSpine(t, lookFor(t, a), unit); room -= parseInt(s.style.width) + 3; if (room < 0) break; others.push(s); }
+  yours.classList.add('yours'); if (drop) yours.classList.add('drop'); const half = Math.ceil(others.length / 2); row.replaceChildren(...others.slice(0, half), yours, ...others.slice(half));
+};
+const startMaker = () => { const i = $('book-title'); i.value = KNOBS.yourBook; i.oninput = () => { shuffles = 0; paintMade(); }; $('maker').onsubmit = e => { e.preventDefault(); shuffles++; paintMade(true); }; };
+
+// ---------- the real app, loaded only when somebody taps it ----------
+const startTry = () => { const b = make('button', {type: 'button', innerHTML: '<img src="app-screen.webp" alt="The Lamplight shelf with Frankenstein, A Christmas Carol, Dracula and a sleeping cat" width="820" height="1180" loading="lazy">'}); b.setAttribute('aria-label', 'Start the real app here'); b.onclick = () => $('screen').replaceChildren(make('iframe', {src: KNOBS.app + 'index.html', title: 'Lamplight'})); $('screen').append(b); };
+
+// ---------- lights out ----------
+let endParts = [];
+const paintEnd = () => {
+  const end = $('end'), size = small() ? 270 : 340, cord = 70, s = size / 300; endParts.forEach(e => e.remove());
+  const lamp = make('button', {type: 'button', className: 'fixture', innerHTML: lampArt(size, cord, isLight(LIGHTS[light].bg) && end.classList.contains('lit') ? LIGHTS[light].ink : '#8b8378')}); lamp.setAttribute('aria-label', 'Turn the lamp on or off');
+  const b = beam(size * .35, Math.min(innerWidth * 1.2, 820), end.offsetHeight - 160, isLight(LIGHTS[light].bg) ? '#f1bb54' : '#e9cf96', isLight(LIGHTS[light].bg) ? .5 : .3); b.style.top = (cord + 54) * s + 'px';
+  const zoom = small() ? 4 : 5, cat = makeCat(LIGHTS[light].cat, zoom, inkNow), glow = CATS[LIGHTS[light].cat].glow; cat.wake(1e9);
+  cat.append(...[5, 10].map(col => make('span', {className: 'eye', style: {left: col * zoom + 'px', top: (CH - 22 + 7) * zoom + 'px', width: zoom + 'px', height: zoom * 2 + 'px', background: glow, boxShadow: `0 0 ${zoom * 3}px ${glow}`}})));
+  const flip = () => { end.classList.toggle('lit'); paintEnd(); }; lamp.onclick = flip; if (!end.classList.contains('lit')) cat.onclick = flip;
+  end.prepend(b, lamp); $('end-shelf').prepend(cat); endParts = [b, lamp, cat];
+};
+
+// ---------- start ----------
+startDock(); startPanels(); startLetters(); startReader(); startMaker(); startTry();
+$('sound').onclick = () => { Sound.on = !Sound.on; Sound.on ? Sound.play(light) : Sound.stop(); soundLabel(); };
+setLight(light); paintShelf(); paintMade(); readHeadline();
+// Titles are measured again once their lettering has arrived
+Promise.all(Object.values(SPINE_FONTS).map(f => document.fonts.load(`${f[2]} ${f[1]} 20px "${f[0]}"`))).then(() => { paintShelf(); paintMade(); }).catch(() => {});
+let lastWidth = innerWidth, later; addEventListener('resize', () => { if (innerWidth === lastWidth) return; lastWidth = innerWidth; clearTimeout(later); later = setTimeout(() => { $('panels').replaceChildren(); startPanels(); setLight(light); paintShelf(); paintMade(); showSpeed(); }, 150); });
+new IntersectionObserver(([e]) => document.querySelector('.top .open').classList.toggle('away', e.isIntersecting)).observe($('hero-open'));
+const hiders = new Set(), dockWatch = new IntersectionObserver(list => { list.forEach(e => e.isIntersecting ? hiders.add(e.target) : hiders.delete(e.target)); $('dock').classList.toggle('away', hiders.size > 0); document.querySelector('.top').style.visibility = hiders.has($('end')) ? 'hidden' : ''; }, {rootMargin: '-45% 0px -45% 0px'});
+[$('lights'), $('end'), $('try'), $('spines')].forEach(e => dockWatch.observe(e));
+}
+</script>
+</body>
+</html>
