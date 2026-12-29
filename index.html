@@ -4301,6 +4301,38 @@ function App() {
     setLastOpenedMap(prev => ({...prev, [book.id]: Date.now()}));
     if (!coachSeen[open]) setTimeout(() => setWalkthroughStage(open), 900);
   };
+
+  // Deep link (e.g. from My Cabinet): ?book=Piranesi&author=Susanna%20Clarke
+  // Opens the matching book if it is in this device's Lamplight library (or a
+  // bundled sample, which is added first). Books live in IndexedDB per device,
+  // so a book only in Jellyfin still needs its EPUB imported here once.
+  const deepLinkHandled = useRef(false);
+  useEffect(() => {
+    if (deepLinkHandled.current || isLoadingBooks) return;
+    let params;
+    try { params = new URLSearchParams(window.location.search); } catch (_) { return; }
+    const wantedTitle = params.get('book') || params.get('title');
+    if (!wantedTitle) return;
+    deepLinkHandled.current = true;
+    const wantedAuthor = params.get('author') || '';
+    const mode = ['rsvp', 'normal'].includes(params.get('mode')) ? params.get('mode') : undefined;
+    const norm = v => (v || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const matches = b => norm(b.title) === norm(wantedTitle) && (!wantedAuthor || norm(b.author) === norm(wantedAuthor) || norm(b.author).split(' ').pop() === norm(wantedAuthor).split(' ').pop());
+    try { window.history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (_) {}
+    const found = books.find(matches);
+    if (found) { openBook(found, mode); return; }
+    const bundled = (window.CURATED_BOOKS || []).find(matches);
+    if (bundled) {
+      const [added] = makeSampleBooks(books, [bundled]);
+      if (added) {
+        idbPutBook(added).catch(console.error);
+        setBooks(prev => prev.some(b => b.id === added.id) ? prev : [added, ...prev]);
+        openBook(added, mode);
+        return;
+      }
+    }
+    setToast(wantedTitle + " isn't in Lamplight on this device yet. Import its EPUB once and this link will open it here.");
+  }, [books, isLoadingBooks]);
   useEffect(() => {
     if (!activeBook) return;
     const timeout = setTimeout(() => {
