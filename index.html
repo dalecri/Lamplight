@@ -577,10 +577,13 @@
     .flow h3 { font-size:1.4em; line-height:calc(var(--line) * 1); font-weight:600; padding:var(--line) 0; text-align:left; break-after:avoid; break-inside:avoid; -webkit-hyphens:manual; hyphens:manual; } .flow h3:first-child { padding-top:0; }
     .flow .end { display:inline-block; width:0; height:0; }
     .plate { height:var(--text-h); break-after:column; break-inside:avoid; -webkit-column-break-after:always; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding-bottom:calc(var(--line) * 2); color:var(--ink); }
-    .plate svg { width:min(150px, 38%); flex:none; color:var(--accent); margin-bottom:26px; }
+    .ascii { display:inline-grid; flex:none; text-align:left; text-indent:0; white-space:pre; font:700 min(19px, calc(var(--t) * .046), calc(var(--text-h, 900px) * .036))/1.12 'Space Mono', monospace; letter-spacing:0; color:var(--accent); -webkit-user-select:none; user-select:none; } .ascii > span { grid-area:1/1; }
+    .plate .ascii { margin-bottom:30px; } .ascii .wink { opacity:0; }
+    .ascii .open { animation:ascii-open 5.2s steps(1) infinite; } .ascii .wink { animation:ascii-wink 5.2s steps(1) infinite; } @keyframes ascii-open { 0%, 100% { opacity:1; } 92% { opacity:0; } } @keyframes ascii-wink { 0%, 100% { opacity:0; } 92% { opacity:1; } }
+    @media (prefers-reduced-motion:reduce) { .ascii > span { animation:none !important; } }
     .plate h2 { line-height:1.12; overflow-wrap:break-word; max-width:100%; text-wrap:balance; -webkit-hyphens:manual; hyphens:manual; } .plate-small { font-size:1rem !important; text-indent:0 !important; margin-bottom:8px !important; color:color-mix(in srgb, var(--ink) 72%, var(--bg)); }
     .flow p.finis { break-inside:avoid; }
-    .finis svg { width:44px; margin:var(--line) auto 0; color:var(--accent); display:block; }
+    .finis { text-align:center; } .finis .ascii { font-size:min(13px, calc(var(--t) * .04)); margin-top:var(--line); }
     .flow .mark { background:var(--mark); } .flow .picked { background:var(--picked); }
 
     /* scrolling instead of pages */
@@ -1908,7 +1911,8 @@ const BookActions = ({book, mode, wood, onClose, onUpdate}) => {
 };
 // ============================================================================
 // SPINES — your own designs, brought over from the bookshelf widget. A book whose title is in
-// this list gets its spine from here. Every other book without a cover gets one made for it.
+// this list gets its spine from here. Every other book gets one made for it, also when it comes
+// with a cover picture (that shows in the cover view). "Match its cover" in the editor still works.
 //   bg, ink, acc : spine colour, lettering colour, second colour
 //   font         : anton, tall, fat, chunky, roman, italic, retro, deco, mono, gothic, arcade, wide
 //   style        : plain, cap, foot, bars, label, split, dots, checks, waves, zigzag
@@ -1980,6 +1984,18 @@ const SPINE_LOOKS = {
   "Man's Search for Meaning": {bg: '#4b3563', ink: '#ffd2b8', acc: '#f0805a', font: 'tall', style: 'foot', art: 'wire', w: 25, h: 82},
   "Narrative of the Life of Frederick Douglass": {bg: '#5b3413', ink: '#f3d9a4', acc: '#f3d9a4', font: 'fat', style: 'label', art: 'chain', w: 30, h: 88}
 };
+// The starter shelf, dressed to fit. Kept apart from the list above, because made-up spines borrow their colours from that one.
+const STARTER_LOOKS = {
+  "The War of the Worlds": {bg: '#8c3a1d', ink: '#ffe9c9', acc: '#2a1a12', font: 'wide', style: 'cap', art: 'meteor', w: 40, h: 95},
+  "The Island of Doctor Moreau": {bg: '#0f4a4c', ink: '#e9e4b8', acc: '#3fa69a', font: 'tall', style: 'waves', art: 'paw', w: 33, h: 89},
+  "The Strange Case of Dr. Jekyll and Mr. Hyde": {bg: '#86c81e', ink: '#163d12', acc: '#163d12', font: 'gothic', style: 'split', art: 'flask', w: 38, h: 97},
+  "The Picture of Dorian Gray": {bg: '#2b2148', ink: '#e8a07f', acc: '#e8a07f', font: 'italic', style: 'bars', art: 'rose', w: 36, h: 92},
+  "The Turn of the Screw": {bg: '#f2e3d9', ink: '#7c3a4a', acc: '#7c3a4a', font: 'fat', style: 'foot', art: 'house', w: 31, h: 87},
+  "The Great Gatsby": {bg: '#0d3b2e', ink: '#f0c24b', acc: '#f0c24b', font: 'deco', style: 'zigzag', art: 'stars', w: 35, h: 98},
+  "The Wind in the Willows": {bg: '#9fb9c4', ink: '#1d3a47', acc: '#1d3a47', font: 'chunky', style: 'foot', art: 'pines', w: 37, h: 91},
+  "Carmilla": {bg: '#b3121b', ink: '#ffe2c9', acc: '#1c0b0c', font: 'wide', style: 'split', art: 'sun', w: 30, h: 92},
+  "The Yellow Wallpaper": {bg: '#f2c21b', ink: '#5e2a1d', acc: '#c96a3a', font: 'retro', style: 'checks', art: 'rose', w: 30, h: 85}
+};
 // little pictures, each drawn in a 24 x 24 box
 const LINE_ART = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"';
 const ART = {
@@ -2028,7 +2044,7 @@ const SPINE_FONTS = {
 };
 const SPINE_STYLES = ['plain', 'cap', 'foot', 'bars', 'label', 'split', 'dots', 'checks', 'waves', 'zigzag'];
 const lookKey = title => (title || '').split(/[;:]/)[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").toLowerCase().trim();
-const LOOK_BY_TITLE = new Map(Object.entries(SPINE_LOOKS).map(([title, look]) => [lookKey(title), look]));
+const LOOK_BY_TITLE = new Map(Object.entries({...STARTER_LOOKS, ...SPINE_LOOKS}).map(([title, look]) => [lookKey(title), look]));
 // A new design from a number: the colours are always a set you picked yourself.
 const makeLook = seed => {
   const pick = (list, salt) => list[hashString(seed + salt) % list.length], from = pick(Object.values(SPINE_LOOKS), 'colour');
@@ -2040,7 +2056,7 @@ const lookOf = book => {
   if (book.coverMode === 'look' && book.look) return book.look;
   if (book.coverMode === 'template' && book.coverTemplateId) return null;
   if (book.coverMode === 'original' && book.cover) return null;
-  return LOOK_BY_TITLE.get(lookKey(book.title)) || (book.cover ? null : makeLook(book.title + book.author));
+  return LOOK_BY_TITLE.get(lookKey(book.title)) || makeLook(book.title + book.author);
 };
 const isLight = hex => [1, 3, 5].reduce((sum, i, k) => sum + parseInt(hex.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][k], 0) > 150;
 const SpineArt = ({name, style}) => h('svg', {viewBox: '0 0 24 24', fill: 'currentColor', 'aria-hidden': true, style: {position: 'absolute', display: 'block', ...style}, dangerouslySetInnerHTML: {__html: ART[name] || ART.stars}});
@@ -2395,12 +2411,387 @@ const bookSections = book => {
 };
 const sectionAt = (sections, word) => Math.max(0, sections.findLastIndex(s => s.start <= word));
 
-// The title page of a chapter: the picture and the lettering from that book's own spine.
-const plateHTML = (title, look, ownLetters, over) => {
+// ============================================================================
+// DRAWINGS — the little pictures that open a chapter, typed with keyboard letters.
+// Each has a name, the words that call for it, and the drawing itself. Change a drawing or add
+// your own: just type it, using plain keyboard characters. No backticks inside a drawing.
+// `blink` swaps characters for a moment, like closing an eye: [what, becomes what].
+// ============================================================================
+const DRAWINGS = [
+  {name: 'cat sitting', cat: 1, words: 'cat kitten paw tail', blink: ['o.o', '-.-'], art: String.raw`
+   /\_/\
+  ( o.o )
+   > ^ <
+  /     \
+ (  | |  )
+  \ | | /  ~.
+  (_)-(_)___/`},
+  {name: 'cat napping', cat: 1, words: 'sleep dream night bed rest asleep', blink: ['z', ' '], art: String.raw`
+               z
+            z
+   /\_/\  z
+  ( -.- )_______
+  /  '         '\
+ (  (")(")       )~.
+  '-------------'  /`},
+  {name: 'cat reading', cat: 1, words: 'book read library story tale letter diary journal preface introduction prologue', blink: ['o.o', '-.-'], art: String.raw`
+        /\_/\
+       ( o.o )
+  ____(")___(")____
+ |  ---- \ / ----  |
+ |  ---   |  ----  |
+ |  ----  |  ---   |
+ |  ---   |  ----  |
+ '------._|_.------'`},
+  {name: 'cat on books', cat: 1, words: 'study school learn history lesson', blink: ['^.^', '-.-'], art: String.raw`
+       /\_/\
+      ( ^.^ )
+      (")_(")~~.
+   .-------------.
+   |=|         |=|
+  .'-------------'
+  |==| ~~~~~~ |==|
+  '---------------.
+    |=|         |=|
+    '-------------'`},
+  {name: 'cat in a box', cat: 1, words: 'box parcel hide hidden secret found mystery', blink: ['o.o', '-.-'], art: String.raw`
+      /\_/\
+     ( o.o )
+  .--(")-(")--.
+ /___________/|
+ |           ||
+ |    ( )    ||
+ |     v     |/
+ '-----------'`},
+  {name: 'cat and yarn', cat: 1, words: 'play game thread weave spin knot', blink: ['^.^', '>.<'], art: String.raw`
+   /\_/\
+  ( ^.^ )      .-"-.
+  /(")(")~~.  / \ \ \
+ (       )  ~| \ \ \ |
+  (_)-(_)     \_\_\_/`},
+  {name: 'cat under an umbrella', cat: 1, words: 'rain storm weather wet cloud umbrella', blink: ['-.-', 'o.o'], art: String.raw`
+  '    .---.   '
+    .-'  |  '-.
+ ' /_.-._|_.-._\  '
+         |
+   /\_/\ |    '
+  ( -.- )J
+  (")_(")   '
+ ~  ~~~  ~~  ~`},
+  {name: 'cat fishing', cat: 1, words: 'river lake fish water stream pond bank', blink: ['o.o', '-.-'], art: String.raw`
+            ____
+   /\_/\   /    |
+  ( o.o ) /     |
+  /  (")=/      |
+ (_____)~.      |
+ ==========     J
+ ||      ||  ><(('>
+ ~~~  ~~~~  ~~  ~~~`},
+  {name: 'cat on the moon', cat: 1, words: 'moon star midnight evening eve dark darkness', blink: ['*', ' '], art: String.raw`
+      .--.      *
+    .'  /
+   /   (    /\_/\
+  |     \  ( -.- )  *
+  |      '-(")_(")~.
+   \              /
+ *  '.          .'
+      '--------'`},
+  {name: 'cat ghost', cat: 1, words: 'ghost spirit spectre phantom haunt dead death fear fright', blink: ['o.o', 'O.O'], art: String.raw`
+    /\___/\
+   /       \
+  |   o.o   |
+  |    o    |
+ (|         |)
+  |         |
+  '~^~~^~~^~'
+     '   '`},
+  {name: 'cat in a teacup', cat: 1, words: 'tea cup breakfast supper dinner lunch kitchen party', blink: ['^.^', '-.-'], art: String.raw`
+     /\_/\
+    ( ^.^ )
+  .-(")-(")-.
+  |         |--.
+  |  *   *  |  |
+   \   *   /--'
+    '-----'
+  '==========='`},
+  {name: 'cat at the window', cat: 1, words: 'window home house room door gable gables', blink: ['o.o', '-.-'], art: String.raw`
+  .-------------.
+  | *    |    . |
+  |    . |  *   |
+  |------+------|
+  | /\_/\|    . |
+  |( o.o )  *   |
+  |(")_(")~~.   |
+ [_______________]`},
+  {name: 'candle', words: 'light candle lamp flame fire burn night', blink: ['(  )', ' () '], art: String.raw`
+      .
+     /\
+    (  )
+     ||
+   .-''-.
+   |   (|
+   |)   |
+   |    |  __
+ __|____|_(  )
+ \_________\/`},
+  {name: 'teapot', words: 'tea visit guest company aunt invited', blink: ['( (', ' ) '], art: String.raw`
+      ( (
+       ) )
+      _(_
+   .-'---'-.  .-.
+  /         \/ /
+ (|  *   *   _/
+  |    *    |
+   \_______/
+   '-------'`},
+  {name: 'mushrooms', words: 'wood woods forest wild garden earth fairy', art: String.raw`
+     .-"""-.
+   .' o   o '.
+  /  o  o   o \
+  '--.-----.--'
+     |     |  .-.
+     | . . | (o o)
+     |  -  |  | |
+  ~~~'-----'~~'-'~~`},
+  {name: 'pines', words: 'mountain hill winter snow tree trees pine journey', art: String.raw`
+        *
+       /.\
+      /  '\      *
+     / .   \    /'\
+    /_   . _\  / . \
+     / '   \  /_  '_\
+    /  .  ' \  / . \
+   /_________\/_____\
+ ~~~~~~| |~~~~~| |~~~`},
+  {name: 'cottage', words: 'house home arrival return village inn farm castle', blink: ['( )', ' ( '], art: String.raw`
+           ( )
+          (
+       ___||____
+      /   ''    \
+     /___________\
+     |  _   ___  |
+     | [_] |   | |
+     |     |  .| |
+  ,,,|_____|___|_|,,,`},
+  {name: 'sailboat', words: 'sea ship sail voyage island boat ocean captain lady vain shore', art: String.raw`
+        |\
+       /| \
+      / |  \
+     /  |   \
+    /___|____\
+   _____|_______
+   \  o   o   o/
+ ~~~\_________/~~~
+   ~~   ~~~~   ~~`},
+  {name: 'whale', words: 'whale sea ocean deep wave waves fish', blink: ['-', 'o'], art: String.raw`
+        ' . '
+         \|/
+      .---'---.       .  .
+   .-'         '-.    \\//
+  /  -            '-.__||
+ |  __                 /
+  \   '-.          _.-'
+ ~~'-._____.____.-'~~~~~`},
+  {name: 'letter', words: 'letter letters post mail message news telegram', art: String.raw`
+  .-----------------.
+  |\               /|
+  | '.           .' |
+  |   '.   _   .'   |
+  |     '-(_)-'     |
+  |    .'     '.    |
+  |  .'         '.  |
+  '-----------------'`},
+  {name: 'hourglass', words: 'time hour hours clock day year minute future past last', art: String.raw`
+   .=========.
+    |       |
+    |:::::::|
+     \:::::/
+      '.:.'
+       |:|
+      .':'.
+     /  :  \
+    | .:::. |
+    |:::::::|
+   '========='`},
+  {name: 'saucer', words: 'mars martian martians world worlds space ship alien heat cylinder invasion', blink: ['o  o  o  o', 'O  .  O  .'], art: String.raw`
+         .---.
+       .' ^.^ '.
+  .---'---------'---.
+ (  o  o  o  o  o  o )
+  '---.---------.---'
+     /   .   .   \
+    /   /\_/\  .  \
+   /   ( O.O )     \
+      . (") (")  .`},
+  {name: 'planet', words: 'planet star stars universe sky sun heaven', blink: ['*', '.'], art: String.raw`
+  *        .        .
+       .-----.    .--.
+     .'   o   '.-'  /
+  . /        .-' .-'
+   |     _.-' .-'|   *
+   |__.-' _.-'   |
+  .-'  .-'  .   /
+ (__.-'\ o    .'
+    *   '-----'   .`},
+  {name: 'rose', words: 'rose flower love heart beauty kiss wedding bride dorian gray', art: String.raw`
+      .-"-.
+     / .-. \
+    ( ( @ ) )
+     \ '-' /
+      '-.-'
+     _  |
+    ( \ |  _
+     '-\| / )
+        |/-'
+        |`},
+  {name: 'tulips', words: 'spring morning garden summer bright sunday', art: String.raw`
+           _  _
+   _  _   ( \/ )   _  _
+  ( \/ )  |    |  ( \/ )
+  |    |   \__/   |    |
+   \__/     |      \__/
+    | _     |  _    |
+    |/ )   _|/  )  _|
+   _|-'   ( |--'  ( |
+ ~~~~~~~~~~~~~~~~~~~~~~`},
+  {name: 'owl', words: 'wise advice night watch watching professor doctor wood', blink: ['(o)(o)', '(-)(-)'], art: String.raw`
+    ^     ^
+   / '---' \
+  | (o)(o)  |
+  |   \/    |
+  |  . . .  |
+   \  . .  /
+ ===="="="======
+        '--,,`},
+  {name: 'bat', words: 'bat vampire blood count castle dracula carmilla monster horror', blink: ['o.o', '-.-'], art: String.raw`
+  .                 .
+ /|\    /\_/\    /|\
+/ | '--( o.o )--' | \
+| |   \ \ v / /   | |
+|/ \/\ \ '-' / /\/ \|
+      '-\   /-'
+         '"'`},
+  {name: 'potion', words: 'doctor science experiment poison medicine chemist jekyll hyde lab', blink: ['o', '.'], art: String.raw`
+      ___
+     [___]
+      | |
+      | |  o
+     /   \
+    / o   \
+   /~~~~~~~\
+  /  o   o  \
+ (     o     )
+  '---------'`},
+  {name: 'key', words: 'key lock door secret hidden open chamber', art: String.raw`
+    .---.
+   /  _  \
+  |  ( )  |
+   \     /
+    '| |'
+     | |
+     | |__
+     | ___|
+     | |_
+     | __|
+     '-'`},
+  {name: 'lighthouse', words: 'coast shore beacon light storm harbour bay', blink: ['= = =', '  = =', '= '], art: String.raw`
+        .^.
+       /___\
+ = = = |(o)| = = =
+       |___|
+       |   |
+      |  _  |
+      | | | |
+     |  | |  |
+  ~~~'--'-'--'~~~
+   ~~   ~~~   ~~`},
+  {name: 'bunny', words: 'rabbit hare hole white spring field', blink: ['. .', '- -'], art: String.raw`
+     /\   /\
+    (  \ /  )
+     \  V  /
+     ( . . )
+    c(  x  )o
+    /  ' '  \
+   (  /   \  )
+    (_)---(_)`},
+  {name: 'snowman', words: 'christmas winter snow cold frost december ice', art: String.raw`
+  *    _____     *
+      |#####|  .
+    __|_____|__
+  .   ( o.o )    *
+    \ /  .  \ /
+     (   .   )-
+  *  /   .   \    .
+    (    .    )
+  ~~~'-------'~~~~`},
+  {name: 'present', words: 'gift present birthday surprise party christmas', art: String.raw`
+      .--. .--.
+     (    X    )
+   .--'--/ \--'--.
+   |     | |     |
+   '--.-------.--'
+    | *  | |  * |
+    |    | | *  |
+    | *  | |    |
+    '-----------'`},
+  {name: 'bell', words: 'bell bells church christmas stave marley ring wedding', art: String.raw`
+        ()
+      .-''-.
+     /      \
+    |  .     |
+    |  |     |
+    |  '     |
+   /          \
+  '-----..-----'
+        ''`},
+  {name: 'suitcase', words: 'travel road journey train away departure leaving going adventure', art: String.raw`
+       .-----.
+   .---'-----'---.
+   | |  _     | |
+   | | ( )  * | |
+   | |  '     | |
+   |=|========|=|
+   | |  *  .--| |
+   | |     '--| |
+   '-------------'`},
+  {name: 'toad motorcar', words: 'toad motor car drive drove gatsby', blink: ['o-o', '- -'], art: String.raw`
+           (o)(o)
+          (  __  )
+      .----'----'---.
+  .---'   |      |   '--.
+ (o   ____|______|____  |
+ '---/ .. \------/ .. \-'
+     \_''_/      \_''_/`}
+];
+
+// Which drawing opens which chapter. A chapter title that names something gets that picture (a letter
+// for "Letter 1", a cat fishing for "The River Bank"), the rest take turns, every other one a cat.
+const plainWords = text => (text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z]+/g) || [];
+const drawChapters = (book, sections, look) => {
+  const shuffled = list => list.map(d => [hashString(book.title + d.name), d]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const cats = shuffled(DRAWINGS.filter(d => d.cat)), things = shuffled(DRAWINGS.filter(d => !d.cat)), used = [];
+  const fits = (d, words) => d.words.split(' ').some(w => words.includes(w)), free = d => !used.slice(-9).includes(d);
+  let turn = 0;
+  return sections.map((s, i) => {
+    if (!s.opening) return s;
+    const named = DRAWINGS.filter(d => free(d) && fits(d, plainWords(s.title))), themed = used.length ? [] : DRAWINGS.filter(d => fits(d, [...plainWords(book.title), look.art]));
+    const line = turn % 2 ? things : cats, drawing = named[0] || themed[0] || line.find(free) || line[0];
+    if (!named[0]) turn++;
+    used.push(drawing);
+    return {...s, drawing};
+  });
+};
+const drawingHTML = drawing => {
+  const art = drawing.art.replace(/^\n/, ''), wink = drawing.blink && art.split(drawing.blink[0]).join(drawing.blink[1]);
+  return `<span class="ascii" aria-hidden="true"><span${wink ? ' class="open"' : ''}>${escapeText(art)}</span>${wink ? `<span class="wink">${escapeText(wink)}</span>` : ''}</span>`;
+};
+
+// The title page of a chapter: a drawing, and the lettering from that book's own spine.
+const plateHTML = (title, look, ownLetters, over, drawing) => {
   const nice = niceTitle(title), cut = nice.match(/^((?:chapter|stave|letter|part|book|chapitre|partie|cap[ií]tulo|parte)\s+[\w]+|[IVXLC]+|\d+)[.:,\s\u2013\u2014-]+(.{3,})$/i);
   const big = !over && cut ? cut[2] : nice, small = over ? niceTitle(over) : cut?.[1], longest = Math.max(4, ...big.split(/\s+/).map(w => w.length)), f = SPINE_FONTS[look.font] || SPINE_FONTS.italic;
   const most = big.length > 70 ? 1.5 : big.length > 34 ? 2.1 : big.length > 16 ? 2.7 : 3.4;
-  return `<div class="plate"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ART[look.art] || ART.stars}</svg>${small ? `<p class="plate-small">${escapeText(small)}</p>` : ''}<h2 style="font-size:min(${most}rem, calc(var(--t) / ${(longest * 0.66).toFixed(2)}));${ownLetters ? '' : `font-family:'${f[0]}',var(--font-display);font-weight:${f[1]};font-style:${f[2]}`}">${escapeText(big)}</h2></div>`;
+  return `<div class="plate">${drawingHTML(drawing || DRAWINGS[0])}${small ? `<p class="plate-small">${escapeText(small)}</p>` : ''}<h2 style="font-size:min(${most}rem, calc(var(--t) / ${(longest * 0.66).toFixed(2)}));${ownLetters ? '' : `font-family:'${f[0]}',var(--font-display);font-weight:${f[1]};font-style:${f[2]}`}">${escapeText(big)}</h2></div>`;
 };
 // everyWord wraps each word so it can be found and highlighted. Without it only `marks` are wrapped, which is much lighter.
 const sectionHTML = (words, s, {look, ownLetters, marks = [], everyWord = true}) => {
@@ -2408,7 +2799,7 @@ const sectionHTML = (words, s, {look, ownLetters, marks = [], everyWord = true})
   const marked = marks.filter(m => m.end >= s.start && m.start < s.end), inMark = i => marked.some(m => i >= m.start && i <= m.end);
   const copies = t => { const nice = niceTitle(t); return [t, nice, nice.replace(/^((book|part)\s+)?([IVXLC]+|\d+)[.:]\s+/i, '')].map(plain).filter((x, i, all) => x && all.indexOf(x) === i); };
   let titles = s.opening ? [s.over, s.title].filter(Boolean).flatMap(copies) : [], first = s.opening, flat = true, from = -1;
-  if (s.opening) out.push(plateHTML(s.title, look, ownLetters, s.over));
+  if (s.opening) out.push(plateHTML(s.title, look, ownLetters, s.over, s.drawing));
   const flush = to => {
     if (from < 0) return;
     let a = from; from = -1;
@@ -2432,7 +2823,7 @@ const sectionHTML = (words, s, {look, ownLetters, marks = [], everyWord = true})
     if (words[i] === PARA_BREAK) flush(i); else if (from < 0) from = i;
   }
   flush(s.end);
-  if (s.last) out.push(`<p class="finis"><i class="end"></i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ART[look.art] || ART.stars}</svg></p>`);
+  if (s.last) out.push(`<p class="finis"><i class="end"></i>${drawingHTML(DRAWINGS[1])}</p>`);
   const html = out.join(''), tail = html.lastIndexOf('</');
   if (s.last) return html;
   return tail < 0 ? html + '<i class="end"></i>' : html.slice(0, tail) + '<i class="end"></i>' + html.slice(tail);
@@ -2707,7 +3098,7 @@ const useRoomSize = ref => {
 // Text settings shared by pages and scrolling.
 const useBookText = ({book, theme, font, size, align, lang}) => {
   const look = useMemo(() => lookOf(book) || makeLook(book.title + book.author), [book.title, book.author, book.look, book.coverMode]);
-  const sections = useMemo(() => bookSections(book), [book.words, book.chapters]);
+  const sections = useMemo(() => drawChapters(book, bookSections(book), look), [book.words, book.chapters, look]);
   const ownLetters = ['lexend', 'atkinson', 'opendyslexic'].includes(font.id);
   const [fonts, setFonts] = useState(0);
   useEffect(() => { const again = () => setFonts(n => n + 1); document.fonts?.addEventListener?.('loadingdone', again); return () => document.fonts?.removeEventListener?.('loadingdone', again); }, []);
