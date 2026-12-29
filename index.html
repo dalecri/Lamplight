@@ -1601,11 +1601,11 @@ const saveSettings = patch => {
 const isWebPreview = () => !window.Capacitor?.isNativePlatform?.();
 const WEB_SAMPLES_KEY = 'lamplight_web_samples_v1';
 const sampleBookKey = b => `${(b.title || '').trim().toLowerCase()}|${(b.author || '').trim().toLowerCase()}`;
-const makeSampleBooks = (existing = []) => {
+const makeSampleBooks = (existing = [], source = window.CURATED_BOOKS) => {
   const keys = new Set(existing.map(sampleBookKey));
   const ids = new Set(existing.map(b => b.id));
   const now = Date.now();
-  return (window.CURATED_BOOKS || []).filter(b => !ids.has(b.id) && !keys.has(sampleBookKey(b))).map((b, i) => ({
+  return (source || []).filter(b => !ids.has(b.id) && !keys.has(sampleBookKey(b))).map((b, i) => ({
     ...b, id: b.id, words: Array.isArray(b.words) ? b.words : b.words.split(' '),
     fileType: 'epub', cover: b.cover || null, progress: b.progress || 0,
     createdAt: now - i, isSample: true
@@ -2831,6 +2831,34 @@ function App() {
     setShowStatsPanel(false);
   };
 
+  // Starter shelf: 11 more free classics, loaded on demand so first paint stays light.
+  // Frankenstein (already a sample) completes the 12-book starter shelf.
+  // Standard Ebooks editions are CC0; Carmilla and The Yellow Wallpaper retain
+  // their Project Gutenberg notices in the text.
+  const loadStarterBooks = () => new Promise((resolve, reject) => {
+    if (window.STARTER_BOOKS) return resolve(window.STARTER_BOOKS);
+    const script = document.createElement('script');
+    script.src = 'starter-books.js';
+    script.onload = () => resolve(window.STARTER_BOOKS || []);
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+  const addStarterShelf = async () => {
+    if (isLoadingBooks) return;
+    setIsLoadingBooks(true);
+    try {
+      const starter = await loadStarterBooks();
+      const samples = makeSampleBooks(books, starter);
+      try {
+        await Promise.all(samples.map(idbPutBook));
+        markSamplesOffered();
+      } catch (err) { console.error('Starter shelf available for this session only:', err); }
+      setBooks(prev => [...samples.filter(b => !prev.some(p => p.id === b.id || sampleBookKey(p) === sampleBookKey(b))), ...prev]);
+    } catch (err) { console.error('Starter shelf failed to load:', err); }
+    setIsLoadingBooks(false);
+    setShowStatsPanel(false);
+  };
+
   const [viewportWidth, setViewportWidth] = useState(() => typeof window !== 'undefined' ? window.innerWidth : 400);
   const [viewportHeight, setViewportHeight] = useState(() => typeof window !== 'undefined' ? window.innerHeight : 800);
   useEffect(() => {
@@ -3872,7 +3900,7 @@ function App() {
     !fullCoverView && h(Slide, {label: 'Book width', value: Math.round(bookWidthScale * 100), min: 80, max: 350, onChange: v => setBookWidthScale(v / 100)}),
     h(Seg, {label: 'Order', value: sortMode, onChange: setSortMode, options: SORT_MODES.map(m => [m.id, m.label])}),
     otherFiles && h(Field, {label: 'Show'}, h('div', {className: 'choices'}, [['all', 'Everything'], ['epub', 'EPUB'], ['documents', 'Documents'], ['pdf', 'PDF'], ['txt', 'Text'], ['docx', 'Word']].map(([id, text]) => h('button', {key: id, type: 'button', 'aria-pressed': fileTypeFilter === id, onClick: () => { setFileTypeFilter(id); setActiveSpineId(null); }}, text)))),
-    h('div', {className: 'links'}, h('button', {type: 'button', onClick: () => { restoreSampleBooks(); setShowShelfControls(false); }, disabled: isLoadingBooks}, 'Restore sample books'), h('button', {type: 'button', onClick: () => { setShowShelfControls(false); setIntroStep(0); setShowIntro(true); }}, 'Replay intro')));
+    h('div', {className: 'links'}, h('button', {type: 'button', onClick: () => { restoreSampleBooks(); setShowShelfControls(false); }, disabled: isLoadingBooks}, 'Restore sample books'), h('button', {type: 'button', onClick: () => { addStarterShelf(); setShowShelfControls(false); }, disabled: isLoadingBooks}, 'Add starter shelf'), h('button', {type: 'button', onClick: () => { setShowShelfControls(false); setIntroStep(0); setShowIntro(true); }}, 'Replay intro')));
   const statsSheet = h(Sheet, {open: !activeBook && showStatsPanel, onClose: () => setShowStatsPanel(false), title: 'Your reading'}, h(StatsBody, {stats: readingStats, streak: readingStreak, finished: booksFinished, theme: readerTheme}));
   const editing = books.find(b => b.id === shelfEditor?.id);
   if (editing) editedRef.current = {book: editing, mode: shelfEditor.mode};
@@ -4929,6 +4957,16 @@ function App() {
                           },
                           'Try sample books',
                         ),
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          onClick: addStarterShelf,
+                          disabled: isLoadingBooks,
+                          className: 'main-button quiet',
+                        },
+                        'Add starter shelf',
+                      ),
                       h(ShelfCat, {who: CAT_FOR_LIGHT[skyMode] || 'cali', theme: readerTheme, awake: lightsOut, wide: true}),
                     ),
                     h(Plank, {color: KNOBS.shelfWood[skyMode] || '#8a5a35'}),

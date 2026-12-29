@@ -6,6 +6,8 @@ A calm, single-file EPUB reader built around RSVP (Rapid Serial Visual Presentat
 
 Web visitors land directly on the shelf with three bundled classics: **Frankenstein**, **A Christmas Carol**, and **Dracula**. Both normal and RSVP reading work immediately, without an upload or external download. The texts and their Project Gutenberg notices are retained in `books-data.js`.
 
+**Your room → Add starter shelf** (or **Add starter shelf** on an empty shelf) loads 11 more free classics on demand from `starter-books.js`: The Time Machine, The War of the Worlds, The Island of Doctor Moreau, Dr. Jekyll and Mr. Hyde, The Picture of Dorian Gray, The Turn of the Screw, The Great Gatsby, Anne of Green Gables, and The Wind in the Willows (Standard Ebooks CC0 editions, credited in each book), plus Carmilla and The Yellow Wallpaper (Project Gutenberg, notices retained). With Frankenstein they form a 12-book starter shelf. Adding it never touches existing books or progress, and already-present titles are skipped.
+
 Samples are added once to an empty browser library. Existing personal libraries are left alone, progress persists normally, and deleted samples stay deleted. **Your room (the light button) → Restore sample books** (or **Try sample books** on an empty shelf) restores missing titles without resetting existing progress. Native Capacitor builds retain their onboarding flow and optional book selection. Web users can still access setup through **Your room → Replay intro**.
 
 ## What it does
