@@ -605,23 +605,26 @@
     .pages-card .line::before { background:color-mix(in srgb, var(--ink) 14%, var(--card)); } .pages-card .line > u { background:var(--card); } .pages-card .line > b { box-shadow:0 0 0 4px var(--card); } .pages-card .where { min-height:36px; color:var(--soft); } .pages-card .where button { min-height:36px; }
     .page-arrow { position:absolute !important; top:50%; margin-top:-24px; z-index:6; opacity:.6; transition:opacity .2s; } .page-arrow:hover { opacity:1; } .page-arrow:disabled { opacity:0; } .page-arrow.next { transform:scaleX(-1); }
     @media (prefers-reduced-motion:reduce) { .room .sky-star-anim { animation:none; } }
-    /* ---- night radio ---- */
+    /* ---- the radio ---- */
     .radio-glow { position:absolute; z-index:1; pointer-events:none; opacity:0; background:#ffcf5a; mix-blend-mode:screen; box-shadow:0 0 26px 9px #ffb347; transition:opacity .5s; } .radio-glow.on { opacity:.38; }
     .dial-glow { position:absolute; background:#ffcf5a; box-shadow:0 0 34px 10px #ffb34799; animation:dial-breathe 3.2s ease-in-out infinite; } @keyframes dial-breathe { 50% { opacity:.72; } }
-    /* while the voice reads, the page steps back and the light stays with the sentence */
-    .voiced .flow p, .voiced .flow h3 { color:color-mix(in srgb, var(--ink) 58%, var(--page)); }
-    .flow .said { color:var(--ink); } .flow .lit { font-weight:inherit; color:var(--on-accent); background:var(--accent); border-radius:.22em; box-shadow:0 0 0 .13em var(--accent), 0 0 1.1em .1em color-mix(in srgb, var(--accent) 55%, transparent); }
-    .flow p.drop .lit { box-shadow:none; }
-    .plate h2 { transition:color .3s; } .plate h2.lit-title { color:var(--accent); text-shadow:0 0 .8em color-mix(in srgb, var(--accent) 60%, transparent); }
-    .resume.playing { padding-left:0; } .resume.playing:active { transform:none; } .resume.playing > .words { height:72px; padding-left:20px; text-align:left; border-radius:36px 12px 12px 36px; } .resume.playing small .now { color:var(--ink); font-weight:600; } .resume.playing .go { transition:transform .3s var(--spring); } .resume.playing .go:active { transform:scale(.9); }
-    .radio-row { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:48px; } .controls-in > .radio-row { min-height:89px; }
-    .radio-row > button { display:flex; align-items:center; gap:8px; min-width:0; min-height:44px; font-size:15px; font-weight:500; } .radio-row > button span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .stepper { display:flex; align-items:center; flex:none; } .stepper b { min-width:54px; text-align:center; font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; } .stepper button { width:44px; height:44px; display:grid; place-items:center; } .stepper button:disabled { opacity:.3; }
-    .pages-card.with-radio .page-bar > div { padding:14px 20px 16px; } .with-radio .transport { margin-top:4px; } .with-radio .transport .round:not(.plain) { background:var(--well); box-shadow:none; } .with-radio .play { width:68px; height:68px; }
-    @media (max-height:480px) { .pages-card.with-radio { width:min(760px, calc(100% - 20px)); } .pages-card.with-radio .page-bar > div { display:grid; grid-template-columns:1fr 1fr; column-gap:28px; padding:10px 20px; } .with-radio .timer-row { grid-column:1 / -1; } .with-radio .transport { grid-column:2; grid-row:1 / 3; margin:0; } .with-radio .radio-row { grid-column:1; grid-row:3; } .pages-card.with-radio .line { grid-column:1; grid-row:1; } .pages-card.with-radio .where { grid-column:1; grid-row:2; } }
-    .chapters .online { display:block; font-size:13px; font-weight:500; padding:18px 12px 6px; color:var(--soft); }
-    @media (prefers-reduced-motion:reduce) { .dial-glow { animation:none; } }
-    @media (max-width:359px) { .with-radio .transport .round { width:44px; height:44px; } .with-radio .play { width:60px; height:60px; } }
+    /* the dial looks the same as on the little radio: dark glass that lights up amber */
+    .dial { position:relative; flex:1; min-width:0; height:56px; display:grid; grid-template-columns:repeat(var(--n),1fr); align-items:end; border-radius:14px; overflow:hidden; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none; background:#3d2a33; color:#d9c3b4; transition:background .4s, color .4s; }
+    .dial::before { content:''; position:absolute; left:0; right:0; top:9px; height:10px; opacity:.55; background:repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px calc(100% / var(--n) / 6)); background-position-x:calc(100% / var(--n) / 12); }
+    .dial span { position:relative; padding-bottom:8px; text-align:center; font-size:13px; font-weight:500; line-height:1.2; pointer-events:none; } .dial .here { font-weight:700; }
+    .dial i { position:absolute; top:4px; height:24px; width:4px; margin-left:-2px; background:#f08a66; pointer-events:none; transition:left .45s var(--spring); } .dial.held i { transition:none; }
+    .dial.on { background:#ffcf5a; color:#5a3414; box-shadow:0 0 22px -4px #ffb347; } .dial.on i { background:#c8402b; }
+    .dial:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .tuner { position:absolute; z-index:24; display:flex; align-items:center; gap:10px; padding:8px 8px 8px 14px; border-radius:26px; background:var(--card); color:var(--ink); box-shadow:var(--shadow); }
+    .tuner.over-dock { left:50%; bottom:max(16px,env(safe-area-inset-bottom)); width:min(480px,calc(100% - 24px)); transform:translateX(-50%); animation:tuner-up .4s var(--spring); } @keyframes tuner-up { from { transform:translate(-50%,24px); opacity:0; } }
+    .tuner.in-book { right:16px; top:calc(max(14px,env(safe-area-inset-top)) + 58px); width:min(420px,calc(100% - 32px)); animation:tuner-down .4s var(--spring); } @keyframes tuner-down { from { transform:translateY(-16px); opacity:0; } }
+    .tuner .round.small { width:44px; height:44px; } .tuner .round.accent { background:var(--accent); }
+    .radio-field { display:flex; flex-direction:column; gap:12px; } .radio-field .dial { flex:none; }
+    .dial { container-type:inline-size; } @container (max-width:214px) { .dial span:not(.here) { visibility:hidden; } .dial .here { white-space:nowrap; justify-self:center; } .dial span:first-of-type { justify-self:start; padding-left:6px; } .dial span:last-of-type { justify-self:end; padding-right:6px; } }      /* no room for all the names? then only the one that plays */
+    @media (max-height:480px) and (max-width:739px) { .tuner.in-book { top:max(6px,env(safe-area-inset-top)); right:12px; width:min(420px,calc(100% - 24px)); } }      /* a small low window: over the buttons for a moment, so it stays off the words */
+    @media (max-height:480px) and (min-width:740px) { .tuner.in-book { top:max(6px,env(safe-area-inset-top)); right:188px; width:min(420px,calc(100% - 270px)); } }      /* phone on its side: up between the buttons, so it stays off the words */
+    @media (max-width:359px) { .tuner { gap:8px; padding-left:8px; } .dial span { font-size:12px; } .tuner .round.small { width:40px; } }
+    @media (prefers-reduced-motion:reduce) { .dial-glow, .tuner.over-dock, .tuner.in-book { animation:none; } .dial i { transition-duration:.01s; } }
   </style>
 </head>
 <body>
@@ -644,17 +647,15 @@ const KNOBS = {
   catNapSeconds: 14,   // how long a cat stays up before it curls back to sleep
   catSize: 4,          // size of one cat pixel (3 = small cat, 5 = big cat)
   lightPixel: 5,       // size of the dots in the light beams (bigger = chunkier)
-  soundVolume: 0.5,     // how loud the rain, crickets, sea and fire are (0 to 1)
+  soundVolume: 0.5,     // how loud the radio is (0 to 1)
+  lofiDrums: 1,         // how loud the drums are in the lofi (0 = none, just soft keys)
+  radioStatic: 0.05,    // how loud the static is between two stations (0 = none)
+  radioKeepsPlaying: true, // the radio goes on when you lock the screen or switch to another tab
   lineLength: 33,       // longest line on a page, counted in letter sizes (30 = narrow, 38 = wide)
   lineHeight: 1.6,      // space between lines on a page (1.4 = tight, 1.9 = airy)
   pageLight: 0.3,       // how strong the light is on a page (0 = none, 0.6 = bright)
   pageTurn: 420,        // how long a page takes to turn, in thousandths of a second
   maxShelves: 3,        // when you have a lot of books, up to this many shelves
-  radioSpeed: 1,        // how fast the radio talks the first time (0.8 = sleepy, 1.25 = brisk)
-  radioPause: 420,      // how long it breathes after a paragraph, in thousandths of a second
-  radioRoom: 0.35,      // how loud the room sound stays behind the voice (0 = silent, 1 = the same)
-  radioStatic: 0.05,    // how loud the bit of static is when you switch it on (0 = none)
-  radioKeepsAwake: true, // keep the screen on while it reads, since a locked phone goes quiet
   darkness: 0.94,      // how dark the room gets when you tap the light (0 to 1)
   shelfWood: {stars: '#dcc9a0', lamp: '#8a5a35', clouds: '#6d7bb8', campfire: '#6b4426'} // shelf colour for each light
 };
@@ -1327,7 +1328,8 @@ const ShelfCat = ({who, theme, sleepTime = false, wide = false, awake = false, w
 };
 // Tap the lamp, moon, sun or fire on the shelf screen and the light goes out. Tap again to bring it back.
 const LightsOut = ({on, onLight, who, radio, onRadio}) => {
-  const [spot, setSpot] = useState(null), [dial, setDial] = useState(null), since = useRef(0), wake = () => { if (Date.now() - since.current > 500) onLight(); };
+  const [spot, setSpot] = useState(null), [dial, setDial] = useState(null), since = useRef(0);
+  const wake = () => { if (Date.now() - since.current > 500) onLight(); };      // a tap on a phone also arrives as a click a moment later, which used to switch the light straight back on
   useEffect(() => {
     if (!on) { setSpot(null); return; }
     since.current = Date.now();
@@ -1340,8 +1342,8 @@ const LightsOut = ({on, onLight, who, radio, onRadio}) => {
   const eye = (CATS[who] || CATS.cali).glow;
   return React.createElement('div', {role: on ? 'button' : undefined, 'aria-label': on ? 'Turn the light back on' : undefined, 'aria-hidden': !on, onClick: wake, className: 'fixed inset-0', style: {zIndex: 45, opacity: on ? 1 : 0, background: `rgba(6,5,12,${KNOBS.darkness})`, pointerEvents: on ? 'auto' : 'none', transition: on ? 'opacity .12s steps(2)' : 'opacity .35s ease'}},
     spot && [5, 10].map((col, i) => React.createElement('span', {key: col, className: 'cat-eye', style: {left: spot.x + col * spot.u, top: spot.y + 7 * spot.u, width: spot.u * 1.05, height: spot.u * 2, background: eye, boxShadow: `0 0 ${spot.u * 3}px ${eye}`}})),
-    on && radio && dial && React.createElement('button', {type: 'button', 'aria-label': 'Play or pause the radio', className: 'absolute', onClick: e => { e.stopPropagation(); onRadio(); }, style: {left: dial.x, top: dial.y, width: dial.u * 25, height: dial.u * 16}},
-      React.createElement('span', {className: 'dial-glow', style: {left: dial.u * 13, top: dial.u * 4, width: dial.u * 9, height: dial.u * 3, opacity: radio === 'playing' ? 1 : 0.35, animationName: radio === 'playing' ? undefined : 'none'}})));
+    on && radio && dial && React.createElement('button', {type: 'button', 'aria-label': 'Switch the radio off', className: 'absolute', onClick: e => { e.stopPropagation(); onRadio(); }, style: {left: dial.x, top: dial.y, width: dial.u * 25, height: dial.u * 16}},
+      React.createElement('span', {className: 'dial-glow', style: {left: dial.u * 13, top: dial.u * 4, width: dial.u * 9, height: dial.u * 3}})));
 };
 // The same fire as the campfire, small enough to sit beside your streak.
 const PixelFlame = ({size = 20}) => React.createElement('svg', {width: size, height: size, viewBox: '0 0 7 7', 'aria-hidden': true, style: {shapeRendering: 'crispEdges'}},
@@ -2168,8 +2170,7 @@ const ICONS = {
   clouds: ['.....#.....', '.#.......#.', '....###....', '...#####...', '..#######..', '#.#######.#', '..#######..', '...#####...', '....###....', '.#.......#.', '.....#.....'],
   campfire: ['.....#.....', '....##.....', '....###....', '...####.#..', '..#####.##.', '..#########', '.####.####.', '.###...###.', '.###...###.', '..###.###..', '...#####...'],
   radio: ['.........#.', '.......##..', '.....##....', '###########', '#.........#', '#.###.#.#.#', '#.###.....#', '#.###.###.#', '#.........#', '###########', '...........'],
-  bolt: ['......##...', '.....##....', '....##.....', '...##......', '..#######..', '.....###...', '....###....', '...###.....', '..###......', '..##.......', '..#........'],
-  less: ['...........', '...........', '...........', '...........', '...........', '..#######..', '...........', '...........', '...........', '...........', '...........'],
+  power: ['.....#.....', '.....#.....', '..##.#.##..', '.##..#..##.', '.#...#...#.', '##...#...##', '##.......##', '.#.......#.', '.##.....##.', '..#######..', '...........'],
   sound: ['...........', '....#......', '...##...#..', '####..#..#.', '####...#.#.', '####...#.#.', '####...#.#.', '####..#..#.', '...##...#..', '....#......', '...........'],
   quiet: ['...........', '....#......', '...##......', '####..#...#', '####...#.#.', '####....#..', '####...#.#.', '####..#...#', '...##......', '....#......', '...........'],
   trash: ['...........', '....###....', '.#########.', '...........', '..#######..', '..#.#.#.#..', '..#.#.#.#..', '..#.#.#.#..', '..#.#.#.#..', '..#######..', '...........']
@@ -2227,66 +2228,245 @@ const LightPicker = ({theme, sky, onPick}) => h('div', {className: 'field'},
   h('div', {className: 'swatches'}, [READING_PRESETS.find(p => p.sky === sky), ...READING_EXTRAS].map(t => h('button', {key: t.id, type: 'button', 'aria-label': t.label ? t.label + ' colours' : t.id, 'aria-pressed': theme === t.id, onClick: () => onPick(t.id)}, h('i', {style: {background: `linear-gradient(135deg, ${t.bg} 0 50%, ${t.accent} 50% 100%)`}})))));
 
 // ============================================================================
-// SOUND — each light has its own quiet sound, made on the spot (no audio files):
-// rain for the lamp, crickets for the moon, the sea for the sun and crackling for the fire.
+// THE RADIO — five cozy stations, all made on the spot (no sound files, nothing to download).
+// Rain, fire, sea and crickets are built from soft noise. Lofi is the little band from Lofi Rooms.
+//   STATIONS    the order on the dial. To take one off the air, delete its line
+//   RECIPES     how each sound is made
+//   Radio       plays a station, changes it, and falls asleep on time
+//   ShelfRadio, Dial, Tuner    what you see and touch
+// A station is worked out once, as a loop you can't hear the join of, and then simply played.
+// That way it keeps going with the screen locked, when a phone puts the rest of the page to sleep.
 // ============================================================================
-const SOUND_NAME = {lamp: 'Rain', stars: 'Crickets', clouds: 'Sea', campfire: 'Fire'};
-const makeNoise = ctx => {
-  const buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), d = buf.getChannelData(0);
-  let a = 0, b = 0, c = 0;
-  for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; a = 0.997 * a + w * 0.029; b = 0.985 * b + w * 0.032; c = 0.95 * c + w * 0.048; d[i] = (a + b + c + w * 0.05) * 1.6; }
-  for (let i = 0; i < 2000; i++) { const k = i / 2000; d[i] = d[i] * k + d[d.length - 2000 + i] * (1 - k); }   // no click where it loops
-  return buf;
+const STATIONS = [
+  {id: 'rain', name: 'Rain'},
+  {id: 'fire', name: 'Fire'},
+  {id: 'sea', name: 'Sea'},
+  {id: 'crickets', name: 'Crickets'},
+  {id: 'lofi', name: 'Lofi'}
+];
+const LIGHT_STATION = {lamp: 'rain', stars: 'crickets', clouds: 'sea', campfire: 'fire'};       // what you hear before you ever touch the dial
+const STATION_LEVEL = {rain: 0.8, fire: 1.25, sea: 0.82, crickets: 5, lofi: 1.7};                              // evens them out, so turning the dial never makes you jump
+const RADIO_RATE = 32000;     // sound quality (samples in a second)
+const some = (from, to) => from + Math.random() * (to - from);
+
+// ---- a small workbench for making sound ----
+// Hands the page back every few milliseconds, so nothing stutters while a station is being made.
+// If you turned the dial on in the meantime (`wanted` says no), it drops the work.
+const CHANGED = 'changed station';
+const breather = wanted => { const ch = new MessageChannel(), waiting = []; ch.port1.onmessage = () => waiting.shift()?.(); let since = performance.now(); return () => performance.now() - since < 9 ? null : new Promise((go, drop) => { waiting.push(() => { since = performance.now(); if (wanted()) go(); else drop(CHANGED); }); ch.port2.postMessage(0); }); };
+// One filter: lowpass, highpass or bandpass. Returns a function that takes a sample and gives it back filtered.
+const filter = (type, freq, q = 0.7) => {
+  const w = 2 * Math.PI * Math.min(freq, RADIO_RATE * 0.45) / RADIO_RATE, c = Math.cos(w), k = Math.sin(w) / (2 * q), a0 = 1 + k, a1 = -2 * c / a0, a2 = (1 - k) / a0;
+  const [b0, b1, b2] = (type === 'lowpass' ? [(1 - c) / 2, 1 - c, (1 - c) / 2] : type === 'highpass' ? [(1 + c) / 2, -1 - c, (1 + c) / 2] : [k, 0, -k]).map(b => b / a0);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0; return x => { const y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; };
 };
-// Builds one sound into `out`. Returns a function that adds the small random sounds up to a given time.
-const buildSound = (ctx, out, kind) => {
-  const noise = makeNoise(ctx), t0 = ctx.currentTime;
-  const bed = (type, freq, gain) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = type; f.frequency.value = freq; g.gain.value = gain; s.connect(f).connect(g).connect(out); s.start(); return {f, g}; };
-  const grain = (at, len, freq, q, gain) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.setValueAtTime(gain, at); g.gain.exponentialRampToValueAtTime(0.0001, at + len); s.connect(f).connect(g).connect(out); s.start(at, Math.random() * 3); s.stop(at + len); };
-  let next = t0 + 0.2;
-  if (kind === 'lamp') { bed('highpass', 1100, 0.42); bed('lowpass', 380, 0.12); return until => { while (next < until) { grain(next, 0.03 + Math.random() * 0.05, 1600 + Math.random() * 3800, 9, 0.5 + Math.random() * 0.9); next += 0.03 + Math.random() * 0.16; } }; }
-  if (kind === 'clouds') { const low = bed('lowpass', 520, 0.3), high = bed('highpass', 1500, 0.05); [[low.g.gain, 0.22], [high.g.gain, 0.045]].forEach(([p, amount]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 0.09; g.gain.value = amount; o.connect(g).connect(p); o.start(); }); return () => {}; }
-  if (kind === 'campfire') { bed('lowpass', 260, 0.4); bed('bandpass', 700, 0.05); return until => { while (next < until) { const big = Math.random() < 0.12; grain(next, big ? 0.07 : 0.012 + Math.random() * 0.02, big ? 900 : 1800 + Math.random() * 3600, 2.5, big ? 2.2 : 0.7 + Math.random() * 1.2); next += Math.random() < 0.3 ? 0.03 : 0.08 + Math.random() * 0.5; } }; }
-  bed('lowpass', 420, 0.09);
-  return until => { while (next < until) { const pitch = 4100 + Math.random() * 500, loud = 0.012 + Math.random() * 0.02; for (let i = 0; i < 3; i++) { const o = ctx.createOscillator(), g = ctx.createGain(), at = next + i * 0.055; o.frequency.value = pitch; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud, at + 0.012); g.gain.linearRampToValueAtTime(0, at + 0.04); o.connect(g).connect(out); o.start(at); o.stop(at + 0.05); } next += 0.35 + Math.random() * 0.75; } };
+// Noise that is even to the ear (pink), with the deep rumble taken out.
+const softNoise = n => {
+  const d = new Float32Array(n), w = new Float32Array(n), thin = filter('highpass', 70); for (let i = 0; i < n; i++) w[i] = Math.random() * 2 - 1;
+  let a = 0, b = 0, c = 0; for (let i = -6000; i < n; i++) { const x = w[(i + n) % n]; a = 0.99765 * a + x * 0.099; b = 0.963 * b + x * 0.2965; c = 0.57 * c + x * 1.0527; const y = thin((a + b + c + x * 0.1848) * 0.2); if (i >= 0) d[i] = y; }
+  return d;
 };
-const SOUND_LEVEL = {lamp: 1, stars: 1.7, clouds: 0.5, campfire: 0.6};   // evens them out, so changing the light never makes you jump
-const Ambience = {
-  ctx: null, now: null, back: 1,
-  // Steps back while the radio talks (1 = normal).
-  behind(level) {
-    this.back = level; if (!this.now) return;
-    const g = this.now.out.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(this.now.level * level, t + 0.9);
+// A piece of tape, `seconds` long. Whatever runs off the end lands back at the beginning, so it loops without a seam.
+const makeTape = (seconds, wanted) => {
+  const n = Math.round(seconds * RADIO_RATE), left = new Float32Array(n), right = new Float32Array(n), breathe = breather(wanted), ears = [softNoise(n), softNoise(n)];
+  const sides = side => [Math.cos((side + 1) * Math.PI / 4) * 1.41, Math.sin((side + 1) * Math.PI / 4) * 1.41];
+  return {
+    n, left, right, breathe,
+    // A steady bed of filtered noise. `swells` make it come and go: [times over the whole tape, how much, how many seconds late].
+    async bed(type, freq, gain, q, swells = []) {
+      for (let ear = 0; ear < 2; ear++) {
+        const from = ears[ear], to = ear ? right : left, f = filter(type, freq, q); let g = gain;
+        for (let i = -6000; i < n; i++) {
+          if (i % 64 === 0) { g = gain; for (const [times, amount, late = 0] of swells) g += amount * Math.sin(2 * Math.PI * times * (i / RADIO_RATE - late) / seconds); g = Math.max(0, g); if (i % 16384 === 0) { const rest = breathe(); if (rest) await rest; } }
+          const y = f(from[i < 0 ? i + n : i]); if (i >= 0) to[i] += y * g;
+        }
+      }
+    },
+    // One small burst of noise at one moment: a drop, a crackle, a drum. `side` is where it is, from -1 (left) to 1 (right).
+    bit(at, len, freq, q, gain, side = 0, type = 'bandpass') {
+      const [l, r] = sides(side), f = filter(type, freq, q), from = ears[0], start = Math.round(at * RADIO_RATE), k0 = Math.floor(Math.random() * n), m = Math.round(len * RADIO_RATE), fall = Math.pow(0.0002, 1 / m); let e = gain;
+      for (let i = 0; i < m; i++) { const y = f(from[(k0 + i) % n]) * e * Math.min(1, i / 30), to = (start + i) % n; left[to] += y * l; right[to] += y * r; e *= fall; }
+    },
+    // One soft tone. `slide` is the pitch it ends on, `edge` makes it a little brighter.
+    note(at, len, freq, gain, side = 0, {attack = 0.004, slide = freq, slideTime = len, edge = 0} = {}) {
+      const [l, r] = sides(side), start = Math.round(at * RADIO_RATE), m = Math.round(len * RADIO_RATE), up = Math.max(1, attack * RADIO_RATE), fall = Math.pow(0.0002, 1 / m), bend = Math.pow(slide / freq, 1 / (slideTime * RADIO_RATE)), bent = slideTime * RADIO_RATE;
+      let e = gain, step = 2 * Math.PI * freq / RADIO_RATE, turn = 0;
+      for (let i = 0; i < m; i++) { let y = Math.sin(turn); if (edge) y += edge * y * y * y; y *= e * Math.min(1, i / up); const to = (start + i) % n; left[to] += y * l; right[to] += y * r; e *= fall; turn += step; if (turn > 6.2831853) turn -= 6.2831853; if (i < bent) step *= bend; }
+    }
+  };
+};
+
+// How each station sounds.
+const RECIPES = {
+  rain: {seconds: 44, async make({bed, bit, note, breathe}, end) {
+    await bed('bandpass', 850, 0.5, 0.3, [[2, 0.09, 5]]); await bed('highpass', 2500, 0.16, 0.5, [[3, 0.04]]); await bed('lowpass', 260, 0.22);         // it comes and goes a little
+    for (let t = 0; t < end; t += some(0.02, 0.11)) { bit(t, some(0.012, 0.045), some(1500, 5200), 5, some(0.25, 1.2), some(-0.9, 0.9)); await breathe(); }      // drops on the roof
+    for (let t = 0.6; t < end; t += some(0.35, 1.5)) { const f = some(620, 1250); note(t, some(0.05, 0.1), f, some(0.012, 0.035), some(-0.6, 0.6), {slide: f * 1.5}); }      // and off the gutter
+  }},
+  fire: {seconds: 52, async make({bed, bit, breathe}, end) {
+    await bed('lowpass', 210, 0.5, 0.7, [[7, 0.11], [11, 0.07, 2]]); await bed('bandpass', 520, 0.17, 0.5, [[5, 0.07, 3]]);
+    for (let t = 0; t < end; ) {                                                                                      // crackles come in little runs, with rests
+      for (let k = Math.floor(some(2, 11)); k > 0 && t < end; k--) { bit(t, some(0.006, 0.03), some(1300, 5200), 1.6, some(0.3, 1.9), some(-0.55, 0.55)); t += some(0.015, 0.16); }
+      t += some(0.15, 1.1); await breathe();
+    }
+    for (let t = 2; t < end; t += some(2.5, 7)) { const side = some(-0.35, 0.35); bit(t, 0.11, some(420, 800), 1.4, 1.5, side); bit(t + 0.012, 0.05, some(1800, 2800), 1.5, 1.3, side); }      // a log pops
+  }},
+  sea: {seconds: 60, async make({bed, bit, breathe}, end) {
+    await bed('lowpass', 180, 0.28);
+    await bed('lowpass', 560, 0.4, 0.6, [[6, 0.27], [5, 0.09, 4]]); await bed('bandpass', 1200, 0.22, 0.4, [[6, 0.18, 1.1]]); await bed('highpass', 2800, 0.07, 0.5, [[6, 0.06, 2.1], [4, 0.014, 7]]);      // the foam follows the wave, and no two are alike
+    for (let t = 0; t < end; t += some(0.05, 0.3)) { bit(t, some(0.02, 0.06), some(3000, 6000), 6, some(0.01, 0.05), some(-0.9, 0.9)); await breathe(); }
+  }},
+  crickets: {seconds: 46, async make({bed, note, breathe}, end) {
+    await bed('lowpass', 380, 0.075, 0.7, [[3, 0.02]]); await bed('bandpass', 1400, 0.022, 0.4, [[2, 0.012, 6]]);
+    for (const [pitch, side, loud, every, chirps] of [[4180, -0.55, 0.12, 0.62, 3], [4490, 0.5, 0.08, 0.83, 4], [3920, 0.1, 0.045, 1.27, 3]]) {      // three of them, each with its own pitch, place and pace
+      let resting = 0;
+      for (let t = some(0, 1); t < end - 0.3; t += every * some(0.96, 1.05)) { if (t < resting) continue; for (let k = 0; k < chirps; k++) note(t + k * 0.047, 0.045, pitch * some(0.997, 1.003), loud, side, {attack: 0.009}); if (Math.random() < 0.05) resting = t + some(1.5, 5); await breathe(); }
+    }
+  }}
+};
+const toBuffer = (ctx, left, right) => { const buffer = ctx.createBuffer(2, left.length, RADIO_RATE); buffer.getChannelData(0).set(left); buffer.getChannelData(1).set(right); return buffer; };
+const makeLoop = async (ctx, id, wanted = () => true) => { const {seconds, make} = RECIPES[id], tape = makeTape(seconds, wanted); await make(tape, seconds); return {buffer: toBuffer(ctx, tape.left, tape.right), length: seconds}; };
+
+// ---- the lofi band, borrowed from Lofi Rooms ----
+// Chords as piano keys (60 is middle C), four to a line. Moods: speed, which chord lines, how muffled, and the drums over 16 steps.
+const LOFI_CHORDS = [
+  [[50, 53, 57, 60, 64], [55, 59, 62, 65, 69], [48, 52, 55, 59, 62], [45, 48, 52, 55, 59]],
+  [[53, 57, 60, 64, 67], [52, 55, 59, 62, 66], [50, 53, 57, 60, 64], [48, 52, 55, 59, 62]],
+  [[49, 53, 56, 60, 63], [51, 54, 58, 61, 65], [46, 49, 53, 56, 60], [44, 48, 51, 55, 58]],
+  [[52, 55, 59, 62, 66], [57, 60, 64, 67, 71], [50, 53, 57, 60, 64], [55, 59, 62, 65, 69]]
+];
+const LOFI_MOODS = [
+  {bpm: 74, lines: [0, 1, 2], tape: 3600, up: 0, kick: 'x......x..x.....', snare: '....x.......x...', hat: 'x.x.x.xxx.x.x.xx'},      // late night
+  {bpm: 66, lines: [1, 3], tape: 3000, up: -3, kick: 'x.........x.....', snare: '....x.......x..x', hat: 'x..xx..xx..xx..x'},           // rainy day
+  {bpm: 62, lines: [3, 0], tape: 2500, up: -5, kick: 'x...............', snare: '................', hat: '....x.......x...'}            // half asleep
+];
+const LOFI_BARS = 16;
+const LOFI_TAIL = 4;      // seconds the last notes get to ring out over the start of the next tune
+// One tune, 16 bars long. Every tune is a little different, so it never turns into a loop you know by heart.
+const makeTune = async (ctx, count, wanted = () => true) => {
+  const mood = LOFI_MOODS[Math.floor(count / 2) % LOFI_MOODS.length], line = LOFI_CHORDS[mood.lines[count % mood.lines.length]], beat = 60 / mood.bpm, length = LOFI_BARS * 4 * beat, fresh = count % 2 === 0;
+  const band = makeTape(length + LOFI_TAIL, wanted), {n, left, right, bit, note, breathe} = band, hz = key => 440 * Math.pow(2, (key + mood.up - 69) / 12), step = beat / 4, loud = KNOBS.lofiDrums;
+  const keys = (chord, at, level, spread) => chord.forEach((key, k) => {      // a soft electric piano: the note, and a little bell on top that fades first
+    note(at + k * spread, beat * 5.5, hz(key), 0.07 * level, (k - 2) * 0.16, {attack: 0.02, edge: 0.5}); note(at + k * spread, beat * 1.6, hz(key) * 2, 0.034 * level, (k - 2) * 0.2, {attack: 0.012, edge: 0.8}); note(at + k * spread, beat * 0.5, hz(key) * 4, 0.008 * level, (k - 2) * 0.2, {attack: 0.006});
+  });
+  // first the keys, then an echo of the room around them, then the rest of the band
+  for (let bar = 0; bar < LOFI_BARS; bar++) {
+    const chord = line[bar % 4], t0 = bar * beat * 4; keys(chord, t0 + 0.02, 1, 0.022); await breathe();
+    if (Math.random() < 0.6) keys(chord.slice(1, 4).map(k => k + 12), t0 + beat * 2.5, 0.4, 0.03);
+    if (bar % 2 && Math.random() < 0.65) { let at = t0 + beat * some(1, 1.6); for (let k = 0; k < 3; k++) { note(at, beat * 1.6, hz(chord[Math.floor(some(2, 5))] + 12), 0.03, some(-0.3, 0.3), {attack: 0.012}); at += beat * (Math.random() < 0.5 ? 0.5 : 0.75); } }      // a few loose notes on top
+    await breathe();
+  }
+  for (const [side, times] of [[left, [0.0297, 0.0371, 0.0411]], [right, [0.0313, 0.0353, 0.0437]]]) {
+    const wet = new Float32Array(n);
+    for (const time of times) { const d = Math.round(time * RADIO_RATE), loop = new Float32Array(d); let low = 0, k = 0; for (let i = 0; i < n; i++) { const y = loop[k]; low += (y - low) * 0.35; loop[k] = side[i] + low * 0.72; wet[i] += y; if (++k === d) k = 0; if (i % 32768 === 0) await breathe(); } }
+    for (let i = 0; i < n; i++) side[i] += wet[i] * 0.1;
+  }
+  for (let bar = 0; bar < LOFI_BARS; bar++) {
+    const chord = line[bar % 4], t0 = bar * beat * 4, drums = loud && !(fresh && bar < 2) && bar < LOFI_BARS - 1;
+    const root = chord[0] - (chord[0] > 52 ? 24 : 12); [[0, root], [8, root], ...(Math.random() < 0.4 ? [[14, root + 7]] : [])].forEach(([s, key]) => note(t0 + s * step, beat * 1.7, hz(key), 0.12, 0, {attack: 0.03, edge: 0.7}));
+    for (let s = 0; s < 16 && drums; s++) {
+      const at = t0 + (s + (s % 2 ? 0.16 : 0)) * step + some(0, 0.012);                   // the in-between beats come a touch late
+      if (mood.kick[s] === 'x') note(at, 0.3, 115, 0.4 * loud, 0, {attack: 0.003, slide: 43, slideTime: 0.13});
+      if (mood.snare[s] === 'x') { bit(at + 0.01, 0.17, 1500, 0.7, 0.5 * loud, 0.05); note(at + 0.01, 0.09, 185, 0.06 * loud); }
+      if (mood.hat[s] === 'x' && Math.random() < 0.92) bit(at, 0.045, 7000, 0.7, (s % 4 === 2 ? 0.24 : 0.14) * loud, 0.25, 'highpass');
+    }
+    await breathe();
+  }
+  // Then it all goes onto an old cassette: a bit muffled, and never quite steady.
+  const sway = 0.0013 * RADIO_RATE, out = [new Float32Array(n), new Float32Array(n)];
+  for (let ear = 0; ear < 2; ear++) { const from = ear ? right : left, f = filter('lowpass', mood.tape, 0.5); for (let i = 0; i < n; i++) { const p = i - sway * (1 + Math.sin(i / RADIO_RATE * 2.2)), k = Math.floor(p); out[ear][i] = k < 0 ? 0 : f(from[k] + (from[Math.min(n - 1, k + 1)] - from[k]) * (p - k)); if (i % 32768 === 0) await breathe(); } }
+  left.set(out[0]); right.set(out[1]);
+  for (let t = 0; t < length; t += some(0.08, 0.9)) bit(t, 0.004, some(900, 2600), 1, some(0.02, 0.11), some(-0.7, 0.7));      // dust on the record
+  return {buffer: toBuffer(ctx, left, right), length};
+};
+
+const Radio = {
+  ctx: null, out: null, ears: null, now: null, want: null, made: new Map(), turn: Math.floor(Math.random() * 6), sleepAt: 0, quiet: null, asked: null,
+  // Has to be called from a tap the first time, or the browser stays silent.
+  play(id) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const already = this.want === id && this.job; this.want = id; clearTimeout(this.rest);
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) { /* older iPhones */ }      // so an iPhone on silent still plays it
+    if (!this.ctx) {
+      this.ctx = new AC(); this.out = this.ctx.createGain(); this.ears = this.ctx.createAnalyser(); this.ears.fftSize = 256; this.ears.smoothingTimeConstant = 0.6;
+      this.out.connect(this.ears); this.out.connect(this.ctx.destination);
+    }
+    this.wake(); this.holdOpen(id);
+    if (already) return;
+    this.fade(this.now, 0.7); this.now = null; this.sleepTimer(this.sleepAt); this.tuning();
+    const job = this.job = {}, wanted = () => this.job === job;
+    Promise.resolve(id === 'lofi' ? makeTune(this.ctx, this.turn++, wanted) : this.made.get(id) || makeLoop(this.ctx, id, wanted)).then(sound => {
+      if (id !== 'lofi') { this.made.delete(id); this.made.set(id, sound); if (this.made.size > 2) this.made.delete(this.made.keys().next().value); }      // keeps the last two, so it stays light on a phone
+      if (!wanted()) return;      // you had already turned the dial again
+      const gain = this.ctx.createGain(), t = this.ctx.currentTime;
+      gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(KNOBS.soundVolume * STATION_LEVEL[id], t + 1.4); gain.connect(this.out);
+      this.now = {id, gain, parts: []}; this.tuned(); this.put(this.now, sound, t + 0.02);
+    }).catch(e => { if (e === CHANGED) return; console.error(e); this.tuned(); this.job = null; });
   },
-  play(kind) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    this.ctx = this.ctx || new AC();
-    this.ctx.resume?.();
-    if (this.now?.kind === kind) return;
-    this.stop();
-    const out = this.ctx.createGain(), t = this.ctx.currentTime, level = KNOBS.soundVolume * (SOUND_LEVEL[kind] || 1);
-    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(level * this.back, t + 1.5); out.connect(this.ctx.destination);
-    const more = buildSound(this.ctx, out, kind);
-    more(t + 1); this.now = {kind, out, level, timer: setInterval(() => more(this.ctx.currentTime + 1), 400)};
+  // Puts one loop on. For lofi, the next tune gets made while this one plays, and goes on where this one ends.
+  put(now, sound, at, before) {
+    const s = this.ctx.createBufferSource(); s.buffer = sound.buffer; s.connect(now.gain); s.loop = true; s.loopEnd = sound.length; s.start(at); now.parts = [...now.parts.slice(-1), s];
+    if (now.id !== 'lofi') return;
+    const makeNext = () => this.now === now && makeTune(this.ctx, this.turn++, () => this.now === now).then(next => {
+      if (this.now !== now) return;
+      const round = Math.floor((this.ctx.currentTime - at) / sound.length), last = Math.floor((this.ctx.currentTime + 0.3 - at) / sound.length), end = at + (last + 1) * sound.length;      // not ready in time? then this one goes round again
+      if (round === last) s.loop = false; else s.stop(end + 0.05);
+      this.put(now, next, end, s);
+    }).catch(e => { if (e !== CHANGED) console.error(e); });
+    if (before) before.onended = makeNext; else makeNext();
+  },
+  fade(now, seconds) {
+    if (!now) return; const t = this.ctx.currentTime, g = now.gain.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + seconds);
+    now.parts.forEach(s => { s.onended = null; try { s.stop(t + seconds + 0.05); } catch (_) { /* never started */ } }); setTimeout(() => now.gain.disconnect(), seconds * 1000 + 300);
   },
   stop() {
-    if (!this.now) return;
-    const {out, timer} = this.now, t = this.ctx.currentTime; this.now = null;
-    clearInterval(timer); out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 0.8);
-    setTimeout(() => { out.disconnect(); if (!this.now) this.ctx.suspend?.(); }, 900);
+    this.want = this.job = null; if (!this.ctx) return;
+    this.tuned(); this.fade(this.now, 0.8); this.now = null; this.quiet?.pause();
+    this.rest = setTimeout(() => { if (this.want) return; this.ctx.suspend?.(); this.sleepAt = 0; try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (_) { /* fine */ } }, 1200);
+  },
+  // Start it up, or make sure it is still going when you come back to the page.
+  wake() { if (!this.want || !this.ctx) return; if (this.ctx.state !== 'running') this.ctx.resume?.()?.catch?.(() => {}); if (this.quiet?.paused) this.quiet.play().catch(() => {}); },
+  // Fades out over the last minute. It is set on the sound's own clock, so it also works on a sleeping phone.
+  sleepTimer(when) {
+    if (this.sleepAt && this.sleepAt - Date.now() < 1500) when = 0; this.sleepAt = when; if (!this.ctx || !this.want) return;
+    const g = this.out.gain, t = this.ctx.currentTime, left = (when - Date.now()) / 1000; g.cancelScheduledValues(t); g.setValueAtTime(1, t);
+    if (when && left > 0) { const from = t + Math.max(0, left - 60); g.setValueAtTime(1, from); g.linearRampToValueAtTime(0, t + left); }
+  },
+  // How loud it is right now, low to high, in four numbers from 0 to 1. Moves the lights on the radio.
+  levels() {
+    if (!this.now) return null;
+    const d = new Uint8Array(this.ears.frequencyBinCount); this.ears.getByteFrequencyData(d);
+    return [[1, 3], [3, 8], [8, 24], [24, 64]].map(([a, b]) => { let top = 0; for (let i = a; i < b; i++) top = Math.max(top, d[i]); return top / 255; });
+  },
+  // The static between two stations. It lasts until the new one comes in.
+  tuning() {
+    this.tuned(); if (!KNOBS.radioStatic) return;
+    const ctx = this.ctx, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + 0.02, loud = KNOBS.radioStatic;
+    if (!this.hiss) { const d = softNoise(RADIO_RATE * 2); this.hiss = toBuffer(ctx, d, d); } s.buffer = this.hiss; s.loop = true; f.type = 'bandpass'; f.Q.value = 2.5; f.frequency.setValueAtTime(some(500, 900), t);
+    for (let k = 1; k < 24; k++) f.frequency.linearRampToValueAtTime(k % 2 ? some(2200, 3800) : some(700, 1600), t + k * 0.3);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + 0.03); g.gain.linearRampToValueAtTime(loud * 0.4, t + 0.5); s.connect(f).connect(g).connect(this.out); s.start(t, Math.random()); s.stop(t + 7);
+    this.noise = {s, g, from: t};
+  },
+  tuned() { if (!this.noise) return; const {s, g, from} = this.noise, t = Math.max(this.ctx.currentTime, from + 0.35); this.noise = null; try { g.gain.setTargetAtTime(0, t, 0.12); s.stop(t + 0.8); } catch (_) { /* already over */ } },
+  // A silent track that runs alongside. It tells the phone that this page is playing something, which gives
+  // you a pause button on the lock screen and keeps the sound going there.
+  holdOpen(id) {
+    if (!this.quiet) {
+      const n = 8000 * 12, b = new Uint8Array(44 + n), v = new DataView(b.buffer), text = (at, s) => [...s].forEach((c, i) => b[at + i] = c.charCodeAt(0));
+      text(0, 'RIFF'); v.setUint32(4, 36 + n, true); text(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); text(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+      this.quiet = new Audio(URL.createObjectURL(new Blob([b], {type: 'audio/wav'}))); this.quiet.loop = true;
+    }
+    this.quiet.play().catch(() => { /* it can do without */ });
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({title: STATIONS.find(s => s.id === id).name, artist: 'Lamplight'});
+      [['play', 'on'], ['pause', 'off'], ['nexttrack', 1], ['previoustrack', -1]].forEach(([button, what]) => navigator.mediaSession.setActionHandler(button, () => this.asked?.(what)));
+    } catch (_) { /* no lock screen buttons here */ }
   }
 };
 
-// ============================================================================
-// NIGHT RADIO — the little radio on the shelf reads your book out loud, from your place.
-// It uses the voice that is already on the phone or computer, so nothing is sent anywhere
-// (voices that do need the internet are kept apart in the list and never picked for you).
+// ---- how it looks ----
 //   RADIO_ART   the radio itself, one letter per pixel
-//   readAhead   takes the next bit of the book and gets it ready to be said
-//   Radio       starts, stops and follows the voice, word by word
-// ============================================================================
-// o outline, r body, l light edge, d dark edge, g speaker, h speaker holes, w dial, t marks on the dial, k knobs, m knob mark
 const RADIO_ART = [
   '.ooooooooooooooooooooooo.',
   'olllllllllllllllllllllllo',
@@ -2306,244 +2486,52 @@ const RADIO_ART = [
   '...oo...............oo...'];
 const RADIO_COLORS = {o: '#54201f', r: '#d3503a', l: '#f08a66', d: '#a5382b', g: '#f4e2bd', h: '#8a5a45', w: '#3d2a33', t: '#6d5058', k: '#f4e2bd', m: '#54201f'};
 const RADIO_W = 27, RADIO_TALL = 27;     // the stage it is drawn on, with room for the antenna
-const RADIO_SPEEDS = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
-
-const ROMAN_VALUE = {I: 1, V: 5, X: 10, L: 50, C: 100};
-const fromRoman = s => /^(?=.)C{0,3}(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(s) ? [...s].reduce((sum, c, i) => sum + (ROMAN_VALUE[c] < (ROMAN_VALUE[s[i + 1]] || 0) ? -ROMAN_VALUE[c] : ROMAN_VALUE[c]), 0) : 0;
-const NOT_THE_END = /^(mr|mrs|ms|dr|st|mt|prof|rev|hon|capt|col|gen|lieut|lt|sgt|messrs|mme|mlle|jr|sr|vs|vol|fig|no|esq|[a-z])\.$/i;
-const endsSentence = w => /[.!?\u2026]["'\u201d\u2019)\]\u00bb]*$/.test(w) && !NOT_THE_END.test(w.replace(/^["'\u201c\u2018(\[]+/, ''));
-// Page numbers and picture notes in brackets are for the eye, so the voice skips them. Returns where they end.
-const skipNotes = (words, i) => {
-  if (!/^\[(pg|page|illustration|image)\b|^\[\d+\]?$/i.test(words[i] || '')) return i;
-  for (let k = i; k < Math.min(words.length, i + 40); k++) if (/\][.,;:]?$/.test(words[k])) return k + 1;
-  return i;
-};
-const nextSpoken = (words, i) => { for (;;) { while (i < words.length && (words[i] === PARA_BREAK || !words[i])) i++; const k = skipNotes(words, i); if (k === i) return i; i = k; } };
-// The next thing to say: a sentence, or a few short ones, never past the end of a paragraph.
-// `spots` remembers where in the text each word begins, so the voice can tell us which word it is on.
-const readAhead = (words, from, most = 210) => {
-  const first = nextSpoken(words, from);
-  if (first >= words.length) return null;
-  let end = first; while (end < words.length && words[end] !== PARA_BREAK) end++;
-  let start = first; while (start > 0 && words[start - 1] !== PARA_BREAK) start--;
-  const para = words.slice(start, end), letters = para.join('').replace(/[^A-Za-z\u00c0-\u024f]/g, ''), shout = para.length <= 14 && letters.replace(/[^A-Z\u00c0-\u00de]/g, '').length > letters.length * 0.55;
-  if (/^\W*(the full project gutenberg|end of (the |this )?project gutenberg)/i.test(para.join(' '))) return null;    // the small print after the story
-  const spots = []; let text = '', i = first, comma = null;
-  while (i < end) {
-    const k = skipNotes(words, i); if (k !== i) { i = k; continue; }
-    let w = words[i].replace(/[_*|~]/g, '');
-    const bare = w.replace(/[^A-Za-z]/g, ''), n = fromRoman(bare);
-    if (n && (para.length === 1 || /^(chapter|letter|stave|part|book|volume|vol\.|act|scene|canto|chapitre|partie|livre|tome)$/i.test(words[i - 1] || ''))) w = w.replace(bare, n);     // "Chapter IV" is chapter 4
-    else if (shout && bare.length > 1) w = w.toLowerCase().replace(/[a-z\u00e0-\u024f]/, c => c.toUpperCase());                          // or some voices spell it out
-    if (/[A-Za-z0-9\u00c0-\u024f]/.test(w)) spots.push([text.length, i]);
-    if (w) text += w + (joinsNext(words, i) ? '' : ' ');
-    i++;
-    if (endsSentence(w) && text.length > 60) break;
-    if (/[,;:\u2014)]$/.test(w)) { if (text.length > most) break; if (text.length > most * 0.4) comma = [i, text.length, spots.length]; }
-    if (text.length > most * 1.35) { if (comma) { i = comma[0]; text = text.slice(0, comma[1]); spots.length = comma[2]; } break; }      // too long for one breath: back to the last comma
-  }
-  const next = nextSpoken(words, i);
-  return {first: spots[0]?.[1] ?? first, last: i - 1, next, text: text.trim(), spots, wait: i >= end ? (shout || para.length < 8 ? 2 : 1) : 0};
-};
-const sentenceBefore = (words, i) => {
-  let k = i - 1; while (k > 0 && words[k] === PARA_BREAK) k--;
-  while (k > 0 && words[k - 1] !== PARA_BREAK && !endsSentence(words[k - 1])) k--;
-  return Math.max(0, k);
-};
-
-// ---- voices ----
-const JOKE_VOICES = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|princess|agnes|bruce|vicki)\b/i;
-const STIFF_VOICES = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b|compact|espeak/i;
-const voiceLang = v => (v.lang || '').replace('_', '-');
-const voiceRegion = v => { const r = voiceLang(v).split('-').pop(); try { return /^[A-Z]{2}$/.test(r) ? new Intl.DisplayNames(undefined, {type: 'region'}).of(r) : ''; } catch (_) { return ''; } };
-// The voices for one language, best guess first. The ones that need the internet come last.
-const voicesFor = lang => {
-  const all = window.speechSynthesis?.getVoices?.() || [], mine = navigator.languages || [navigator.language || 'en'], want = lang || mine[0].slice(0, 2), regions = mine.map(l => l.split('-')[1]).filter(Boolean);
-  const score = v => (v.localService === false ? 0 : 100) + (/premium|enhanced|natural|neural|siri/i.test(v.name + v.voiceURI) ? 30 : 0) - (STIFF_VOICES.test(v.name + v.voiceURI) ? 40 : 0) + (regions.includes(voiceLang(v).split('-')[1]) ? 10 : 0) + (v.default ? 5 : 0);
-  const list = all.filter(v => voiceLang(v).toLowerCase().startsWith(want) && !JOKE_VOICES.test(v.name)).map((v, i) => [score(v), i, v]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
-  const names = {};
-  return list.map(v => {
-    let name = v.name.replace(/^(microsoft|google|apple)\s+/i, '').replace(/\s*online\s*\(natural\)/i, '').replace(/\s+-\s+.*$/, '').replace(/\s*\((?!enhanced|premium).*$/i, '').trim();
-    if (!name || /^([a-z]{2,3}[-_]|english|fran|spanish|espa)/i.test(name)) name = 'Voice';       // Android only gives them codes
-    names[name] = (names[name] || 0) + 1; if (names[name] > 1 || name === 'Voice') name += ' ' + names[name];
-    return {voice: v, id: v.voiceURI, name, where: voiceRegion(v), online: v.localService === false};
-  });
-};
-
-// ---- the radio ----
-const Radio = {
-  book: null, on: false, playing: false, at: 0, line: null, lang: '', volume: 1,
-  speed: 1, picks: {},                       // your speed, and the voice you chose for each language
-  pace: {}, exact: {}, job: 0, u: null, timers: [], ears: new Set(), trail: [],
-  listen(ear) { this.ears.add(ear); return () => this.ears.delete(ear); },
-  tell(what) { this.ears.forEach(ear => ear(what)); },
-  synth() { return window.SpeechSynthesisUtterance && window.speechSynthesis || null; },
-  voice() { const list = voicesFor(this.lang); return list.find(v => v.id === this.picks[this.lang || 'any']) || list[0] || null; },
-  wordsAMinute() { return Math.round(60000 / ((this.pace[this.key()] || 62 / this.speed) * 5.7)); },
-  key() { return (this.voice()?.id || '') + '@' + this.speed; },
-  tune(book, at) {
-    if (this.on) this.pause();
-    this.book = book; this.lang = guessLanguage(book.words); this.at = at; this.line = null; this.on = true;
-    if (at >= book.words.length - 2) this.at = 0;                   // a finished book starts over
-    this.play();
-  },
-  play() {
-    if (!this.on) return;
-    if (!this.synth()) { this.off(); this.tell('mute'); return; }
-    this.playing = true; radioStatic(); this.sayFrom(this.at);
-  },
-  pause() { this.playing = false; this.hush(); this.tell('state'); },
-  off() { this.playing = false; this.on = false; this.hush(); this.line = null; this.tell('state'); },
-  toggle() { if (this.playing) this.pause(); else this.play(); },
-  hush() { this.job++; this.timers.forEach(clearTimeout); this.timers = []; this.u = null; try { this.synth()?.cancel(); } catch (_) { /* nothing to stop */ } },
-  // You moved to another place. Silence at once, then it picks up where you land.
-  seek(at) { this.at = at; this.line = null; if (this.playing) this.sayFrom(at, 380); else this.tell('state'); },
-  skip(way) {
-    const words = this.book.words, line = this.line;
-    const to = way > 0 ? (line ? line.next : (readAhead(words, this.at)?.next ?? this.at)) : line && this.at - line.first > 5 ? line.first : sentenceBefore(words, line ? line.first : this.at);
-    this.at = Math.min(words.length - 1, nextSpoken(words, to)); this.line = null; this.move(this.at); if (this.playing) this.sayFrom(this.at, 60);
-  },
-  setSpeed(speed) { this.speed = speed; if (this.playing) this.sayFrom(this.at, 220); this.tell('state'); },
-  setVoice(id) { this.picks = {...this.picks, [this.lang || 'any']: id}; if (this.playing) this.sayFrom(this.at, 60); this.tell('state'); },
-  // Words the voice has just been on. Lets the app tell its own moves from yours.
-  move(i) { this.at = i; const now = Date.now(); this.trail = this.trail.filter(t => now - t[1] < 900); this.trail.push([i, now]); this.tell('word'); },
-  wasHere(i) { return i === this.at || this.trail.some(t => t[0] === i && Date.now() - t[1] < 900); },
-  later(ms, go) { const job = this.job, t = setTimeout(() => { if (job === this.job && this.playing) go(); }, ms); this.timers.push(t); return t; },
-  sayFrom(at, wait = 0, tries = 0) {
-    const synth = this.synth(), busy = synth.speaking || synth.pending;
-    this.job++; this.timers.forEach(clearTimeout); this.timers = []; this.u = null;
-    if (busy) { synth.cancel(); wait = Math.max(wait, 120); }        // Safari loses the next sentence if it follows a stop too closely
-    const go = () => {
-      const line = readAhead(this.book.words, at, Math.max(110, 200 * this.speed));
-      if (!line) { this.at = this.book.words.length - 1; this.move(this.at); this.off(); this.tell('end'); return; }
-      this.line = line; this.move(line.first); this.tell('state');
-      if (!line.text || !line.spots.length) { this.sayFrom(line.next); return; }
-      this.say(line, tries);
-    };
-    if (wait) { this.tell('state'); this.later(wait, go); } else go();     // the very first one has to start inside your tap
-  },
-  say(line, tries) {
-    const synth = this.synth(), job = this.job, pick = this.voice(), key = this.key(), u = this.u = new SpeechSynthesisUtterance(line.text);
-    const mine = () => job === this.job && this.u === u, pace = this.pace[key] || 62 / this.speed;      // thousandths of a second for one letter
-    if (pick && tries < 2) { u.voice = pick.voice; u.lang = voiceLang(pick.voice); } else if (this.lang) u.lang = this.lang;
-    u.rate = this.speed; u.volume = this.volume;
-    let begun = 0, k = 0;
-    const on = n => { if (n > k) { k = n; this.move(line.spots[n][1]); } };
-    // Some phones never say which word they are on. Then the light goes by the length of each word, and
-    // every finished sentence teaches it how fast this voice really talks.
-    const weight = line.spots.map(([c], n) => { const piece = line.text.slice(c, line.spots[n + 1]?.[0]); return piece.length + (/[.!?;:\u2026]\S*\s*$/.test(piece) ? 6 : /[,\u2014]\S*\s*$/.test(piece) ? 3 : 0); });
-    const whole = weight.reduce((a, b) => a + b, 0);
-    const guess = () => {
-      if (!mine() || this.exact[pick?.id]) return;
-      const t = (Date.now() - begun) / (line.text.length * pace) * whole; let sum = 0, n = 0;
-      while (n < weight.length - 1 && sum + weight[n] <= t) sum += weight[n++];
-      on(n); if (n < weight.length - 1) this.later(70, guess);
-    };
-    const trouble = () => { if (!mine()) return; if (tries < 2) this.sayFrom(this.at, 250, tries + 1); else { this.pause(); this.tell('stuck'); } };
-    let watch = this.later(7000, trouble);
-    u.onstart = () => {
-      if (!mine() || begun) return;
-      begun = Date.now(); clearTimeout(watch); watch = this.later(line.text.length * pace * 2.6 + 6000, trouble);
-      if (!this.exact[pick?.id]) this.later(line.spots.length > 1 ? 160 : 0, guess);
-    };
-    u.onboundary = e => {
-      if (!mine() || (e.name && e.name !== 'word')) return;
-      if (!begun) u.onstart();
-      if (e.charIndex > 0) this.exact[pick?.id] = true;              // this voice says where it is, so no more guessing
-      let n = 0; while (n < line.spots.length - 1 && line.spots[n + 1][0] <= e.charIndex) n++;
-      if (this.exact[pick?.id]) on(n);
-    };
-    u.onend = () => {
-      if (!mine()) return;
-      const took = Date.now() - begun, seen = took / line.text.length;
-      if (begun && line.text.length > 30) this.pace[key] = pace * 0.4 + Math.max(pace * 0.65, Math.min(pace * 1.5, seen)) * 0.6;       // one hiccup can't throw it off
-      if (!begun || (took < 30 && line.text.length > 20)) { trouble(); return; }      // ended without a sound
-      this.tell({said: line.last - line.first + 1, took});
-      this.sayFromNext(line);
-    };
-    u.onerror = e => {
-      if (!mine()) return;
-      if (e.error === 'interrupted' || e.error === 'canceled') { this.pause(); return; }     // a phone call, or another app wants to talk
-      if (e.error === 'not-allowed') { this.pause(); this.tell('tap'); return; }
-      trouble();
-    };
-    if (synth.paused) synth.resume();
-    synth.speak(u);
-  },
-  sayFromNext(line) {
-    const wait = line.wait * KNOBS.radioPause;
-    this.job++; this.timers.forEach(clearTimeout); this.timers = [];
-    if (wait) this.later(wait, () => this.sayFrom(line.next)); else this.sayFrom(line.next);
-  }
-};
-// A second of static when you switch it on.
-const radioStatic = () => {
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC || !KNOBS.radioStatic) return;
-  try {
-    const ctx = Ambience.ctx = Ambience.ctx || new AC(); ctx.resume?.();
-    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + 0.02;
-    s.buffer = makeNoise(ctx); f.type = 'bandpass'; f.Q.value = 2.5; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(3400, t + 0.22); f.frequency.linearRampToValueAtTime(1500, t + 0.5);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(KNOBS.radioStatic, t + 0.03); g.gain.setValueAtTime(KNOBS.radioStatic * 0.5, t + 0.2); g.gain.linearRampToValueAtTime(0, t + 0.55);
-    s.connect(f).connect(g).connect(ctx.destination); s.start(t); s.stop(t + 0.6);
-    setTimeout(() => { if (!Ambience.now) ctx.suspend?.(); }, 900);
-  } catch (_) { /* it can do without */ }
-};
-// The radio on the shelf. The needle on its dial is your place in the book.
-const ShelfRadio = ({theme, on, playing, place, onTap, size = KNOBS.catSize}) => {
-  const ref = useRef(null), stop = e => e.stopPropagation();
+// The radio on the shelf. Its little needle sits on the station you picked.
+const ShelfRadio = ({on, station, onTap, size = KNOBS.catSize}) => {
+  const ref = useRef(null), stop = e => e.stopPropagation(), place = Math.max(0, STATIONS.findIndex(s => s.id === station)) / Math.max(1, STATIONS.length - 1);
   useEffect(() => {
     const ctx = ref.current.getContext('2d'), calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, top = RADIO_TALL - RADIO_ART.length;
     const colors = {...RADIO_COLORS, ...(on && {w: '#ffcf5a', t: '#a8662a'})}, dot = (x, y, c, w = 1, h = 1) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
     let tick = 0;
     const draw = () => {
       tick++; ctx.clearRect(0, 0, RADIO_W, RADIO_TALL);
-      const loud = Array.from({length: 4}, (_, i) => playing ? (calm ? 2 : 1 + Math.floor(Math.random() * 5)) : 0);
+      const heard = on && !calm && Radio.levels(), loud = [0, 1, 2, 3].map(i => !on ? 0 : calm ? 2 : heard ? Math.round(heard[i] * 6) : Math.floor(Math.random() * 3));      // the lights dance to the real sound
       for (let i = 0; i < 10; i++) dot(21 + Math.floor(i / 2.6), top - 1 - i, i > 6 ? '#fff3d6' : '#b9a9a0');       // the antenna
-      dot(24, 0, playing && tick % 8 < 5 ? '#ff6b4a' : '#fff3d6', 2, 2);
-      RADIO_ART.forEach((row, y) => { for (let x = 0; x < row.length; x++) { let c = row[x]; if (c === '.') continue; if (c === 'h' && Math.floor((13 - y) / 2) <= loud[(x - 3) / 2]) c = playing ? 'W' : c; dot(x, top + y, c === 'W' ? '#e0762f' : colors[c]); } });
-      dot(13 + Math.round(Math.max(0, Math.min(1, place)) * 8), top + 4, on ? '#d3503a' : '#c9a98c', 1, 3);          // the needle
+      dot(24, 0, on && tick % 8 < 5 ? '#ff6b4a' : '#fff3d6', 2, 2);
+      RADIO_ART.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const c = row[x]; if (c === '.') continue; dot(x, top + y, on && c === 'h' && Math.floor((13 - y) / 2) <= loud[(x - 3) / 2] ? '#e0762f' : colors[c]); } });
+      dot(13 + Math.round(place * 8), top + 4, on ? '#d3503a' : '#c9a98c', 1, 3);          // the needle
     };
-    draw(); if (!playing || calm) return;
-    const timer = setInterval(() => { if (!document.hidden) draw(); }, 130); return () => clearInterval(timer);
-  }, [on, playing, place]);
+    draw(); if (!on || calm) return;
+    const timer = setInterval(() => { if (!document.hidden) draw(); }, 110); return () => clearInterval(timer);
+  }, [on, place]);
   return h('div', {'data-radio': true, className: 'relative shrink-0 pointer-events-none', style: {width: RADIO_W * size, height: RADIO_ART.length * size}},
     h('i', {'aria-hidden': true, className: 'radio-glow' + (on ? ' on' : ''), style: {left: 12 * size, top: 3 * size, width: 11 * size, height: 5 * size}}),
     h('canvas', {ref, width: RADIO_W, height: RADIO_TALL, 'aria-hidden': true, style: {position: 'absolute', left: 0, bottom: 0, width: RADIO_W * size, height: RADIO_TALL * size, imageRendering: 'pixelated'}}),
-    h('button', {type: 'button', 'aria-label': playing ? 'Pause the radio' : 'Play the radio', onClick: e => { e.stopPropagation(); triggerHaptic('light'); onTap(); }, onMouseDown: stop, onTouchStart: stop, onTouchEnd: stop, className: 'absolute left-0 bottom-0 pointer-events-auto cat-button', style: {width: 25 * size, height: 16 * size}}));
+    h('button', {type: 'button', 'data-radio-button': true, 'aria-label': 'Radio', 'aria-pressed': on, onClick: e => { e.stopPropagation(); onTap(); }, onMouseDown: stop, onTouchStart: stop, onTouchEnd: stop, className: 'absolute left-0 bottom-0 pointer-events-auto cat-button', style: {width: 25 * size, height: 16 * size}}));
 };
-// The words going by in the dock while the radio plays on the shelf.
-const RadioWords = () => {
-  const [, again] = useState(0);
-  useEffect(() => Radio.listen(() => again(n => n + 1)), []);
-  const {line, at, book} = Radio;
-  if (!line || !book) return h('small', null, '\u00a0');
-  let from = line.first, size = 0; const groups = [];
-  for (let i = line.first; i <= line.last; i++) { size += (book.words[i] || '').length + 1; if (size > (window.innerWidth < 480 ? 17 : 26)) { groups.push([from, i]); from = i + 1; size = 0; } }
-  if (from <= line.last) groups.push([from, line.last]);
-  const [a, b] = groups.find(g => at <= g[1]) || groups[groups.length - 1];
-  return h('small', {'aria-hidden': true}, book.words.slice(a, b + 1).map((w, k) => h('span', {key: a + k, className: a + k === at ? 'now' : ''}, w + (joinsNext(book.words, a + k) ? '' : ' '))));
+// The dial. Tap a station or slide the needle to it.
+const Dial = ({station, on, onPick}) => {
+  const box = useRef(null), [held, setHeld] = useState(null), n = STATIONS.length, index = Math.max(0, STATIONS.findIndex(s => s.id === station)), spot = held ?? index, near = Math.round(spot);
+  const spotAt = e => { const r = box.current.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, (e.clientX - r.left) / r.width * n - 0.5)); };
+  const pick = i => { triggerHaptic('light'); onPick(STATIONS[Math.max(0, Math.min(n - 1, i))].id); };
+  return h('div', {ref: box, className: 'dial' + (on ? ' on' : '') + (held !== null ? ' held' : ''), role: 'slider', tabIndex: 0, 'aria-label': 'Station', 'aria-valuemin': 1, 'aria-valuemax': n, 'aria-valuenow': near + 1, 'aria-valuetext': STATIONS[near].name, style: {'--n': n},
+    onMouseDown: e => e.preventDefault(),      // the outline is for the keyboard only
+    onPointerDown: e => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } setHeld(spotAt(e)); }, onPointerMove: e => { if (held === null) return; const to = spotAt(e); if (Math.round(to) !== near) triggerHaptic('light'); setHeld(to); },
+    onPointerUp: e => { if (held === null) return; setHeld(null); pick(Math.round(spotAt(e))); }, onPointerCancel: () => setHeld(null),
+    onKeyDown: e => { const way = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key]; if (way) { e.preventDefault(); e.stopPropagation(); pick(index + way); } }},
+    STATIONS.map((s, i) => h('span', {key: s.id, className: i === near ? 'here' : ''}, s.name)), h('i', {'aria-hidden': true, style: {left: `${(spot + 0.5) / n * 100}%`}}));
 };
-// The light that follows the voice over a page. `spans` are the words of one chapter, in order.
-const findWord = (spans, i) => { let lo = 0, hi = spans.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (+spans[mid].dataset.wordIdx >= i) hi = mid; else lo = mid + 1; } return lo; };
-const makeGlow = () => {
-  let said = [], lit = null, title = null, line = '';
-  const unlight = () => { if (lit) { lit.textContent = lit.textContent; lit = null; } if (title) { title.classList.remove('lit-title'); title = null; } };
-  const unsay = () => { said.forEach(el => el.classList.remove('said')); said = []; line = ''; };
-  return {
-    off() { unlight(); unsay(); },
-    show(part, spans, voice) {
-      const name = voice.from + '-' + voice.to;
-      if (line !== name || (said[0] && !said[0].isConnected)) { unsay(); line = name; for (let k = findWord(spans, voice.from); k < spans.length && +spans[k].dataset.wordIdx <= voice.to; k++) { spans[k].classList.add('said'); said.push(spans[k]); } }
-      const el = spans[findWord(spans, voice.at)];
-      if (el && el === lit) return el;
-      unlight();
-      if (!el || +el.dataset.wordIdx !== voice.at) { if (!spans.length || voice.at < +spans[0].dataset.wordIdx) { title = part.querySelector('.plate h2'); title?.classList.add('lit-title'); } return title; }
-      const text = el.textContent, word = text.trimEnd(), b = document.createElement('b');      // only the word lights up, not the space after it
-      b.className = 'lit'; b.textContent = word; el.replaceChildren(b, text.slice(word.length)); lit = el;
-      return el;
-    }
-  };
+// The dial on its own card, over the dock or under the button in a book. It leaves by itself when you do.
+const Tuner = ({where, station, on, onPick, onPower, onClose}) => {
+  const card = useRef(null), timer = useRef(0), close = useRef(onClose); close.current = onClose;
+  const stay = () => { clearTimeout(timer.current); timer.current = setTimeout(() => close.current(), 7000); };
+  useEffect(() => {
+    stay(); const away = e => { if (!card.current?.contains(e.target) && !e.target.closest?.('[data-radio-button]')) close.current(); }, key = e => { if (e.key === 'Escape') { e.stopPropagation(); close.current(); } };
+    document.addEventListener('pointerdown', away); document.addEventListener('keydown', key, true);
+    return () => { clearTimeout(timer.current); document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', key, true); };
+  }, []);
+  return h('div', {ref: card, className: 'tuner ' + where, onPointerDown: stay, onPointerMove: stay, onFocus: stay, onTouchStart: e => e.stopPropagation(), onTouchEnd: e => e.stopPropagation(), onClick: e => e.stopPropagation()},
+    h('button', {type: 'button', className: 'round small' + (on ? ' accent' : ''), 'aria-label': on ? 'Switch the radio off' : 'Switch the radio on', onClick: onPower}, h(PixelIcon, {name: 'power'})), h(Dial, {station, on, onPick}));
 };
 
 // ============================================================================
@@ -3155,7 +3143,6 @@ const makePager = (root, on) => {
   const sheets = add('papers', root), clip = add('clip', root), track = add('track', clip), leaves = add('leaves', root);
   const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let B = null, L = null, style = 'slide', showNumbers = false;
-  const glow = makeGlow();
   let pos = {sec: 0, col: 0}, shown = pos, word = -1, shift = 0, running = null, leaf = null, timers = [], job = 0;
   const flows = new Map(), light = new Map(); let counts = null;
 
@@ -3275,18 +3262,18 @@ const makePager = (root, on) => {
     id = requestAnimationFrame(tick); running = end;
   };
   const finish = () => { if (running) running(); };
-  const arrive = (to, quietly) => { pos = to; if (quietly) return; const f = flowAt(to.sec); word = wordAt(f, to.col); on.turn(word); };
-  const turn = (dir, from = 0, quietly = false) => {
+  const arrive = to => { pos = to; const f = flowAt(to.sec); word = wordAt(f, to.col); on.turn(word); };
+  const turn = (dir, from = 0) => {
     if (!L || !B) return false;
     finish();
     const to = beside(dir), ms = KNOBS.pageTurn;
     if (!to) { back(from); return false; }
-    if (calm()) { drop(); arrive(to, quietly); shown = pos; shift = 0; place(); settle(); return true; }
+    if (calm()) { drop(); arrive(to); shown = pos; shift = 0; place(); settle(); return true; }
     if (style === 'slide') {
-      const start = dir * L.V * L.P + from; arrive(to, quietly); shown = pos; shift = start; place();
+      const start = dir * L.V * L.P + from; arrive(to); shown = pos; shift = start; place();
       run(ms * Math.max(0.45, Math.abs(start) / (L.V * L.P)), t => { shift = Math.round(start * (1 - t)); place(); }, settle);
     } else {
-      lift(dir, to); const p0 = leaf.p || 0; arrive(to, quietly);
+      lift(dir, to); const p0 = leaf.p || 0; arrive(to);
       const swap = () => { shown = pos; place(); };
       if (style === 'fade') run(ms, t => { const p = p0 + (1 - p0) * t; if (p < 0.5) clip.style.opacity = 1 - p * 2; else { if (shown !== pos) { swap(); dress(); } clip.style.opacity = p * 2 - 1; } }, () => { swap(); drop(); settle(); });
       else run(ms * 1.35 * (1 - p0 * 0.6), t => pose(p0 + (1 - p0) * t), () => { swap(); dress(); drop(); settle(); });
@@ -3309,19 +3296,7 @@ const makePager = (root, on) => {
     },
     setStyle(name, numbers) { if (style !== name) { finish(); drop(); style = name; } if (showNumbers !== numbers) { showNumbers = numbers; if (L && B) { count(); if (word >= 0) { dress(); tell(); } } } },
     show(w) { if (!L || w === word) return; finish(); drop(); word = w; pos = shown = locate(w); shift = 0; place(); settle(); },
-    turn: (dir, from) => turn(dir, from),
-    // The voice is on this word: light it up, and turn the page when it gets to the next one.
-    follow(voice) {
-      if (!L || !B) return;
-      root.classList.add('voiced');
-      const w = voice.at, to = locate(w), f = flows.get(to.sec); if (f) glow.show(f.el, f.spans, voice);
-      if (to.sec === pos.sec && to.col === pos.col) { word = w; return; }
-      if (!running && (leaf || shift)) return;                        // the page is under your finger
-      finish(); word = w; const next = beside(1);
-      if (next && next.sec === to.sec && next.col === to.col) turn(1, 0, true);
-      else { drop(); pos = shown = to; shift = 0; place(); settle(); }
-    },
-    alone() { root.classList.remove('voiced'); glow.off(); },
+    turn,
     drag(dx) {
       if (running) finish();
       const dir = dx < 0 ? 1 : -1, to = beside(dir), wide = L.V * L.P;
@@ -3433,7 +3408,7 @@ const useBeam = ({L, room, lit, sky, theme}) => useMemo(() => {
     color: {lamp: blendColors(theme.pivot, '#ffd45e', 0.72), stars: '#d6d2c4', clouds: '#fff4d6', campfire: '#f7a238'}[sky] || '#ffd45e', strength: KNOBS.pageLight * (dark ? 0.55 : sky === 'clouds' ? 1.8 : 1)});
 }, [L, room, lit, sky, theme.pivot, theme.bg]);
 const BookPages = props => {
-  const {book, at, theme, sky, font, size, align, lang, turnStyle, numbers, two, marks, picked, voice, quiet, room, lit, onLight, disc, pixelLamp, arrows, api, onTurn, onTap, onHold, onWhere, onFits} = props;
+  const {book, at, theme, sky, font, size, align, lang, turnStyle, numbers, two, marks, picked, quiet, room, lit, onLight, disc, pixelLamp, arrows, api, onTurn, onTap, onHold, onWhere, onFits} = props;
   const box = useRef(null), root = useRef(null), pager = useRef(null), touch = useRef(null), live = useRef(props); live.current = props;
   const screen = useRoomSize(box), {look, sections, ownLetters, fonts, style, text} = useBookText({book, theme, font, size, align, lang});
   const L = useMemo(() => screen.w ? pageLayout({...screen, size, arrows, two, room}) : null, [screen, size, arrows, two, room]);
@@ -3447,7 +3422,7 @@ const BookPages = props => {
   useLayoutEffect(() => { pager.current.setBook({words: book.words, chapters: book.chapters || [], title: book.title.split(/[;:]/)[0], sections, look, ownLetters, marks}); }, [sections, look, ownLetters]);
   useLayoutEffect(() => { pager.current.setStyle(turnStyle, numbers); }, [turnStyle, numbers]);
   useLayoutEffect(() => { if (L) { pager.current.setLayout(L, key); onFits(L.fits); } }, [key]);
-  useLayoutEffect(() => { if (!L) return; if (voice) pager.current.follow({...voice, at}); else { pager.current.alone(); pager.current.show(at); } }, [at, voice, key, sections, look, ownLetters]);
+  useLayoutEffect(() => { if (L) pager.current.show(at); }, [at, key, sections, look, ownLetters]);
   useLayoutEffect(() => { pager.current.setMarks(marks); }, [marks]);
   useLayoutEffect(() => { pager.current.setPicked(picked); }, [picked]);
   // A trackpad or a mouse wheel turns pages too, one at a time.
@@ -3487,7 +3462,7 @@ const BookPages = props => {
     h('div', {ref: root, className: 'book', style: L ? {left: L.left, top: L.top, width: L.P * L.V, height: L.PH} : undefined}));
 };
 // The same text without pages.
-const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picked, voice, quiet, room, lit, onLight, disc, pixelLamp, onTurn, onTap, onHold, onScrollWay}) => {
+const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picked, quiet, room, lit, onLight, disc, pixelLamp, onTurn, onTap, onHold, onScrollWay}) => {
   const box = useRef(null), body = useRef(null), own = useRef(-1), mute = useRef(-1), hold = useRef(null), seen = useRef(0), frame = useRef(0), busy = useRef(0);
   const screen = useRoomSize(box), {look, sections, ownLetters, fonts, style, text} = useBookText({book, theme, font, size, align, lang});
   const L = useMemo(() => screen.w ? pageLayout({...screen, size, two: false, room}) : null, [screen, size, room]);
@@ -3519,26 +3494,7 @@ const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picke
     const target = w <= sections[i].start || !spans.length ? part : spans[Math.min(lo, spans.length - 1)];
     el.scrollTop += target.getBoundingClientRect().top - el.getBoundingClientRect().top - (target === part ? 0 : top); mute.current = seen.current = el.scrollTop;
   };
-  // The voice lights up its word here as well, and the text only moves along when the word gets near the edge.
-  const glow = useRef(null), glide = useRef(0), talking = useRef(null); glow.current = glow.current || makeGlow();
-  const litSpot = () => { const el = talking.current, r = el?.isConnected && el.getBoundingClientRect(), b = box.current.getBoundingClientRect(); return r ? {top: r.top - b.top, seen: r.bottom > b.top + 40 && r.top < b.bottom - 40, near: r.top < b.top + 90 || r.bottom > b.bottom - b.height * 0.3} : null; };
-  const glideTo = by => {
-    cancelAnimationFrame(glide.current); const el = box.current, y0 = el.scrollTop, t0 = performance.now(), calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    let last = y0; const step = now => { if (Math.abs(el.scrollTop - last) > 3) return; const t = calm ? 1 : Math.min(1, (now - t0) / 700); el.scrollTop = y0 + by * (1 - Math.pow(1 - t, 3)); last = mute.current = seen.current = el.scrollTop; if (t < 1 && !hold.current?.down) glide.current = requestAnimationFrame(step); };
-    glide.current = requestAnimationFrame(step);
-  };
-  useLayoutEffect(() => {
-    if (!L) return;
-    if (!voice) { box.current.classList.remove('voiced'); glow.current.off(); talking.current = null; if (at !== own.current) { own.current = at; goTo(at); } return; }
-    box.current.classList.add('voiced');
-    const i = sectionAt(sections, at), part = body.current.children[i]; if (!part) return; fill(i);
-    const far = own.current < 0 || !talking.current || Math.abs(at - own.current) > 400; own.current = at;
-    if (!part.words) part.words = part.querySelectorAll('[data-word-idx]');
-    talking.current = glow.current.show(part, part.words, {...voice, at});
-    const spot = litSpot(); if (!spot || hold.current?.down || (!far && seen.current && Math.abs(box.current.scrollTop - seen.current) > 40)) return;
-    if (far && !spot.seen) goTo(at); else if (spot.near) glideTo(spot.top - box.current.clientHeight * 0.28);
-  }, [at, voice, L, filled]);
-  useEffect(() => () => cancelAnimationFrame(glide.current), []);
+  useLayoutEffect(() => { if (L && at !== own.current) { own.current = at; goTo(at); } }, [at, L, filled]);
   useLayoutEffect(() => { if (L && own.current >= 0) goTo(own.current); }, [L, size, font.id, fonts, vars['--align']]);
   useLayoutEffect(() => { paintWords(body.current, 'mark', marks); }, [marks, filled]);
   useLayoutEffect(() => { paintWords(body.current, 'picked', picked ? [picked] : []); }, [picked, filled]);
@@ -3547,7 +3503,7 @@ const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picke
     if (frame.current) return;
     frame.current = requestAnimationFrame(() => {
       frame.current = 0; const el = box.current; if (!el) return;
-      const y = el.scrollTop; if (Math.abs(y - mute.current) < 2) return; if (litSpot()?.seen) return; mute.current = -1;     // as long as you can see the lit word, the voice goes on
+      const y = el.scrollTop; if (Math.abs(y - mute.current) < 2) return; mute.current = -1;
       if (Math.abs(y - seen.current) > 30) { onScrollWay(y < seen.current); seen.current = y; }
       const r = el.getBoundingClientRect(), hit = [0.5, 0.3, 0.15].map(k => document.elementFromPoint(r.left + (r.width - T) / 2 + T * k, r.top + top + 4)).map(e => e?.closest?.('[data-word-idx],[data-start],section')).find(Boolean); if (!hit) return;
       const w = hit.dataset.wordIdx ?? hit.dataset.start ?? sections[[...body.current.children].indexOf(hit)]?.start; if (w === undefined) return;
@@ -3796,7 +3752,6 @@ function App() {
       setSleepTimerRemaining(prev => {
         if (prev <= 1) {
           setIsPlaying(false);
-          Radio.pause();
           setSoundOn(false);
           setSleepTimerMinutes(null);
           return 0;
@@ -3822,57 +3777,28 @@ function App() {
   const shelfSeen = useRef(false), heldRef = useRef(null), editedRef = useRef(null);   // so a card keeps its words while it slides away
   const [soundOn, setSoundOn] = useState(initialSettings.soundOn ?? false);
   useEffect(() => { saveSettings({soundOn, lastModes}); }, [soundOn, lastModes]);
+  // Until you pick a station yourself, the radio plays what goes with the light: rain for the lamp, crickets for the moon, sea for the sun, fire for the fire.
+  const [picked, setPicked] = useState(initialSettings.station ?? null), [tuner, setTuner] = useState(false);
+  const station = STATIONS.some(s => s.id === picked) ? picked : STATIONS.some(s => s.id === LIGHT_STATION[readingSky]) ? LIGHT_STATION[readingSky] : STATIONS[0].id;
+  useEffect(() => { if (picked) saveSettings({station: picked}); }, [picked]);
   useEffect(() => {
-    if (!soundOn) { Ambience.stop(); return; }
-    // Browsers only allow sound after a touch, so a saved "on" waits for the first one.
-    const start = () => { if (!document.hidden) Ambience.play(readingSky); };
-    const hide = () => { if (document.hidden) Ambience.stop(); else start(); };
-    if (navigator.userActivation ? navigator.userActivation.hasBeenActive : true) start();
-    window.addEventListener('pointerdown', start, {once: true}); document.addEventListener('visibilitychange', hide);
-    return () => { window.removeEventListener('pointerdown', start); document.removeEventListener('visibilitychange', hide); };
-  }, [soundOn, readingSky]);
+    if (!soundOn) { Radio.stop(); return; }
+    // Browsers only allow sound after a touch, so a radio you left on waits for the first one.
+    const start = () => Radio.play(station), touched = () => navigator.userActivation ? navigator.userActivation.hasBeenActive : !!Radio.ctx;
+    const look = () => { if (!document.hidden) { if (touched()) start(); } else if (!KNOBS.radioKeepsPlaying) Radio.stop(); };
+    if (touched()) start();
+    // "touchend" and "click" as well, because an iPhone doesn't count the first touch until the finger is up.
+    const first = () => { if (!Radio.ctx || Radio.ctx.state !== 'running') start(); };
+    ['pointerdown', 'touchend', 'click'].forEach(e => window.addEventListener(e, first)); document.addEventListener('visibilitychange', look);
+    return () => { ['pointerdown', 'touchend', 'click'].forEach(e => window.removeEventListener(e, first)); document.removeEventListener('visibilitychange', look); };
+  }, [soundOn, station]);
+  const pickStation = id => { setPicked(id); setSoundOn(true); };
+  const powerRadio = () => { triggerHaptic('light'); setSoundOn(v => !v); };
+  // The radio itself: a tap switches it on and shows the dial, a second tap switches it off.
+  const tapRadio = () => { triggerHaptic('light'); if (tuner) { setSoundOn(v => !v); if (soundOn) setTuner(false); } else { setSoundOn(true); setTuner(true); } };
+  Radio.asked = what => { if (what === 'on' || what === 'off') setSoundOn(what === 'on'); else pickStation(STATIONS[(STATIONS.findIndex(s => s.id === station) + what + STATIONS.length) % STATIONS.length].id); };     // the buttons on your lock screen
+  useEffect(() => { if (soundOn) Radio.sleepTimer(sleepTimerMinutes ? Date.now() + sleepTimerMinutes * 60000 : 0); }, [soundOn, sleepTimerMinutes]);
   const [toast, setToast] = useState('');
-  // --- Night radio: which book is on the air, and which sentence it is on ---
-  const [air, setAir] = useState(null), [showVoices, setShowVoices] = useState(false), [, voicesCame] = useState(0), airSaved = useRef(0);
-  const onAir = !!air && !!activeBook && air.id === activeBook.id, going = isPlaying || (onAir && air.playing);
-  const airVoice = useMemo(() => onAir && air.to >= 0 ? {from: air.from, to: air.to} : onAir ? {from: -1, to: -2} : null, [onAir, air?.from, air?.to]);
-  // On the shelf nobody holds the page, so the radio keeps your place in the book itself.
-  const keepAirPlace = (book, index, save) => setBooks(prev => prev.map(b => { if (b.id !== book.id) return b; const next = {...b, progress: index}; if (save) idbPutBook(next).catch(console.error); return next; }));
-  useEffect(() => {
-    Radio.speed = initialSettings.radioSpeed ?? KNOBS.radioSpeed; Radio.picks = initialSettings.radioVoices ?? {};
-    const stop = Radio.listen(what => {
-      const book = Radio.book, inHand = book && activeBookRef.current?.id === book.id;
-      if (what === 'word') { if (inHand) setWordIndex(Radio.at); return; }
-      if (what === 'mute') setToast("This browser can't read out loud. Open Lamplight in Chrome, Safari or Edge.");
-      if (what === 'stuck') setToast('The voice stopped. Tap play to go on.');
-      if (what === 'tap') setToast('Tap play once more to start the voice.');
-      if (what.said) recordReadingActivity(what.said, Math.round(Math.max(60, Math.min(500, what.said / what.took * 60000))));
-      if (book && !inHand) { const save = !Radio.playing || Date.now() - airSaved.current > 12000; if (save) airSaved.current = Date.now(); keepAirPlace(book, Radio.at, save); }
-      setAir(Radio.on ? {id: book.id, playing: Radio.playing, from: Radio.line?.first ?? -1, to: Radio.line?.last ?? -2, speed: Radio.speed, voice: Radio.voice()?.name} : null);
-    });
-    const came = () => voicesCame(n => n + 1), synth = Radio.synth(), away = () => Radio.hush();
-    synth?.getVoices(); if (synth?.addEventListener) synth.addEventListener('voiceschanged', came); else if (synth) synth.onvoiceschanged = came;     // older Safari
-    // A phone stops the voice when you leave the page. It goes on when you come back.
-    const back = () => { if (!document.hidden && Radio.playing && !Radio.synth()?.speaking) Radio.sayFrom(Radio.at, 150); };
-    document.addEventListener('visibilitychange', back); window.addEventListener('pagehide', away);
-    return () => { stop(); away(); synth?.removeEventListener?.('voiceschanged', came); document.removeEventListener('visibilitychange', back); window.removeEventListener('pagehide', away); };
-  }, []);
-  // On a page the buttons step aside by themselves once the voice is going.
-  useEffect(() => {
-    if (!onAir || !air.playing || readMode !== 'normal' || !pageControls || showVoices || showTimer || showChapters || showThemePicker || isDraggingProgress) return;
-    const t = setTimeout(() => setPageControls(false), 5000); return () => clearTimeout(t);
-  }, [onAir, air?.playing, air?.speed, air?.voice, readMode, pageControls, showVoices, showTimer, showChapters, showThemePicker, isDraggingProgress]);
-  // Turn a page, drag the line or pick a chapter, and the voice comes along.
-  useEffect(() => { if (onAir && !Radio.wasHere(wordIndex)) Radio.seek(wordIndex); }, [wordIndex, onAir]);
-  useEffect(() => { Ambience.behind(air?.playing ? KNOBS.radioRoom : 1); }, [!!air?.playing]);
-  useEffect(() => { if (air) saveSettings({radioSpeed: Radio.speed, radioVoices: Radio.picks}); }, [air?.speed, air?.voice]);
-  useEffect(() => { Radio.volume = sleepTimerMinutes ? Math.min(1, 0.3 + sleepTimerRemaining / 90) : 1; }, [sleepTimerMinutes, sleepTimerRemaining]);     // it gets quieter before it drops off
-  useEffect(() => {
-    if (!air?.playing || !KNOBS.radioKeepsAwake || !navigator.wakeLock) return;
-    let lock = null, over = false; const hold = () => { if (!document.hidden) navigator.wakeLock.request('screen').then(l => { if (over) l.release(); else lock = l; }).catch(() => { /* not allowed here */ }); };
-    hold(); document.addEventListener('visibilitychange', hold);
-    return () => { over = true; document.removeEventListener('visibilitychange', hold); lock?.release().catch(() => {}); };
-  }, [!!air?.playing]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(''), 7000);
@@ -4164,7 +4090,7 @@ function App() {
   // Reading pages counts for your day and your streak too, if you stayed long enough to have read them.
   const readSince = useRef(null);
   useEffect(() => {
-    if (!activeBook || readMode !== 'normal' || Radio.playing) { readSince.current = null; return; }
+    if (!activeBook || readMode !== 'normal') { readSince.current = null; return; }
     const now = Date.now(), old = readSince.current;
     if (!old || old.id !== activeBook.id || wordIndex < old.at) { readSince.current = {id: activeBook.id, at: wordIndex, time: now}; return; }
     const words = wordIndex - old.at; if (words < 40) return;
@@ -4181,17 +4107,15 @@ function App() {
         switch (e.code) {
           case 'Space':
             e.preventDefault();
-            togglePlay();
+            setIsPlaying(p => !p);
             break;
           case 'ArrowRight':
             e.preventDefault();
-            if (onAir) { Radio.skip(1); break; }
             setIsPlaying(false);
             setWordIndex(i => Math.min(i + 1, activeBook.words.length - 1));
             break;
           case 'ArrowLeft':
             e.preventDefault();
-            if (onAir) { Radio.skip(-1); break; }
             setIsPlaying(false);
             setWordIndex(i => Math.max(i - 1, 0));
             break;
@@ -4212,7 +4136,6 @@ function App() {
             break;
         }
       } else {
-        if (e.code === 'Space' && onAir && !document.activeElement.closest('button')) { e.preventDefault(); Radio.toggle(); return; }
         switch (e.code) {
           case 'ArrowRight':
           case 'PageDown':
@@ -4234,7 +4157,7 @@ function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeBook, readMode, pageMode, showChapters, showThemePicker, onAir]);
+  }, [activeBook, readMode, pageMode, showChapters, showThemePicker]);
 
   // --- Hardware volume buttons bump WPM in RSVP mode, no screen touch needed ---
   // Browsers/WebViews don't expose a standard "volume button" DOM event, so this listens for
@@ -4532,7 +4455,7 @@ function App() {
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const deltaX = clientX - drag.startX;
       if (Math.abs(deltaX) > 6) drag.moved = true;
-      if (drag.moved && !going && activeBook) {
+      if (drag.moved && !isPlaying && activeBook) {
         if (e.cancelable) e.preventDefault();
         const pixelsPerWord = Math.max(10, viewportWidth / 45);
         const wordDelta = Math.round(deltaX / pixelsPerWord);
@@ -4558,7 +4481,7 @@ function App() {
       window.removeEventListener('mouseup', up);
       window.removeEventListener('touchend', up);
     };
-  }, [going, activeBook, viewportWidth]);
+  }, [isPlaying, activeBook, viewportWidth]);
   const wordIndexAtPoint = (x, y) => {
     try {
       // Straight on a word, or on the nearest word when the finger lands between two lines.
@@ -4670,8 +4593,7 @@ function App() {
     const open = mode || lastModes[book.id] || 'rsvp';
     shelfSeen.current = true; setPageControls(true); setShowTimer(false); setShowThemePicker(false);
     setActiveBook(book);
-    if (Radio.on && Radio.book.id !== book.id) Radio.off();                    // one book at a time
-    setWordIndex(Radio.on ? Radio.at : book.progress || 0);
+    setWordIndex(book.progress || 0);
     setIsPlaying(false);
     setShowChapters(false);
     setShowControls(false);
@@ -4768,7 +4690,6 @@ function App() {
   const [pendingDeleteId, setPendingDeleteId] = useState(null);
   const confirmDelete = () => {
     if (!pendingDeleteId) return;
-    if (Radio.book?.id === pendingDeleteId) Radio.off();
     setBooks(prev => prev.filter(b => b.id !== pendingDeleteId));
     idbDeleteBook(pendingDeleteId).catch(console.error);
     setPendingDeleteId(null);
@@ -4827,7 +4748,7 @@ function App() {
     };
   }, [isDraggingProgress]);
   const togglePlay = () => {
-    if (onAir) Radio.toggle(); else setIsPlaying(p => !p);
+    setIsPlaying(p => !p);
   };
   const handleSeek = e => {
     setWordIndex(parseInt(e.target.value, 10));
@@ -4839,7 +4760,7 @@ function App() {
   // "Minutes left" in the RSVP footer reflects the current chapter, not the whole book — the
   // next chapter's start (or the book's end, whichever comes first) is the boundary.
   const chapterEndIndex = activeBook ? (activeBook.chapters?.find(c => c.index > wordIndex && c.index - (activeBook.chapters[currentChapterIdx]?.index ?? -99) >= 12)?.index ?? activeBook.words.length) : 0;
-  const minutesLeftInChapter = activeBook ? Math.ceil(Math.max(0, chapterEndIndex - wordIndex) / (onAir ? Radio.wordsAMinute() : wpm)) : 0;
+  const minutesLeftInChapter = activeBook ? Math.ceil(Math.max(0, chapterEndIndex - wordIndex) / wpm) : 0;
   const readingStats = loadStats();
   const readingStreak = computeStreak(readingStats.days);
   const last7Days = Array.from({length: 7}, (_, i) => {
@@ -4901,9 +4822,9 @@ function App() {
   // move into a slim vertical rail instead of a wide horizontal bar.
   const isSmallLandscape = isMobileView && viewportWidth > viewportHeight && Math.min(viewportWidth, viewportHeight) < 500;
   useEffect(() => {
-    if (going && readMode === 'rsvp' && isMobileView) setShowControls(false);
-  }, [going, readMode, isMobileView]);
-  const chromeVisible = !isMobileView || showControls || !going;
+    if (isPlaying && readMode === 'rsvp' && isMobileView) setShowControls(false);
+  }, [isPlaying, readMode, isMobileView]);
+  const chromeVisible = !isMobileView || showControls || !isPlaying;
   const raisedPanel = (() => {
     const bg = readerTheme.bg.slice(1), ink = readerTheme.ink.slice(1);
     return '#' + [0,2,4].map(i => Math.round(parseInt(bg.slice(i,i+2),16)*0.92 + parseInt(ink.slice(i,i+2),16)*0.08).toString(16).padStart(2,'0')).join('');
@@ -5055,7 +4976,8 @@ function App() {
   const bookColor = book => lookOf(book)?.bg || spineColorCache.get(book.cover)?.bg || (BOOK_TEMPLATES.find(t => t.id === book.coverTemplateId) || pickTemplate(book.title, book.id).tpl).bg;
   const percentOf = book => Math.round((book.progress || 0) / Math.max(1, book.words.length - 1) * 100);
   const lightPicker = h(LightPicker, {theme: readingThemeId, sky: skyMode, onPick: pickReadingTheme});
-  const soundToggle = h(Toggle, {label: `${SOUND_NAME[skyMode]} sound`, on: soundOn, onChange: setSoundOn});
+  const radioField = h('div', {className: 'radio-field'}, h(Toggle, {label: 'Radio', on: soundOn, onChange: setSoundOn}), h(Dial, {station, on: soundOn, onPick: pickStation}));
+  const tunerCard = where => tuner && h(Tuner, {where, station, on: soundOn, onPick: pickStation, onPower: powerRadio, onClose: () => setTuner(false)});
 
   // How many shelves: one if everything fits, more when there is room for them.
   const bookWidth = book => (lookOf(book)?.w * 1.12 || (BOOK_TEMPLATES.find(t => t.id === book.coverTemplateId) || pickTemplate(book.title, book.id).tpl).width) * bookWidthScale;
@@ -5088,28 +5010,22 @@ function App() {
     if (r.right < 0 || r.left > window.innerWidth) { openBook(book, mode); return; }
     setOpening({book, mode, color: bookColor(book), from: {left: r.left, top: r.top, width: r.width, height: r.height}});
   };
-  // The radio on the shelf plays the book in the dock.
-  const airBook = air && books.find(b => b.id === air.id), dockBook = airBook || resumeBook;
-  const tapRadio = () => { if (Radio.on) Radio.toggle(); else if (resumeBook) Radio.tune(resumeBook, resumeBook.progress || 0); };
-  const shelfRadio = dockBook && h(ShelfRadio, {theme: readerTheme, on: !!air, playing: !!air?.playing, place: (dockBook.progress || 0) / Math.max(1, dockBook.words.length - 1), onTap: tapRadio});
   const shelfChrome = !activeBook && h(React.Fragment, null,
     h('div', {className: 'corner left'}, h('h1', {className: 'wordmark'}, 'Lamplight')),
     h('div', {className: 'corner right'},
       h('button', {type: 'button', className: 'chip', 'aria-label': 'Reading stats', 'data-coach': 'home-stats', onClick: () => setShowStatsPanel(true)}, h(PixelFlame, {size: 21}), readingStreak)),
     h('input', {type: 'file', accept: '.epub,.pdf,.txt,.docx,.doc', multiple: true, ref: fileInputRef, onChange: handleFileUpload, className: 'hidden'}),
-    h('div', {className: 'dock'},
+    tunerCard('over-dock'),
+    h('div', {className: 'dock', style: tuner ? {visibility: 'hidden', animation: 'none'} : undefined},
       h('button', {type: 'button', className: 'round', 'aria-label': 'Add book', 'data-coach': 'home-add', disabled: isParsing || !window.ePub, onClick: () => fileInputRef.current?.click()},
         isParsing ? h('div', {className: 'w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin'}) : h(PixelIcon, {name: 'add', size: 33})),
-      airBook ? h('div', {className: 'resume playing'},
-        h('button', {type: 'button', className: 'words', 'aria-label': `Open ${airBook.title}`, onClick: () => openFrom(airBook)}, h('b', null, airBook.title.split(/[;:]/)[0]), h(RadioWords)),
-        h('button', {type: 'button', className: 'go', 'aria-label': air.playing ? 'Pause the radio' : 'Play the radio', onClick: () => { triggerHaptic('light'); Radio.toggle(); }}, h(PixelIcon, {name: air.playing ? 'pause' : 'play', size: 22})))
-      : resumeBook ? h('button', {type: 'button', className: 'resume', 'aria-label': `${started(resumeBook) ? 'Continue' : 'Start'} ${resumeBook.title}`, onClick: () => openFrom(resumeBook)},
+      resumeBook ? h('button', {type: 'button', className: 'resume', 'aria-label': `${started(resumeBook) ? 'Continue' : 'Start'} ${resumeBook.title}`, onClick: () => openFrom(resumeBook)},
         h('span', {className: 'words'}, h('b', null, resumeBook.title.split(/[;:]/)[0]), h('small', null, started(resumeBook) ? `${percentOf(resumeBook)}%, ${minutesText((resumeBook.words.length - resumeBook.progress) / wpm)} left` : resumeBook.author)),
         h('span', {className: 'go'}, h(PixelIcon, {name: 'play', size: 22}))) : h('span', {className: 'flex-1'}),
       h('button', {type: 'button', className: 'round', 'aria-label': 'Look and sound', onClick: () => setShowShelfControls(true)}, h(PixelIcon, {name: skyMode === 'lamp' ? 'lamp' : skyMode, size: 33}))));
   const otherFiles = books.some(b => (b.fileType || 'epub') !== 'epub') || fileTypeFilter !== 'all';
   const lookSheet = h(Sheet, {open: !activeBook && showShelfControls, onClose: () => setShowShelfControls(false), title: 'Your room'},
-    lightPicker, soundToggle, air && h(Seg, {label: 'Sleep timer', value: sleepTimerMinutes || 0, onChange: v => { setSleepTimerMinutes(v || null); setSleepTimerRemaining(v * 60); }, options: SLEEP_TIMES}),
+    lightPicker, radioField, soundOn && h(Seg, {label: 'Sleep timer', value: sleepTimerMinutes || 0, onChange: v => { setSleepTimerMinutes(v || null); setSleepTimerRemaining(v * 60); }, options: SLEEP_TIMES}),
     (skyMode === 'stars' || skyMode === 'clouds') && h(Toggle, {label: skyMode === 'stars' ? 'Show the moon' : 'Show the sun', on: !hideMoonSun, onChange: v => setHideMoonSun(!v)}),
     h(Seg, {label: 'Books facing', value: fullCoverView ? 'cover' : 'spine', onChange: v => { setFullCoverView(v === 'cover'); setActiveSpineId(null); }, options: [['spine', 'Spines'], ['cover', 'Covers']]}),
     h(Slide, {label: 'Shelf size', value: Math.round(shelfScale * 100), min: 50, max: 115, onChange: v => setShelfScale(v / 100)}),
@@ -5143,8 +5059,7 @@ function App() {
   };
   const chapterNow = niceTitle(activeBook?.chapters?.[Math.max(0, currentChapterIdx)]?.title) || 'Start';
   const speedOn = readMode === 'rsvp';
-  const switchRadio = () => { triggerHaptic('light'); if (onAir) { Radio.off(); return; } setIsPlaying(false); setPageControls(true); Radio.tune(activeBook, wordIndex); };
-  const quietNow = speedOn ? going : !pageControls;
+  const quietNow = speedOn ? isPlaying : !pageControls;
   const jumpTo = index => {
     setWordIndex(index); setShowChapters(false); setIsPlaying(false);
   };
@@ -5165,37 +5080,33 @@ function App() {
   const catAt = skyMode === 'campfire' && speedOn && at > 26 && at < 74 ? (at < 50 ? 26 : 74) : at;
   const catLeft = speedOn ? `clamp(0px, calc(${catAt}% - 39px), calc(100% - 78px))` : `clamp(0px, calc(${at}% - 26px), calc(100% - 52px))`;
   const progressLine = activeBook && h('div', {className: 'line' + (isDraggingProgress ? ' held' : ''), 'data-coach': 'reader-progress'},
-    (speedOn ? !going && viewportHeight >= 600 : showRoom && !quietNow) && h('div', {className: 'pointer-events-none', style: {position: 'absolute', left: catLeft, bottom: 15, zIndex: 3}}, h(ShelfCat, {who: catHere, theme: readerTheme, sleepTime: !!sleepTimerMinutes, size: speedOn ? 3 : 2})),
+    (speedOn ? !isPlaying && viewportHeight >= 600 : showRoom && !quietNow) && h('div', {className: 'pointer-events-none', style: {position: 'absolute', left: catLeft, bottom: 15, zIndex: 3}}, h(ShelfCat, {who: catHere, theme: readerTheme, sleepTime: !!sleepTimerMinutes, size: speedOn ? 3 : 2})),
     h('i', {style: {width: at + '%'}}), (activeBook.chapters || []).length < 60 && (activeBook.chapters || []).map((c, i) => c.index > 0 && h('u', {key: i, style: {left: c.index / total * 100 + '%'}})), h('b', {style: {left: at + '%'}}),
     isDraggingProgress && h('div', {className: 'absolute pointer-events-none', style: {bottom: 34, left: `clamp(48px, ${at}%, calc(100% - 48px))`, transform: 'translateX(-50%)', zIndex: 4}}, h('div', {className: 'px-4 py-2 rounded-2xl whitespace-nowrap font-display font-semibold', style: {background: 'var(--accent)', color: 'var(--on-accent)', fontSize: 18}}, scrubWord || '')),
     h('input', {type: 'range', 'aria-label': 'Place in the book', min: 0, max: total, value: wordIndex, onChange: handleSeek, onMouseDown: () => setIsDraggingProgress(true), onTouchStart: () => setIsDraggingProgress(true)}));
   const whereRow = activeBook && h('div', {className: 'where'}, h('button', {type: 'button', 'aria-label': 'Chapters', onClick: () => { setIsPlaying(false); setContentsTab('chapters'); setShowChapters(true); }}, h('b', null, chapterNow), `, ${minutesText(minutesLeftInChapter)} left`), h('span', null, sleepTimerMinutes ? `Sleep in ${Math.floor(sleepTimerRemaining / 60)}:${String(sleepTimerRemaining % 60).padStart(2, '0')}` : formatProgress(wordIndex, words.length)));
   const holdProps = way => ({onClick: () => handleHoldClick(way), onMouseDown: () => startHoldStep(way), onMouseUp: stopHoldStep, onMouseLeave: stopHoldStep, onTouchStart: () => startHoldStep(way), onTouchEnd: stopHoldStep, onTouchCancel: stopHoldStep});
-  const speedStep = way => { const i = RADIO_SPEEDS.indexOf(air.speed) + way; triggerHaptic('light'); Radio.setSpeed(RADIO_SPEEDS[Math.max(0, Math.min(RADIO_SPEEDS.length - 1, i))]); };
-  const radioRow = onAir && h('div', {className: 'radio-row'},
-    air.voice ? h('button', {type: 'button', 'aria-label': 'Choose a voice', onClick: () => setShowVoices(true)}, h(PixelIcon, {name: 'sound'}), h('span', null, air.voice)) : h('span'),
-    h('div', {className: 'stepper'}, h('button', {type: 'button', 'aria-label': 'Slower', disabled: air.speed <= RADIO_SPEEDS[0], onClick: () => speedStep(-1)}, h(PixelIcon, {name: 'less'})), h('b', null, air.speed + '\u00d7'), h('button', {type: 'button', 'aria-label': 'Faster', disabled: air.speed >= RADIO_SPEEDS[RADIO_SPEEDS.length - 1], onClick: () => speedStep(1)}, h(PixelIcon, {name: 'add'}))));
-  const speedRow = onAir ? radioRow : h('div', {className: 'speed'}, h('div', {className: 'speed-now'}, h('b', null, wpm), 'words a minute'), speedTrackContent);
+  const speedRow = h('div', {className: 'speed'}, h('div', {className: 'speed-now'}, h('b', null, wpm), 'words a minute'), speedTrackContent);
   const transport = h('div', {className: 'transport', 'data-coach': 'rsvp-controls'},
     h('button', {type: 'button', className: 'round' + (sleepTimerMinutes ? ' accent' : ''), 'aria-label': 'Sleep timer', 'aria-expanded': showTimer, onClick: () => setShowTimer(v => !v)}, h(PixelIcon, {name: 'stars'})),
-    h('button', {type: 'button', className: 'round plain', 'aria-label': onAir ? 'Previous sentence' : 'Previous word', ...(onAir ? {onClick: () => Radio.skip(-1)} : holdProps('backward'))}, h(PixelIcon, {name: 'prev', size: 33})),
-    h('button', {type: 'button', className: 'play', 'aria-label': going ? 'Pause' : 'Play', onClick: togglePlay}, h(PixelIcon, {name: going ? 'pause' : 'play', size: 33})),
-    h('button', {type: 'button', className: 'round plain', 'aria-label': onAir ? 'Next sentence' : 'Next word', ...(onAir ? {onClick: () => Radio.skip(1)} : holdProps('forward'))}, h(PixelIcon, {name: 'next', size: 33})),
-    h('button', {type: 'button', className: 'round', 'aria-label': speedOn ? 'Switch to normal reading' : 'Switch to speed reading', 'data-coach': 'reader-mode-toggle', onClick: switchMode}, h(PixelIcon, {name: speedOn ? 'page' : 'bolt', size: 22})));
+    h('button', {type: 'button', className: 'round plain', 'aria-label': 'Previous word', ...holdProps('backward')}, h(PixelIcon, {name: 'prev', size: 33})),
+    h('button', {type: 'button', className: 'play', 'aria-label': isPlaying ? 'Pause' : 'Play', onClick: togglePlay}, h(PixelIcon, {name: isPlaying ? 'pause' : 'play', size: 33})),
+    h('button', {type: 'button', className: 'round plain', 'aria-label': 'Next word', ...holdProps('forward')}, h(PixelIcon, {name: 'next', size: 33})),
+    h('button', {type: 'button', className: 'round', 'aria-label': 'Switch to normal reading', 'data-coach': 'reader-mode-toggle', onClick: switchMode}, h(PixelIcon, {name: 'page', size: 22})));
   const timerRow = h('div', {className: 'timer-row' + (showTimer ? ' on' : ''), inert: showTimer ? undefined : ''}, h('div', null,
     h(Seg, {value: sleepTimerMinutes || 0, onChange: v => { setSleepTimerMinutes(v || null); setSleepTimerRemaining(v * 60); setShowTimer(false); }, options: SLEEP_TIMES})));
   const readerChrome = activeBook && h(React.Fragment, null,
     h('div', {className: 'corner left hides up' + (quietNow ? ' away' : '')}, h('button', {type: 'button', className: 'round', 'aria-label': 'Back to shelf', onClick: closeBook}, h(PixelIcon, {name: 'back'}))),
+    tunerCard('in-book'),
     h('div', {className: 'corner right hides up' + (quietNow ? ' away' : '')},
-      h('button', {type: 'button', className: 'round' + (onAir ? ' accent' : ''), 'aria-label': onAir ? 'Switch the radio off' : 'Listen', 'aria-pressed': onAir, onClick: switchRadio}, h(PixelIcon, {name: 'radio'})),
+      h('button', {type: 'button', className: 'round' + (soundOn ? ' accent' : ''), 'data-radio-button': true, 'aria-label': 'Radio', 'aria-pressed': soundOn, onClick: tapRadio}, h(PixelIcon, {name: 'radio'})),
       h('button', {type: 'button', className: 'round', 'aria-label': 'Contents', onClick: () => { setIsPlaying(false); setContentsTab('chapters'); setShowChapters(true); }}, h(PixelIcon, {name: 'list'})),
       h('button', {type: 'button', className: 'round letters', 'aria-label': 'Customize', 'data-coach': 'rsvp-customize', onClick: () => { setIsPlaying(false); setShowThemePicker(true); }}, 'Aa')),
     speedOn && h('div', {className: 'reader-fade hides' + (quietNow ? ' away' : ''), style: {zIndex: 9, bottom: 0, height: isSmallLandscape ? 170 : 340, background: `linear-gradient(to top, ${readerTheme.bg} 74%, ${readerTheme.bg}00)`}}),
-    h('div', {className: `controls hides down${speedOn ? '' : ' pages-card'}${onAir ? ' with-radio' : ''}` + (quietNow ? ' away' : ''), style: isSmallLandscape && speedOn ? {width: 'min(760px, 100%)'} : undefined, onClick: e => e.stopPropagation()},
+    h('div', {className: `controls hides down${speedOn ? '' : ' pages-card'}` + (quietNow ? ' away' : ''), style: isSmallLandscape && speedOn ? {width: 'min(760px, 100%)'} : undefined, onClick: e => e.stopPropagation()},
       speedOn && h('div', {className: 'controls-in'}, progressLine, isSmallLandscape ? null : whereRow,
         (isSmallLandscape ? h('div', {className: 'wide-row'}, speedRow, transport) : h(React.Fragment, null, speedRow, transport)), timerRow),
-      !speedOn && onAir && h('div', {className: 'page-bar'}, h('div', {className: 'min-w-0 flex-1'}, progressLine, whereRow, radioRow, transport, timerRow)),
-      !speedOn && !onAir && h('div', {className: 'page-bar'}, h('div', {className: 'min-w-0 flex-1'}, progressLine, whereRow),
+      !speedOn && h('div', {className: 'page-bar'}, h('div', {className: 'min-w-0 flex-1'}, progressLine, whereRow),
         h('button', {type: 'button', className: 'round', 'aria-label': 'Switch to speed reading', 'data-coach': 'reader-mode-toggle', onClick: switchMode}, h(PixelIcon, {name: 'play', size: 22})))),
     !speedOn && pageMode === 'scroll' && h('div', {className: 'page-foot over hides' + (quietNow ? '' : ' away'), style: {zIndex: 8}}, h('span', null, formatProgress(wordIndex, words.length))));
 
@@ -5205,12 +5116,8 @@ function App() {
     contentsTab === 'chapters' ? h('div', {className: 'chapters', ref: el => { if (el && !el.dataset.ready) { el.dataset.ready = '1'; el.querySelector('.here')?.scrollIntoView({block: 'center'}); } }}, (activeBook.chapters || []).map((c, i) => h('button', {key: i, type: 'button', className: i === Math.max(0, currentChapterIdx) ? 'here' : '', onClick: () => jumpTo(c.index)}, h('span', null, niceTitle(c.title)), h('small', null, minutesText(((activeBook.chapters[i + 1]?.index ?? words.length) - c.index) / wpm)))))
       : marks.length ? marks.map(m => h('div', {key: m.start, className: 'quote-row'}, h('button', {type: 'button', className: 'quote', onClick: () => { setReadMode('normal'); jumpTo(m.start); }}, joinWords(words.slice(m.start, Math.min(m.end + 1, m.start + 60)))), h('button', {type: 'button', className: 'round small', 'aria-label': 'Remove highlight', onClick: () => removeHighlightAt(m.start)}, h(PixelIcon, {name: 'close'}))))
         : h('p', {style: {color: 'var(--soft)', fontSize: 16, lineHeight: 1.5}}, 'Hold a word on a page to highlight it.')));
-  const voiceList = showVoices ? voicesFor(Radio.lang) : [], voiceNow = showVoices && Radio.voice()?.id;
-  const voiceRow = v => h('button', {key: v.id + v.name, type: 'button', className: v.id === voiceNow ? 'here' : '', onClick: () => { triggerHaptic('light'); Radio.setVoice(v.id); }}, h('span', null, v.name), h('small', null, v.where));
-  const voiceSheet = h(Sheet, {open: !!onAir && showVoices, onClose: () => setShowVoices(false), title: 'Voice'},
-    h('div', {className: 'chapters'}, voiceList.filter(v => !v.online).map(voiceRow), voiceList.some(v => v.online) && h('span', {className: 'online'}, 'Needs the internet'), voiceList.filter(v => v.online).map(voiceRow)));
   const readerSheet = h(Sheet, {open: !!activeBook && showThemePicker, onClose: () => setShowThemePicker(false), title: 'Look'},
-    lightPicker, soundToggle,
+    lightPicker, radioField,
     h(Field, {label: 'Letters'}, h('div', {className: 'fonts'}, THEMES.map((t, i) => h('button', {key: t.id, type: 'button', 'aria-pressed': i === themeIdx, onClick: () => setThemeIdx(i), style: {fontFamily: t.display}}, t.label)))),
     h(Seg, {label: 'Text size', value: fontSizeIdx, onChange: setFontSizeIdx, options: FONT_SIZES.map((s, i) => [i, 'A', {fontFamily: theme.display, fontSize: 13 + i * 4}])}),
     speedOn ? h(React.Fragment, null,
@@ -5425,22 +5332,22 @@ function App() {
                         positionClass: 'fixed',
                         bottom: '17%',
                         size: isMobileView ? 130 : 150,
-                        height: going ? 'calc(100% - 8%)' : isMobileView ? '68%' : 220,
-                        opacity: going ? 1 : 0.5,
+                        height: isPlaying ? 'calc(100% - 8%)' : isMobileView ? '68%' : 220,
+                        opacity: isPlaying ? 1 : 0.5,
                         transition: 'height 0.4s ease, opacity 0.4s ease',
                       })
                     : h('div', {key: 'light-InteractiveFire', className: 'pointer-events-none fire-in', style: {position: 'absolute', inset: 0}}, h(InteractiveFire, {
                         positionClass: 'fixed',
-                        wrapperStyle: {bottom: going ? '16.5%' : `calc(${isSmallLandscape ? 140 : 246}px + env(safe-area-inset-bottom))`, left: '50%', transform: 'translateX(-50%)', transition: 'bottom .5s cubic-bezier(.22,.9,.25,1)', zIndex: 10},
+                        wrapperStyle: {bottom: isPlaying ? '16.5%' : `calc(${isSmallLandscape ? 140 : 246}px + env(safe-area-inset-bottom))`, left: '50%', transform: 'translateX(-50%)', transition: 'bottom .5s cubic-bezier(.22,.9,.25,1)', zIndex: 10},
                         size: viewportHeight < 700 ? 60 : 98,
                         skyAnimated: skyAnimated,
                         pull: firePull,
                         snapping: fireSnapping,
                         onPointerDown: firePointerDown,
-                        beamHeight: going ? 'calc(100% - 8%)' : isMobileView ? '68%' : 220,
-                        beamOpacity: going ? 1 : 0.5,
+                        beamHeight: isPlaying ? 'calc(100% - 8%)' : isMobileView ? '68%' : 220,
+                        beamOpacity: isPlaying ? 1 : 0.5,
                         beamTransition: 'height 0.4s ease, opacity 0.4s ease',
-                        interactive: !going,
+                        interactive: !isPlaying,
                       }))),
                 skyMode === 'clouds' &&
                   !hideMoonSun &&
@@ -5453,10 +5360,10 @@ function App() {
                     snapping: sunSnapping,
                     onPointerDown: sunPointerDown,
                     beamColor: '#eab567',
-                    beamHeight: going ? 'calc(100% - 8%)' : isMobileView ? 'calc(78% - 8%)' : 180,
-                    beamOpacity: going ? 1 : 0.5,
+                    beamHeight: isPlaying ? 'calc(100% - 8%)' : isMobileView ? 'calc(78% - 8%)' : 180,
+                    beamOpacity: isPlaying ? 1 : 0.5,
                     beamTransition: 'height 0.4s ease, opacity 0.4s ease',
-                    interactive: !going,
+                    interactive: !isPlaying,
                   })),
                 skyMode === 'lamp' &&
                   (isSmallLandscape
@@ -5465,14 +5372,14 @@ function App() {
                         top: `calc(0% + ${(isMobileView ? 126 : 90) + 54}px)`,
                         size: 340,
                         beamColor: blendColors(readerTheme.pivot, '#ffd45e', 0.72),
-                        height: going ? 'calc(100% - 8%)' : isMobileView ? 'calc(78% - 8%)' : 180,
-                        opacity: going ? 1 : 0.5,
+                        height: isPlaying ? 'calc(100% - 8%)' : isMobileView ? 'calc(78% - 8%)' : 180,
+                        opacity: isPlaying ? 1 : 0.5,
                         transition: 'height 0.4s ease, opacity 0.4s ease',
                       })
                     : h('div', {key: 'light-InteractiveLamp', className: 'pointer-events-none light-in', style: {position: 'absolute', inset: 0}}, h(InteractiveLamp, {
                         wrapperClassName: 'fixed pointer-events-none',
                         wrapperStyle: {top: '0%', left: '50%', transform: 'translateX(-50%)', width: '85%', maxWidth: 340, zIndex: 4},
-                        interactive: !going,
+                        interactive: !isPlaying,
                         ink: readerTheme.ink,
                         beam: readerTheme.pivot,
                         cordLength: isMobileView ? 126 : 90,
@@ -5481,8 +5388,8 @@ function App() {
                         onPointerDown: lampPointerDown,
                         pixelStyle: pixelLamp,
                         size: 340,
-                        beamHeight: going ? 'calc(100% - 8%)' : isMobileView ? 'calc(78% - 8%)' : 180,
-                        beamOpacity: going ? 1 : 0.5,
+                        beamHeight: isPlaying ? 'calc(100% - 8%)' : isMobileView ? 'calc(78% - 8%)' : 180,
+                        beamOpacity: isPlaying ? 1 : 0.5,
                         beamTransition: 'height 0.4s ease, opacity 0.4s ease',
                       }))),
                 skyMode === 'stars' &&
@@ -5497,16 +5404,16 @@ function App() {
                     snapping: moonSnapping,
                     onPointerDown: moonPointerDown,
                     beamColor: '#d6d2c4',
-                    beamHeight: going ? 'calc(100% - 8%)' : isMobileView ? 'calc(78% - 8%)' : 180,
-                    beamOpacity: going ? 1 : 0.5,
+                    beamHeight: isPlaying ? 'calc(100% - 8%)' : isMobileView ? 'calc(78% - 8%)' : 180,
+                    beamOpacity: isPlaying ? 1 : 0.5,
                     beamTransition: 'height 0.4s ease, opacity 0.4s ease',
-                    interactive: !going,
+                    interactive: !isPlaying,
                   })),
                 h(RSVPContextPreview, {
                   words: activeBook.words,
                   wordIndex: wordIndex,
                   ink: readerTheme.ink,
-                  visible: !going && !rsvpTransitionActive,
+                  visible: !isPlaying && !rsvpTransitionActive,
                   lines: isSmallLandscape ? 1 : viewportHeight < 700 ? 1 : viewportHeight < 900 ? 2 : 3,
                   room: wordRoom,
                   gap: isSmallLandscape ? 34 : 48 * Math.max(1, FONT_SIZES[fontSizeIdx] / FONT_SIZES[1]),
@@ -5522,9 +5429,9 @@ function App() {
                       words: (() => {
                         let i = wordIndex;
                         while (i < activeBook.words.length && activeBook.words[i] === PARA_BREAK) i++;
-                        return i >= activeBook.words.length ? ['The end.'] : getRsvpChunk(activeBook.words, i, onAir ? 1 : chunkSize).chunk;
+                        return i >= activeBook.words.length ? ['The end.'] : getRsvpChunk(activeBook.words, i, chunkSize).chunk;
                       })(),
-                      isPlaying: going,
+                      isPlaying: isPlaying,
                       ink: readerTheme.ink,
                       pivotColor: readerTheme.pivot,
                       glowColor: readerTheme.glow,
@@ -5553,7 +5460,7 @@ function App() {
               )
             : h(pageMode === 'scroll' ? BookScroll : BookPages, {
                 key: activeBook.id + pageMode, book: activeBook, at: wordIndex, theme: readerTheme, sky: skyMode, font: theme, size: Math.round(FONT_SIZES[fontSizeIdx] * 16 * 2) / 2,
-                align: textAlign, lang: bookLanguage, turnStyle: pageAnimStyle, numbers: progressDisplay === 'page', two: twoPages, marks: activeBook.highlights || NO_MARKS, picked: wordSelection, voice: airVoice,
+                align: textAlign, lang: bookLanguage, turnStyle: pageAnimStyle, numbers: progressDisplay === 'page', two: twoPages, marks: activeBook.highlights || NO_MARKS, picked: wordSelection,
                 quiet: quietNow, room: showRoom, lit: pageLit, onLight: e => { e.stopPropagation(); setPageLit(v => !v); triggerHaptic('medium'); }, disc: !hideMoonSun, pixelLamp, arrows: supportsHover, api: pagerRef,
                 onTurn: setWordIndex, onWhere: setPageInfo, onFits: setTwoFit, onQuiet: () => setPageControls(false), onHold: holdWord, onScrollWay: setPageControls,
                 onTap: tapPage,
@@ -5924,7 +5831,7 @@ function App() {
                                 transformOrigin: 'bottom center',
                                 boxShadow: activeSpineId === book.id ? '0 14px 22px rgba(0,0,0,0.4)' : '0 3px 8px rgba(0,0,0,0.3)',
                                 opacity: 1,
-                                transform: activeSpineId === book.id || air?.id === book.id ? 'translateY(-16px)' : undefined,
+                                transform: activeSpineId === book.id ? 'translateY(-16px)' : undefined,
                               },
                               'aria-label': book.title + ' (' + (book.fileType || 'epub').toUpperCase() + ')',
                               title: book.title + ' · ' + (book.fileType || 'epub').toUpperCase(),
@@ -5979,7 +5886,7 @@ function App() {
                       row < shelfRows.list.length - 1 ? h('div', {style: {marginRight: 'auto'}}) : h(
                         'div',
                         {className: 'shrink-0 sticky right-0 pointer-events-none', style: {marginRight: 'auto', marginLeft: fullCoverView ? 0 : 10, zIndex: 6}},
-                        h(ShelfCat, {who: CAT_FOR_LIGHT[skyMode] || 'cali', theme: readerTheme, awake: lightsOut, wide: true}), shelfRadio,
+                        h(ShelfCat, {who: CAT_FOR_LIGHT[skyMode] || 'cali', theme: readerTheme, awake: lightsOut, wide: true}), h(ShelfRadio, {on: soundOn, station, onTap: tapRadio}),
                       ),
                     ),
                     h(
@@ -6047,7 +5954,6 @@ function App() {
     editSheet,
     contentsSheet,
     readerSheet,
-    voiceSheet,
     opening &&
       h(OpeningBook, {key: opening.book.id, book: opening.book, from: opening.from, color: opening.color, onOpen: () => openBook(opening.book, opening.mode), onDone: () => setOpening(null)}),
     pendingDeleteId &&
@@ -6058,7 +5964,7 @@ function App() {
           h('div', {className: 'two'},
             h('button', {type: 'button', className: 'main-button quiet', style: {background: 'var(--well)'}, onClick: () => setPendingDeleteId(null)}, 'Keep it'),
             h('button', {type: 'button', className: 'main-button', style: {background: '#c9382f', color: '#fff'}, onClick: confirmDelete}, 'Delete')))),
-    !activeBook && h(LightsOut, {on: lightsOut, onLight: () => setLightsOut(false), who: CAT_FOR_LIGHT[skyMode] || 'cali', radio: air ? (air.playing ? 'playing' : 'on') : null, onRadio: () => Radio.toggle()}),
+    !activeBook && h(LightsOut, {on: lightsOut, onLight: () => setLightsOut(false), who: CAT_FOR_LIGHT[skyMode] || 'cali', radio: soundOn, onRadio: powerRadio}),
     toast &&
       h(
         'button',
