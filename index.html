@@ -643,6 +643,18 @@
     .sheet:has(.find-list) { height:min(74dvh,680px); } @media (min-width:700px) { .sheet:has(.find-list) { height:min(calc(100dvh - 48px),760px); } } @media (max-height:480px) { .sheet:has(.find-list) { height:calc(100dvh - 16px); } }
     .keys .sheet.on { bottom:calc(var(--keys) + 8px); height:auto; max-height:calc(var(--seen) - max(16px, env(safe-area-inset-top)) - 8px); } .keys .sheet.on:has(.find-list) { height:680px; }
     .flow .found { background:color-mix(in srgb, var(--accent) 26%, transparent); } .flow .found.now { background:var(--accent); color:var(--on-accent); }
+    .line u.plate-mark { width:7px; height:7px; border-radius:2px; background:var(--accent); opacity:.95; transform:translate(-50%,-50%) rotate(45deg); }
+    .plate-overlay { position:fixed; inset:0; z-index:120; display:grid; place-items:center; padding:18px; background:color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter:blur(10px); }
+    .plate-card { width:min(560px,100%); max-height:calc(100dvh - 36px); overflow-y:auto; padding:16px; border-radius:28px; background:var(--card); color:var(--ink); box-shadow:var(--shadow); text-align:center; }
+    .plate-card img { display:block; width:100%; max-height:58dvh; object-fit:contain; border-radius:18px; background:var(--well); }
+    .plate-card figcaption { padding:14px 8px 4px; font-family:var(--font-display); font-size:17px; line-height:1.45; }
+    .plate-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding-top:14px; }
+    .plate-actions button { min-height:48px; padding:0 20px; border-radius:999px; background:var(--well); color:var(--ink); font-weight:600; }
+    .plate-actions button.main { background:var(--accent); color:var(--on-accent); }
+    .plate-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:12px; padding:6px 0 18px; }
+    .plate-gallery button { padding:8px; border-radius:18px; background:var(--well); color:var(--ink); text-align:left; }
+    .plate-gallery img { display:block; width:100%; height:118px; object-fit:cover; border-radius:12px; background:var(--card); }
+    .plate-gallery span { display:block; padding-top:7px; font-size:13px; line-height:1.35; }
     .found-bar { position:fixed; z-index:24; left:50%; bottom:max(10px, env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; align-items:center; max-width:calc(100% - 16px); height:52px; padding:0 4px; border-radius:26px; background:var(--card); color:var(--ink); box-shadow:var(--lift); white-space:nowrap; animation:found-in .4s var(--glide); }
     .found-bar.flat { bottom:auto; top:max(8px, env(safe-area-inset-top)); } .found-bar .round { width:44px; height:44px; } .found-bar .flip { transform:scaleX(-1); }
     .found-at { min-height:44px; padding:0 2px; font-size:15px; font-variant-numeric:tabular-nums; } .found-home { min-height:40px; margin-left:8px; padding:0 15px; border-radius:20px; background:var(--accent); color:var(--on-accent); font-size:15px; font-weight:600; }
@@ -989,7 +1001,9 @@ const isCompactSymbolToken = word => {
 // Reading stats: total words read (lifetime) plus a per-day breakdown (words + weighted wpm
 // sum) for the streak calendar and WPM trend. Stored in localStorage — small aggregate data,
 // not book content, so it doesn't belong in the IndexedDB book store.
-const STATS_KEY = 'lamplight_stats_v1';
+const PLATES_PREVIEW = typeof location !== 'undefined' && location.pathname.includes('lamplight-plates-preview');
+const storageKey = key => PLATES_PREVIEW ? 'lamplight_plates_preview_' + key : key;
+const STATS_KEY = storageKey('lamplight_stats_v1');
 const loadStats = () => {
   try {
     const raw = localStorage.getItem(STATS_KEY);
@@ -1747,7 +1761,7 @@ const readingThemeTokens = t => ({bg: t.bg, ink: t.ink, pivot: t.accent, glow: t
 
 // --- Local settings persistence (theme, shelf sizing, reading prefs) so the same
 // look applies everywhere in the app, reload after reload — not just in this tab's memory ---
-const SETTINGS_KEY = 'lamplight_settings_v1';
+const SETTINGS_KEY = storageKey('lamplight_settings_v1');
 const loadSettings = () => {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
@@ -1767,7 +1781,7 @@ const saveSettings = patch => {
 
 // Web visitors can try real books immediately; native onboarding stays opt-in.
 const isWebPreview = () => !window.Capacitor?.isNativePlatform?.();
-const WEB_SAMPLES_KEY = 'lamplight_web_samples_v1';
+const WEB_SAMPLES_KEY = storageKey('lamplight_web_samples_v1');
 const sampleBookKey = b => `${(b.title || '').trim().toLowerCase()}|${(b.author || '').trim().toLowerCase()}`;
 const makeSampleBooks = (existing = [], source = window.CURATED_BOOKS) => {
   const keys = new Set(existing.map(sampleBookKey));
@@ -1791,7 +1805,7 @@ const markSamplesOffered = () => {
 // Books, covers, chapters, and reading progress are saved directly on the
 // device in a real on-device database (not the ~5-10MB localStorage limit).
 // It costs nothing, works fully offline, and never involves a server at all.
-const IDB_NAME = 'lamplight_local_db';
+const IDB_NAME = storageKey('lamplight_local_db');
 const IDB_STORE = 'books';
 const IDB_VERSION = 1;
 let idbInstance = null;
@@ -1833,8 +1847,8 @@ const idbDeleteBook = async id => {
     tx.onerror = () => reject(tx.error);
   });
 };
-const INTRO_SEEN_KEY = 'lamplight_intro_seen_v1';      // you have seen the intro
-const COACH_SEEN_KEY = 'lamplight_coach_seen_v1';      // which tips you have seen: {home, rsvp, normal}, each with the age of those tips
+const INTRO_SEEN_KEY = storageKey('lamplight_intro_seen_v1');      // you have seen the intro
+const COACH_SEEN_KEY = storageKey('lamplight_coach_seen_v1');      // which tips you have seen: {home, rsvp, normal}, each with the age of those tips
 const RSVPWord = ({words, isPlaying, ink, pivotColor, glowColor, dialogueColor, isDialogue, sizeScale = 1, orpMarkerStyle = 'highlight'}) => {
   if (!words || !words.length) return null;
   const fontSize = `clamp(${(2.75 * sizeScale).toFixed(2)}rem, ${(7 * sizeScale).toFixed(1)}vw, ${(4 * sizeScale).toFixed(2)}rem)`;
@@ -2627,9 +2641,9 @@ const OpeningBook = ({book, from, color, onOpen, onDone}) => {
 // STATS — today first, then the week, then the month.
 // ============================================================================
 const StatsBody = ({stats, streak, finished, theme}) => {
-  const [goal, setGoal] = useState(() => { try { const n = Number(localStorage.getItem('lamplight_daily_word_goal')); return Number.isSafeInteger(n) && n > 0 ? n : 1000; } catch (_) { return 1000; } });
+  const [goal, setGoal] = useState(() => { try { const n = Number(localStorage.getItem(storageKey('lamplight_daily_word_goal'))); return Number.isSafeInteger(n) && n > 0 ? n : 1000; } catch (_) { return 1000; } });
   const [draft, setDraft] = useState(null), [offset, setOffset] = useState(0), [picked, setPicked] = useState(null);
-  const saveGoal = () => { const n = Math.round(Number(draft)); if (n > 0 && Number.isSafeInteger(n)) { setGoal(n); try { localStorage.setItem('lamplight_daily_word_goal', String(n)); } catch (_) { /* stays for this visit */ } } setDraft(null); };
+  const saveGoal = () => { const n = Math.round(Number(draft)); if (n > 0 && Number.isSafeInteger(n)) { setGoal(n); try { localStorage.setItem(storageKey('lamplight_daily_word_goal'), String(n)); } catch (_) { /* stays for this visit */ } } setDraft(null); };
   const today = stats.days[localDay()]?.words || 0, BLOCKS = 20, lit = Math.min(BLOCKS, Math.floor(today / goal * BLOCKS + 0.0001) || (today ? 1 : 0));
   const week = Array.from({length: 7}, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); const day = stats.days[localDay(d)]; return {key: localDay(d), name: d.toLocaleDateString(undefined, {weekday: 'short'}), words: day?.words || 0, wpm: day?.words ? day.wpmSum / day.words : 0}; });
   const top = Math.max(goal, ...week.map(d => d.words)), speeds = week.filter(d => d.wpm);
@@ -2672,7 +2686,7 @@ const StatsBody = ({stats, streak, finished, theme}) => {
 // If you add something new to a book, add it to cleanBook too, or it won't come back from a backup.
 // ============================================================================
 const BACKUP_VERSION = 1;                                // go up by one only if older Lamplights could no longer read the file
-const LAST_BACKUP_KEY = 'lamplight_last_backup_v1', GOAL_KEY = 'lamplight_daily_word_goal';
+const LAST_BACKUP_KEY = storageKey('lamplight_last_backup_v1'), GOAL_KEY = storageKey('lamplight_daily_word_goal');
 const BACKUP_TROUBLE = {
   other: "That isn't a Lamplight backup.",
   damaged: 'This backup is damaged or cut short. Your shelf is just as it was.',
@@ -2829,6 +2843,9 @@ const cleanBook = raw => {
   if (look) book.look = look;
   if (['original', 'template', 'look'].includes(raw.coverMode) && (raw.coverMode !== 'look' || look)) book.coverMode = raw.coverMode;
   if (BOOK_TEMPLATES.some(t => t.id === raw.coverTemplateId)) book.coverTemplateId = raw.coverTemplateId;
+  const plates = (Array.isArray(raw.plates) ? raw.plates : []).filter(pl => pl && isWhole(pl.index, 0, last) && typeof pl.src === 'string' && /^data:image\//.test(pl.src) && pl.src.length < 1500000)
+    .slice(0, 160).map(pl => ({index: pl.index, src: pl.src, caption: typeof pl.caption === 'string' ? pl.caption.slice(0, 500) : ''}));
+  if (plates.length) book.plates = plates;
   return book;
 };
 const oneOf = (...list) => v => list.includes(v), yesNo = v => typeof v === 'boolean';
@@ -2836,7 +2853,7 @@ const oneOf = (...list) => v => list.includes(v), yesNo = v => typeof v === 'boo
 const SETTING_RULES = {
   wpm: v => isWhole(v, 100, 800), themeIdx: v => isWhole(v, 0, THEMES.length - 1), fontSizeIdx: v => isWhole(v, 0, 4), shelfScale: v => isAmount(v, 0.5, 1.15), bookWidthScale: v => isAmount(v, 0.8, 3.5),
   fullCoverView: yesNo, textAlign: oneOf('left', 'center', 'justify'), pageMode: oneOf('paginated', 'scroll'), pageAnimStyle: oneOf('slide', 'curl', 'fade'), sortMode: v => SORT_MODES.some(m => m.id === v),
-  pixelLamp: yesNo, hideMoonSun: yesNo, pauseAtChapters: yesNo, chunkSize: oneOf(1, 2, 3), orpMarkerStyle: oneOf('highlight', 'notch', 'underline'), progressDisplay: oneOf('percent', 'page'),
+  pixelLamp: yesNo, hideMoonSun: yesNo, pauseAtChapters: yesNo, showPlates: yesNo, chunkSize: oneOf(1, 2, 3), orpMarkerStyle: oneOf('highlight', 'notch', 'underline'), progressDisplay: oneOf('percent', 'page'),
   markColor: v => MARK_COLORS.some(c => c.id === v), showRoom: yesNo, pageLit: yesNo, twoPages: yesNo, readingThemeId: v => READING_ALL.some(t => t.id === v), readingSky: v => READING_PRESETS.some(p => p.sky === v), station: v => STATIONS.some(s => s.id === v)
 };
 const cleanReading = raw => {
@@ -4660,6 +4677,8 @@ function App({hello = ''}) {
   const [pixelLamp, setPixelLamp] = useState(initialSettings.pixelLamp ?? true);
   const [hideMoonSun, setHideMoonSun] = useState(initialSettings.hideMoonSun ?? false);
   const [pauseAtChapters, setPauseAtChapters] = useState(initialSettings.pauseAtChapters ?? false);
+  const [showPlates, setShowPlates] = useState(initialSettings.showPlates ?? true);
+  const [plateCard, setPlateCard] = useState(null); // {plate, n, resume} illustration plate overlay
   const [chunkSize, setChunkSize] = useState(initialSettings.chunkSize ?? 1);
   const [orpMarkerStyle, setOrpMarkerStyle] = useState(initialSettings.orpMarkerStyle ?? 'highlight');
   // How progress shows in the RSVP footer: a raw percentage, or an estimated "page" number
@@ -4738,8 +4757,8 @@ function App({hello = ''}) {
   }, [toast]);
 
   useEffect(() => {
-    saveSettings({wpm, themeIdx, shelfScale, bookWidthScale, fullCoverView, fontSizeIdx, textAlign, pageMode, pageAnimStyle, sortMode, lastOpenedMap, pixelLamp, hideMoonSun, pauseAtChapters, chunkSize, orpMarkerStyle, progressDisplay, showRoom, pageLit, twoPages});
-  }, [wpm, themeIdx, shelfScale, bookWidthScale, fullCoverView, fontSizeIdx, textAlign, pageMode, pageAnimStyle, sortMode, lastOpenedMap, pixelLamp, hideMoonSun, pauseAtChapters, chunkSize, orpMarkerStyle, progressDisplay, showRoom, pageLit, twoPages]);
+    saveSettings({wpm, themeIdx, shelfScale, bookWidthScale, fullCoverView, fontSizeIdx, textAlign, pageMode, pageAnimStyle, sortMode, lastOpenedMap, pixelLamp, hideMoonSun, pauseAtChapters, showPlates, chunkSize, orpMarkerStyle, progressDisplay, showRoom, pageLit, twoPages});
+  }, [wpm, themeIdx, shelfScale, bookWidthScale, fullCoverView, fontSizeIdx, textAlign, pageMode, pageAnimStyle, sortMode, lastOpenedMap, pixelLamp, hideMoonSun, pauseAtChapters, showPlates, chunkSize, orpMarkerStyle, progressDisplay, showRoom, pageLit, twoPages]);
   const pickReadingTheme = (id, sky) => {
     const nextSky = sky || readingSky;
     setReadingThemeId(id);
@@ -5137,12 +5156,21 @@ function App({hello = ''}) {
             if (pauseAtChapters) setIsPlaying(false);
             triggerHaptic('heavy');
           }
+          if (showPlates && activeBook.plates?.length) {
+            const plateAt = activeBook.plates.findIndex(pl => pl.index > prev && pl.index <= next);
+            if (plateAt >= 0) {
+              setIsPlaying(false);
+              setPlateCard({plate: activeBook.plates[plateAt], n: plateAt, resume: true});
+              triggerHaptic('medium');
+              return activeBook.plates[plateAt].index;
+            }
+          }
           return next;
         });
       }, delay);
     }
     return () => clearTimeout(timeout);
-  }, [isPlaying, wpm, activeBook, wordIndex, readMode, pauseAtChapters, chunkSize]);
+  }, [isPlaying, wpm, activeBook, wordIndex, readMode, pauseAtChapters, showPlates, chunkSize]);
   const extractCoverBlob = async book => {
     try {
       const coverPath = await book.loaded.cover;
@@ -5159,6 +5187,25 @@ function App({hello = ''}) {
     r.onerror = reject;
     r.readAsDataURL(blob);
   });
+  const plateDataUrl = async blob => {
+    if (!blob || !/^image\//.test(blob.type || '')) return null;
+    try {
+      if (blob.size > 320000 && typeof createImageBitmap === 'function') {
+        const bmp = await createImageBitmap(blob);
+        const scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+        if (scale < 1 || blob.size > 900000) {
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(bmp.width * scale));
+          canvas.height = Math.max(1, Math.round(bmp.height * scale));
+          canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+          const out = canvas.toDataURL('image/jpeg', 0.82);
+          if (out.length < 1400000) return out;
+        }
+      }
+    } catch (e) { /* fall through to the original image */ }
+    const url = await blobToDataUrl(blob).catch(() => null);
+    return url && url.length < 1400000 ? url : null;
+  };
   const parseEpubFile = file => new Promise(resolve => {
     const reader = new FileReader();
     reader.onload = async event => {
@@ -5173,6 +5220,9 @@ function App({hello = ''}) {
         const coverBlob = await extractCoverBlob(book);
         let extractedWords = [];
         let extractedChapters = [];
+        const extractedPlates = [];
+        let platesBytes = 0;
+        const coverName = await book.loaded.cover.then(p => p ? decodeURIComponent(String(p).split('/').pop()).toLowerCase() : '').catch(() => '');
         let globalWordCount = 0;
         const spine = book.spine;
         const nav = await book.loaded.navigation;
@@ -5205,15 +5255,44 @@ function App({hello = ''}) {
                 bodyEl = doc.body || doc;
               }
               if (bodyEl) bodyEl.querySelectorAll('style, script').forEach(el => el.remove());
-              const blocks = bodyEl ? Array.from(bodyEl.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote')) : [];
+              const blocks = bodyEl ? Array.from(bodyEl.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote, img, image')) : [];
               let cleanWords = [];
-              blocks.forEach(block => {
+              const baseIndex = globalWordCount + (extractedWords.length ? 1 : 0);
+              for (const block of blocks) {
+                const tag = (block.localName || '').toLowerCase();
+                if (tag === 'img' || tag === 'image') {
+                  const rawSrc = block.getAttribute('src') || block.getAttribute('href') || block.getAttributeNS?.('http://www.w3.org/1999/xlink', 'href') || '';
+                  const fileName = decodeURIComponent((rawSrc.split('#')[0].split('/').pop() || '')).toLowerCase();
+                  const wAttr = parseInt(block.getAttribute('width') || '', 10), hAttr = parseInt(block.getAttribute('height') || '', 10);
+                  if (!rawSrc || /spacer|blank|pixel|tracking/.test(fileName) || (wAttr > 0 && wAttr < 40) || (hAttr > 0 && hAttr < 40)) continue;
+                  if (coverName && fileName === coverName) continue;
+                  if (extractedPlates.length >= 160 || platesBytes > 12000000) continue;
+                  let blob = null;
+                  try {
+                    if (/^(blob:|data:)/.test(rawSrc)) blob = await (await fetch(rawSrc)).blob();
+                    else {
+                      const clean = decodeURIComponent(rawSrc.split('#')[0]);
+                      const dir = (item.href || '').split('/').slice(0, -1).join('/');
+                      const candidates = [clean, clean.replace(/^\.\//, ''), dir ? dir + '/' + clean : clean, clean.split('/').pop()];
+                      for (const cand of candidates) {
+                        try { blob = await book.archive.getBlob(cand); if (blob) break; } catch (e) { /* try next path */ }
+                      }
+                    }
+                  } catch (e) { blob = null; }
+                  const src = blob ? await plateDataUrl(blob) : null;
+                  if (!src || extractedPlates.some(pl => pl.src === src)) continue;
+                  const fig = block.closest?.('figure');
+                  const caption = ((fig?.querySelector?.('figcaption')?.textContent || '') || block.getAttribute('alt') || block.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 500);
+                  extractedPlates.push({index: baseIndex + cleanWords.length, src, caption});
+                  platesBytes += src.length;
+                  continue;
+                }
                 const t = (block.textContent || '').trim();
-                if (!t) return;
+                if (!t) continue;
                 const w = t.split(/\s+/).filter(Boolean).flatMap(processImportedWord);
                 if (cleanWords.length > 0) cleanWords.push(PARA_BREAK);
                 cleanWords = cleanWords.concat(w);
-              });
+              }
               if (cleanWords.length === 0) {
                 const fallbackText = (bodyEl ? bodyEl.textContent : '') || '';
                 cleanWords = fallbackText.trim().split(/\s+/).filter(Boolean).flatMap(processImportedWord);
@@ -5240,15 +5319,23 @@ function App({hello = ''}) {
         // this only changes where a fresh import's reading position begins; Contents and
         // scrubbing backward still reach everything before it.
         const startIndex = extractedChapters.length > 0 ? extractedChapters[0].index : 0;
-        const localBook = {id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, fileType: 'epub', originalName: file.name, progress: startIndex, cover: coverDataUrl, createdAt: Date.now(), title, author, words: extractedWords, chapters: extractedChapters};
-        let wasDuplicate = false;
+        const localBook = {id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, fileType: 'epub', originalName: file.name, progress: startIndex, cover: coverDataUrl, createdAt: Date.now(), title, author, words: extractedWords, chapters: extractedChapters, ...(extractedPlates.length ? {plates: extractedPlates.map(pl => ({...pl, index: Math.min(pl.index, Math.max(0, extractedWords.length - 1))}))} : {})};
+        let wasDuplicate = false, mergedBook = null;
         setBooks(prev => {
-          const dup = prev.some(b => b.title.trim().toLowerCase() === title.trim().toLowerCase() && (b.author || '').trim().toLowerCase() === (author || '').trim().toLowerCase());
-          if (dup) { wasDuplicate = true; return prev; }
+          const dup = prev.find(b => b.title.trim().toLowerCase() === title.trim().toLowerCase() && (b.author || '').trim().toLowerCase() === (author || '').trim().toLowerCase());
+          if (dup) {
+            wasDuplicate = true;
+            if (!dup.plates?.length && localBook.plates?.length) {
+              mergedBook = {...dup, plates: localBook.plates, cover: dup.cover || localBook.cover};
+              return prev.map(b => b.id === dup.id ? mergedBook : b);
+            }
+            return prev;
+          }
           return [localBook, ...prev];
         });
         if (wasDuplicate) {
-          resolve({ok: true, duplicate: true, title});
+          if (mergedBook) await idbPutBook(mergedBook).catch(err => console.error('Could not save plates to device storage:', err));
+          resolve({ok: true, duplicate: !mergedBook, title});
           return;
         }
         await idbPutBook(localBook).catch(err => console.error('Could not save book to device storage:', err));
@@ -5961,7 +6048,7 @@ function App({hello = ''}) {
   const catLeft = speedOn ? `clamp(0px, calc(${catAt}% - 39px), calc(100% - 78px))` : `clamp(0px, calc(${at}% - 26px), calc(100% - 52px))`;
   const progressLine = activeBook && h('div', {className: 'line' + (isDraggingProgress ? ' held' : ''), 'data-coach': 'reader-progress'},
     (speedOn ? !isPlaying && viewportHeight >= 600 : showRoom && !quietNow) && h('div', {className: 'pointer-events-none', style: {position: 'absolute', left: catLeft, bottom: 15, zIndex: 3}}, h(ShelfCat, {who: catHere, theme: readerTheme, sleepTime: !!sleepTimerMinutes, size: speedOn ? 3 : 2})),
-    h('i', {style: {width: at + '%'}}), (activeBook.chapters || []).length < 60 && (activeBook.chapters || []).map((c, i) => c.index > 0 && h('u', {key: i, style: {left: c.index / total * 100 + '%'}})), h('b', {style: {left: at + '%'}}),
+    h('i', {style: {width: at + '%'}}), (activeBook.chapters || []).length < 60 && (activeBook.chapters || []).map((c, i) => c.index > 0 && h('u', {key: i, style: {left: c.index / total * 100 + '%'}})), showPlates && (activeBook.plates || []).map((pl, i) => h('u', {key: 'plate-' + i, className: 'plate-mark', title: pl.caption || 'Illustration', style: {left: pl.index / total * 100 + '%'}})), h('b', {style: {left: at + '%'}}),
     isDraggingProgress && h('div', {className: 'absolute pointer-events-none', style: {bottom: 34, left: `clamp(48px, ${at}%, calc(100% - 48px))`, transform: 'translateX(-50%)', zIndex: 4}}, h('div', {className: 'px-4 py-2 rounded-2xl whitespace-nowrap font-display font-semibold', style: {background: 'var(--accent)', color: 'var(--on-accent)', fontSize: 18}}, scrubWord || '')),
     h('input', {type: 'range', 'aria-label': 'Place in the book', min: 0, max: total, value: wordIndex, onChange: handleSeek, onMouseDown: () => setIsDraggingProgress(true), onTouchStart: () => setIsDraggingProgress(true)}));
   const whereRow = activeBook && h('div', {className: 'where'}, h('button', {type: 'button', 'aria-label': 'Chapters', onClick: () => { setIsPlaying(false); setContentsTab('chapters'); setShowChapters(true); }}, h('b', null, chapterNow), `, ${minutesText(minutesLeftInChapter)} left`), h('span', null, sleepTimerMinutes ? `Sleep in ${Math.floor(sleepTimerRemaining / 60)}:${String(sleepTimerRemaining % 60).padStart(2, '0')}` : formatProgress(wordIndex, words.length)));
@@ -5998,11 +6085,20 @@ function App({hello = ''}) {
   const marks = activeBook?.highlights || [];
   const contentsSheet = h(Sheet, {open: !!activeBook && showChapters, onClose: () => setShowChapters(false), title: activeBook ? activeBook.title.split(/[;:]/)[0] : 'Contents'}, activeBook && h(React.Fragment, null,
     h(FindInBook, {key: activeBook.id, book: activeBook, query, onQuery: setQuery, place: peek ? peek.from : wordIndex, now: peek?.hits[peek.n], wantsKeys: findKeys, who: catHere, theme: readerTheme, onPick: openHit,
-      tabs: h(Seg, {value: contentsTab, onChange: setContentsTab, options: [['chapters', 'Chapters'], ['marks', marks.length ? `Highlights (${marks.length})` : 'Highlights']]})},
-    contentsTab === 'chapters' ? h('div', {className: 'chapters', ref: el => { if (el && !el.dataset.ready) { el.dataset.ready = '1'; el.querySelector('.here')?.scrollIntoView({block: 'center'}); } }}, (activeBook.chapters || []).map((c, i) => h('button', {key: i, type: 'button', className: i === Math.max(0, currentChapterIdx) ? 'here' : '', onClick: () => jumpTo(c.index)}, h('span', null, niceTitle(c.title)), h('small', null, minutesText(((activeBook.chapters[i + 1]?.index ?? words.length) - c.index) / wpm)))))
+      tabs: h(Seg, {value: contentsTab, onChange: setContentsTab, options: [['chapters', 'Chapters'], ['marks', marks.length ? `Highlights (${marks.length})` : 'Highlights'], ...((activeBook.plates || []).length ? [['plates', `Plates (${activeBook.plates.length})`]] : [])]})},
+    contentsTab === 'plates' && (activeBook.plates || []).length ? h('div', {className: 'plate-gallery'}, activeBook.plates.map((pl, i) => h('button', {key: i, type: 'button', onClick: () => { setShowChapters(false); jumpTo(pl.index); setPlateCard({plate: pl, n: i, resume: false}); }}, h('img', {src: pl.src, alt: pl.caption || 'Illustration ' + (i + 1)}), h('span', null, pl.caption || 'Illustration ' + (i + 1)))))
+      : contentsTab === 'chapters' ? h('div', {className: 'chapters', ref: el => { if (el && !el.dataset.ready) { el.dataset.ready = '1'; el.querySelector('.here')?.scrollIntoView({block: 'center'}); } }}, (activeBook.chapters || []).map((c, i) => h('button', {key: i, type: 'button', className: i === Math.max(0, currentChapterIdx) ? 'here' : '', onClick: () => jumpTo(c.index)}, h('span', null, niceTitle(c.title)), h('small', null, minutesText(((activeBook.chapters[i + 1]?.index ?? words.length) - c.index) / wpm)))))
       : marks.length ? marks.map(m => h(MarkRow, {key: m.start, mark: m, text: joinWords(words.slice(m.start, Math.min(m.end + 1, m.start + 60))) + (m.end - m.start >= 60 ? '\u2026' : ''), open: openMark === m.start, onGo: () => { setReadMode('normal'); jumpTo(m.start); }, onOpen: () => setOpenMark(o => o === m.start ? null : m.start),
           onSave: (mark, what, leaving) => { saveNote(mark || null, what || undefined); if (leaving) setOpenMark(o => o === m.start ? null : o); }, onRemove: () => { setOpenMark(null); removeMark(m); }}))
         : h('p', {style: {color: 'var(--soft)', fontSize: 16, lineHeight: 1.5}}, 'Hold a word on a page to highlight it.'))));
+  const plateOverlay = activeBook && plateCard && h('div', {className: 'plate-overlay', role: 'dialog', 'aria-modal': true, 'aria-label': plateCard.plate.caption || 'Illustration', onClick: e => e.stopPropagation()},
+    h('figure', {className: 'plate-card'},
+      h('img', {src: plateCard.plate.src, alt: plateCard.plate.caption || 'Illustration ' + (plateCard.n + 1)}),
+      h('figcaption', null, plateCard.plate.caption || 'Illustration ' + (plateCard.n + 1) + ' of ' + (activeBook.plates || []).length),
+      h('div', {className: 'plate-actions'},
+        h('button', {type: 'button', className: 'main', onClick: () => { const resume = plateCard.resume; setPlateCard(null); if (resume && readMode === 'rsvp') setIsPlaying(true); }}, 'Continue'),
+        (activeBook.plates || []).length > 1 && h('button', {type: 'button', onClick: () => { setPlateCard(null); setContentsTab('plates'); setShowChapters(true); }}, 'All plates'),
+        h('button', {type: 'button', onClick: () => { setShowPlates(false); const resume = plateCard.resume; setPlateCard(null); if (resume && readMode === 'rsvp') setIsPlaying(true); }}, 'Skip plates'))));
   // What each step of the intro shows. `show` appears in the light, `body` is on the card.
   const showsDemo = showIntro && ['pace', 'page'].includes(INTRO_STEPS[introStep]);
   const toPick = (window.CURATED_BOOKS || []).filter(b => !books.some(x => sampleBookKey(x) === sampleBookKey(b)));
@@ -6033,7 +6129,8 @@ function App({hello = ''}) {
         h(Toggle, {label: 'Show the room', on: showRoom, onChange: setShowRoom}),
         pageMode !== 'scroll' && h(Seg, {label: 'Page turn', value: pageAnimStyle, onChange: setPageAnimStyle, options: [['slide', 'Slide'], ['curl', 'Flip'], ['fade', 'Fade']]}),
         h(Seg, {label: 'Lines', value: textAlign, onChange: setTextAlign, options: [['left', 'Left'], ['center', 'Center'], ['justify', 'Even']]})),
-    h(Seg, {label: 'Progress shows', value: progressDisplay, onChange: setProgressDisplay, options: [['percent', 'Percent'], ['page', 'Page']]}));
+    h(Seg, {label: 'Progress shows', value: progressDisplay, onChange: setProgressDisplay, options: [['percent', 'Percent'], ['page', 'Page']]}),
+    h(Toggle, {label: 'Show illustration plates', on: showPlates, onChange: setShowPlates}));
   return h(
     'div',
     {className: 'ui w-full', style: {height: '100dvh', background: readerTheme.bg, color: readerTheme.ink, ...vars}},
@@ -6866,6 +6963,7 @@ function App({hello = ''}) {
     contentsSheet,
     cardSheet,
     readerSheet,
+    plateOverlay,
     opening &&
       h(OpeningBook, {key: opening.book.id, book: opening.book, from: opening.from, color: opening.color, onOpen: () => openBook(opening.book, opening.mode), onDone: () => setOpening(null)}),
     pendingDeleteId &&
