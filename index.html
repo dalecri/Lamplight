@@ -621,6 +621,14 @@
     @media (max-width:359px) { .corner.right { gap:6px; } .wordmark { font-size:20px; } .nb-ribbon { width:40px; } .nb-ribbons { gap:6px; right:18px; } }
     @media (max-height:499px) { .notebook { top:max(8px, env(safe-area-inset-top)); left:calc(max(8px, env(safe-area-inset-left)) + 64px); right:max(8px, env(safe-area-inset-right)); } }
 
+    /* quote cards: the picture and what you can do with it */
+    .nb-row { position:relative; } .nb-row .nb-quote { padding-right:54px; } .nb-row > .round { position:absolute; right:2px; top:10px; width:44px; height:44px; color:var(--soft); }
+    .quote-card { display:flex; flex-direction:column; gap:12px; } .quote-card .main-button { width:100%; padding:0 12px; }
+    .card-hold { flex:none; display:flex; align-items:center; justify-content:center; width:100%; height:clamp(200px, calc(86dvh - 296px), 410px); } .quote-card.noted .card-hold { height:clamp(200px, calc(86dvh - 356px), 410px); }
+    .card-pic { display:block; width:auto; height:auto; max-width:100%; max-height:100%; border-radius:14px; box-shadow:0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); cursor:pointer; -webkit-touch-callout:default; -webkit-user-select:auto; user-select:auto; }
+    .card-lights { display:flex; justify-content:center; gap:14px; } .card-lights .round { box-shadow:0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); } .card-lights .round[aria-pressed="true"] { box-shadow:0 0 0 2px var(--card), 0 0 0 4.5px var(--accent); }
+    .sheet.card-sheet { max-height:min(86dvh, 780px); }
+
     /* search inside a book */
     .stick:has(.find-box) { display:flex; flex-direction:column; gap:14px; top:-6px; margin:-6px -10px 0; padding:6px 10px 10px; }
     .stick .seg button { white-space:nowrap; } @media (max-width:359px) { .stick .seg button { font-size:14px; } }
@@ -753,6 +761,14 @@ const KNOBS = {
   peekWords: 1000,      // read this far on from a search result and the way back to your old page goes away
   quoteLength: 150,     // in the quotes notebook, a highlight longer than this many words is cut short
   notebookColor: '',    // the notebook's cover, like '#7b4a3a'. Empty: it goes with the light
+  cardName: 'Lamplight', // the small name at the bottom of a quote card. Empty ('') leaves it off
+  cardShapes: [         // the shapes a quote card comes in, in dots. Copy a line to add one, like {name: 'Square', w: 1080, h: 1080}
+    {name: 'Post', w: 1080, h: 1350},
+    {name: 'Story', w: 1080, h: 1920}
+  ],
+  cardSmallest: 40,     // smallest lettering for the quote on a card. A quote that still doesn't fit is cut short after a whole word
+  cardMargin: 100,      // space left and right of the words on a card
+  cardCentred: 7,       // a quote of up to this many lines is centred. Longer ones start at the left
   maxShelves: 3,        // when you have a lot of books, up to this many shelves
   darkness: 0.94,      // how dark the room gets when you tap the light (0 to 1)
   shelfWood: {stars: '#dcc9a0', lamp: '#8a5a35', clouds: '#6d7bb8', campfire: '#6b4426'} // shelf colour for each light
@@ -1942,10 +1958,10 @@ const NoteCard = ({mark, color: start, focus, drop, onSave, onRemove}) => {
     onRemove && h('div', {className: 'two'}, h(RemoveMark, {note: mark.note, onRemove: () => { out.current = true; onRemove(); }}), h('button', {type: 'button', className: 'bar-button main', onClick: () => save(true, true)}, 'Save')));
 };
 // The card you get when you hold a word or tap a highlight.
-const WordSelectionBar = ({picked, previewText, color, onColor, onNote, onSave, onRemove, onCopy, onFind, onRsvp, onDismiss}) => {
+const WordSelectionBar = ({picked, previewText, color, onColor, onNote, onSave, onRemove, onCopy, onFind, onRsvp, onCard, onDismiss}) => {
   const drop = useRef(false);
   return h('div', {className: 'word-bar', onClick: e => e.stopPropagation()}, h('div', {className: 'word-card'},
-    h('div', {className: 'word-head'}, h('p', null, previewText), h('button', {type: 'button', className: 'round small', 'aria-label': 'Cancel selection', onClick: () => { drop.current = true; onDismiss(); }}, h(PixelIcon, {name: 'close'}))),
+    h('div', {className: 'word-head'}, h('p', null, previewText), !picked.writing && h('button', {type: 'button', className: 'round small', 'aria-label': 'Make a quote card', onClick: onCard}, h(PixelIcon, {name: 'picture'})), h('button', {type: 'button', className: 'round small', 'aria-label': 'Cancel selection', onClick: () => { drop.current = true; onDismiss(); }}, h(PixelIcon, {name: 'close'}))),
     picked.writing ? h(NoteCard, {mark: picked, color, focus: true, drop, onSave})
       : h(React.Fragment, null,
         picked.note && h('button', {type: 'button', className: 'word-note', onClick: onNote}, picked.note),
@@ -2213,6 +2229,7 @@ const ICONS = {
   find: ['...........', '...####....', '..#....#...', '.#......#..', '.#......#..', '.#......#..', '.#......#..', '..#....#...', '...######..', '........##.', '.........#.'],
   pen: ['........##.', '.......#.##', '......#...#', '.....#...#.', '....#...#..', '...#...#...', '..#...#....', '.#...#.....', '.##.#......', '.###.......', '...........'],
   quote: ['...........', '...........', '.####.####.', '.####.####.', '.####.####.', '...##...##.', '...##...##.', '..##...##..', '.##...##...', '...........', '...........'],
+  picture: ['...........', '###########', '#.........#', '#.##......#', '#.##...#..#', '#..#..###.#', '#.#######.#', '#.#######.#', '#.........#', '###########', '...........'],
   power: ['.....#.....', '.....#.....', '..##.#.##..', '.##..#..##.', '.#...#...#.', '##...#...##', '##.......##', '.#.......#.', '.##.....##.', '..#######..', '...........'],
   sound: ['...........', '....#......', '...##...#..', '####..#..#.', '####...#.#.', '####...#.#.', '####...#.#.', '####..#..#.', '...##...#..', '....#......', '...........'],
   quiet: ['...........', '....#......', '...##......', '####..#...#', '####...#.#.', '####....#..', '####...#.#.', '####..#...#', '...##......', '....#......', '...........'],
@@ -2233,7 +2250,7 @@ const SLEEP_TIMES = [[0, 'Off'], [15, '15 min'], [30, '30'], [45, '45'], [60, '6
 const minutesText = m => m < 1 ? 'under a minute' : m < 60 ? `${Math.round(m)} min` : `${Math.floor(m / 60)} h ${Math.round(m % 60)} min`;
 
 // A sheet slides up from the bottom on a phone and floats at the side on bigger screens.
-const Sheet = ({open, onClose, title, children, high = false}) => {
+const Sheet = ({open, onClose, title, children, className = '', high = false}) => {
   const box = useRef(null), pull = useRef(null), [live, setLive] = useState(open);
   useEffect(() => {
     if (open) { setLive(true); const esc = e => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', esc); return () => window.removeEventListener('keydown', esc); }
@@ -2245,7 +2262,7 @@ const Sheet = ({open, onClose, title, children, high = false}) => {
   const up = () => { if (!pull.current) return; const far = pull.current.d > 90; pull.current = null; box.current.style.transition = ''; box.current.style.transform = ''; if (far) onClose(); };
   return h(React.Fragment, null,
     h('div', {className: 'sheet-scrim' + (open ? ' on' : ''), onClick: onClose}),
-    h('section', {ref: box, role: 'dialog', 'aria-label': title, inert: open ? undefined : '', className: `sheet${open ? ' on' : ''}${high ? ' high' : ''}`},
+    h('section', {ref: box, role: 'dialog', 'aria-label': title, inert: open ? undefined : '', className: `sheet${open ? ' on' : ''}${high ? ' high' : ''} ${className}`},
       h('header', {className: 'sheet-head', onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up},
         h('h2', null, title), h('button', {type: 'button', className: 'round small', 'aria-label': 'Close', onClick: onClose}, h(PixelIcon, {name: 'close', size: 33}))),
       h('div', {className: 'sheet-body'}, (open || live) && children)));
@@ -3196,7 +3213,7 @@ const FoundBar = ({n, of, flat, onStep, onList, onBack, onStay}) => h('div', {cl
 const quoteId = (book, mark) => book.id + ':' + mark.start;
 const quoteWords = (words, m) => joinWords(words.slice(m.start, Math.min(m.end + 1, m.start + KNOBS.quoteLength))) + (m.end - m.start >= KNOBS.quoteLength ? '\u2026' : '');
 const QUOTES_AT_ONCE = 40;      // more are written in as you scroll, so hundreds open as fast as three
-const Quotes = ({shelf, view, kept, wide, who, theme, onView, onOpen, onClose}) => {
+const Quotes = ({shelf, view, kept, wide, who, theme, onView, onOpen, onCard, onClose}) => {
   const page = useRef(null), root = useRef(null), [n, setN] = useState(kept.n || QUOTES_AT_ONCE), {book, color} = view;
   const has = (marks, id) => marks.some(m => inkOf(m.color).id === id);
   const inks = useMemo(() => MARK_COLORS.filter(c => shelf.some(s => has(s.marks, c.id))), [shelf]);
@@ -3204,7 +3221,7 @@ const Quotes = ({shelf, view, kept, wide, who, theme, onView, onOpen, onClose}) 
   const more = () => { const el = page.current; kept.top = el.scrollTop; if (n < rows.length && el.scrollHeight - el.scrollTop - el.clientHeight < 900) { kept.n = n + QUOTES_AT_ONCE; setN(kept.n); } };
   useLayoutEffect(() => { page.current.scrollTop = kept.top || 0; root.current.focus({preventScroll: true}); }, []);
   useEffect(more, [n, rows]);
-  useEffect(() => { const key = e => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key); }, []);
+  useEffect(() => { const key = e => { if (e.key === 'Escape' && !document.querySelector('.sheet.on')) onClose(); }; window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key); }, []);
   // Tap a book or a ribbon to see only those quotes, and again to see them all. A choice that would leave the page empty lets go of the other one.
   const pick = next => { triggerHaptic('light'); Object.assign(kept, {n: QUOTES_AT_ONCE, top: 0, last: null}); setN(QUOTES_AT_ONCE); page.current.scrollTop = 0; onView(next); };
   const pickBook = s => pick(book === s.book.id ? {color} : {book: s.book.id, color: has(s.marks, color) ? color : undefined});
@@ -3215,8 +3232,9 @@ const Quotes = ({shelf, view, kept, wide, who, theme, onView, onOpen, onClose}) 
   // One part for each book, so its name stays at the top while you scroll through it.
   const parts = []; rows.slice(0, n).forEach(r => { const part = parts[parts.length - 1]; if (part?.book === r.book) part.marks.push(r.mark); else parts.push({book: r.book, marks: [r.mark]}); });
   const list = parts.map(({book: b, marks}) => h('section', {key: b.id}, h('h3', {className: 'nb-book'}, h(BookFace, {book: b}), h('span', null, b.title.split(/[;:]/)[0])),
-    marks.map(mark => h('button', {key: mark.start, type: 'button', className: `nb-quote ink-${inkOf(mark.color).id}` + (kept.last === quoteId(b, mark) ? ' here' : ''), onClick: () => onOpen(b, mark)},
-      h('span', {className: 'nb-words'}, quoteWords(b.words, mark)), mark.note && h('span', {className: 'nb-note'}, mark.note)))));
+    marks.map(mark => h('div', {key: mark.start, className: 'nb-row'}, h('button', {type: 'button', className: `nb-quote ink-${inkOf(mark.color).id}` + (kept.last === quoteId(b, mark) ? ' here' : ''), onClick: () => onOpen(b, mark)},
+      h('span', {className: 'nb-words'}, quoteWords(b.words, mark)), mark.note && h('span', {className: 'nb-note'}, mark.note)),
+      h('button', {type: 'button', className: 'round plain', 'aria-label': 'Make a quote card', onClick: () => onCard(b, mark)}, h(PixelIcon, {name: 'picture'}))))));
   const empty = h('div', {className: 'find-none'}, h(ShelfCat, {who, theme, sleepTime: true, size: 4}), h('p', null, 'Hold a word on a page to highlight it.'));
   const cover = KNOBS.notebookColor || darkenColor(theme.pivot, isLightColor(theme.bg) ? 0.16 : 0.34);
   return h('div', {className: 'quotes-view', onClick: e => { if (e.target === e.currentTarget) onClose(); }},
@@ -3229,6 +3247,228 @@ const Quotes = ({shelf, view, kept, wide, who, theme, onView, onOpen, onClose}) 
         h('div', {key: 'right', ref: page, className: 'nb-page', onScroll: more}, !wide && head, h('div', {className: 'nb-list'}, rows.length ? list : empty)),
         wide && h('div', {key: 'fold', className: 'nb-fold', 'aria-hidden': true})))));
 };
+
+// ============================================================================
+// QUOTE CARDS — turns a highlight into a picture you can save or share: the words, the book, your light and its cat.
+// The picture is drawn here, on your device. Nothing is sent anywhere and nothing is saved with the book.
+//   cardWords   what it says: the quote, the title and the author
+//   fitWords    picks the biggest lettering that fits, and shortens a very long quote after a whole word
+//   drawScene   the lamp, moon, sun or fire, its beam, the shelf and the cat
+//   drawCard    puts it all together
+//   QuoteCard   the sheet with the preview and the buttons
+// ============================================================================
+const CARD_DOT = 10;            // how big one drawn pixel is on the card. The card's width and height have to divide by it
+const NO_AUTHOR = /^(unknown( author)?|imported document|anonymous author)?$/i;
+// A highlight often starts or stops halfway through what someone says. This adds the quotation mark that got left behind.
+const closeQuotes = parts => {
+  const all = parts.join(' '), open = (all.match(/\u201c/g) || []).length, shut = (all.match(/\u201d/g) || []).length, last = parts.length - 1;
+  if (open === shut + 1 && all.lastIndexOf('\u201c') > all.lastIndexOf('\u201d')) return parts.map((t, i) => i === last ? t + '\u201d' : t);
+  if (shut === open + 1 && (open === 0 || all.indexOf('\u201d') < all.indexOf('\u201c'))) return parts.map((t, i) => i ? t : '\u201c' + t);
+  return parts;
+};
+const cardWords = (book, mark) => {
+  const parts = [[]]; book.words.slice(mark.start, mark.end + 1).forEach(w => w === PARA_BREAK ? parts.push([]) : parts[parts.length - 1].push(w));
+  const full = (book.title || '').trim(), first = full.split(/\s*;/)[0], title = first.length > 40 && first.split(/:\s/)[0] || first, author = (book.author || '').trim();
+  return {quote: closeQuotes(parts.map(joinWords).filter(Boolean)), title, author: NO_AUTHOR.test(author) ? '' : author};
+};
+// A line may end at a space, or after a dash inside a word like "night\u2014and". Chinese and Japanese can break after any letter, but a line never starts with a full stop.
+const cardPieces = text => text.split(/\s+/).filter(Boolean).flatMap(w => w.replace(/([\u2014\u2013/]|[\p{L}\p{N}]-)(?=[\p{L}\p{N}\u201c\u2018])/gu, '$1\n').replace(/([\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff])(?![\u3041\u3043\u3045\u3047\u3049\u3063\u3083\u3085\u3087\u30a1\u30a3\u30a5\u30a7\u30a9\u30c3\u30e3\u30e5\u30e7])(?=[\u3041-\u30fa\u3400-\u9fff\uf900-\ufaff\u300c\u300e])/g, '$1\n').replace(/([\u3001\u3002\u300d\u300f\uff01\uff1f])(?![\u3001\u3002\u300d\u300f\uff01\uff1f]|$)/g, '$1\n').split('\n').map((t, i) => ({t, glued: i > 0})));
+const letters = t => typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter().segment(t)].map(s => s.segment) : [...t];
+// Breaks paragraphs into lines. `split` says that one word was wider than the card, so it had to be cut: only for web addresses and languages without spaces.
+const cardLines = (ctx, paras, width) => {
+  const lines = []; let split = false;
+  paras.forEach((para, p) => {
+    let line = '';
+    cardPieces(para).forEach(({t, glued}) => {
+      const longer = line + (line && !glued ? ' ' : '') + t;
+      if (ctx.measureText(longer).width <= width) { line = longer; return; }
+      if (line) lines.push({t: line});
+      if (ctx.measureText(t).width <= width) { line = t; return; }
+      split = true; line = ''; const dash = /^[\p{L}\p{M}]+[^\p{L}/]*$/u.test(t) ? '-' : ''; letters(t).forEach(c => { if (line && ctx.measureText(line + c + dash).width > width) { lines.push({t: line + dash}); line = ''; } line += c; });
+    });
+    if (line) lines.push({t: line}); if (lines.length && p < paras.length - 1) lines[lines.length - 1].gap = true;
+  });
+  return {lines, split, wide: Math.max(0, ...lines.map(l => ctx.measureText(l.t).width))};
+};
+// Lines of about the same length, so no word is left alone on the last one.
+const evenLines = (ctx, paras, width) => {
+  const best = cardLines(ctx, paras, width); let low = width * 0.45, high = width, found = best;
+  for (let i = 0; i < 9; i++) { const w = (low + high) / 2, next = cardLines(ctx, paras, w); if (next.lines.length === best.lines.length && !next.split) { high = w; found = next; } else low = w; }
+  return found;
+};
+// Fonts like Fraunces get very thin lines in big sizes, and those disappear on a small screen. So big lettering is a small one, enlarged: `grow` says how much.
+// `font` turns a size into lettering. Returns {lines, size, grow, step, tall, wide, cut}
+const CARD_PEN = 44;
+const fitWords = (ctx, paras, {font, big, small, width, room, loose = 1.4}) => {
+  const lay = (text, size, make = cardLines) => { const real = Math.min(size, CARD_PEN), grow = size / real; ctx.font = font(real); const step = Math.round(size * (loose - Math.min(0.14, Math.max(0, size - small) / 300))), got = make(ctx, text, width / grow); return {...got, wide: got.wide * grow, size, grow, font: font(real), step, tall: got.lines.length * step + got.lines.filter(l => l.gap).length * step * 0.45}; };
+  for (let size = big; size >= small; size -= 2) { const got = lay(paras, size); if (got.tall > room || got.split) continue;
+    let best = got; for (let s = size - 2; s >= Math.max(small, size * 0.84); s -= 2) { const next = lay(paras, s); if (next.lines.length < best.lines.length) best = next; }      // a touch smaller, if that saves a line
+    return lay(paras, best.size, best.lines.length <= KNOBS.cardCentred ? evenLines : cardLines);
+  }
+  if (lay(paras, small).tall <= room) return lay(paras, small);
+  // Too long, even in the smallest lettering: keep as many whole words as fit, and end with a sentence if one ends nearby.
+  const words = paras.flatMap((p, i) => p.split(/\s+/).filter(Boolean).map(t => ({t, p: i}))), free = words.length < 12 ? words.flatMap(w => letters(w.t).map((t, i) => ({t, p: w.p, glued: i > 0}))) : words;
+  const upTo = n => { const out = []; free.slice(0, n).forEach(w => { out[w.p] = (out[w.p] || '') + (out[w.p] && !w.glued ? ' ' : '') + w.t; }); const list = out.filter(Boolean); list[list.length - 1] = list[list.length - 1].replace(/[\s,;:\u2014\u2013-]+$/, '') + '\u2026'; return closeQuotes(list); };
+  let low = 1, high = free.length; while (low < high) { const n = Math.ceil((low + high) / 2); if (lay(upTo(n), small).tall <= room) low = n; else high = n - 1; }
+  for (let n = low; n > low * 0.85; n--) if (/[.!?]["'\u201d\u2019)]*$/.test(free[n - 1].t)) { low = n; break; }
+  return {...lay(upTo(low), small), cut: true};
+};
+
+// ---- the picture ----
+const CARD_FIRE = ['...4...', '..44...', '..454..', '.45754.', '.45754.', '.86768.', '.23332.', '1111111'];
+const FIRE_INK = {1: '#311f11', 2: '#51341c', 3: '#7a381f', 4: '#e3311e', 5: '#f15b22', 6: '#f79728', 7: '#fbce3b', 8: '#b24320'};
+const CARD_MOON = [[-10, -9, 5, 3], [-11, -6, 6, 3], [-10, -3, 5, 3], [-8, 0, 5, 3], [-6, 3, 4, 3], [-3, 5, 4, 2], [-12, -1, 3, 3], [-13, 2, 3, 3], [4, -8, 3, 3], [6, -5, 4, 3], [3, -2, 3, 2]];      // the dark spots: left, top, width, height from the middle
+const CARD_SHINE = [[-1, 7, 3, 2], [3, 8, 4, 2], [-5, 8, 3, 2], [1, 10, 2, 2], [2, -11, 3, 2], [-9, -10, 2, 2]];
+const CARD_SUN = [[26, '#e0913f'], [22, '#e8a352'], [18, '#efb666'], [14, '#f4c87e'], [10, '#f8daa0']];
+const CARD_STARS = [[7, 21, 2], [17, 9, 1], [90, 8, 2], [102, 24, 1], [5, 52, 1], [103, 47, 2], [102, 73, 1], [6, 79, 2], [103, 97, 1], [4, 103, 1]];      // across, down, size
+// Everything here is counted in pixels of CARD_DOT. Returns where the words can go, in real pixels.
+const drawScene = (ctx, {W, H, theme, sky, who, awake, book, tall}) => {
+  const D = CARD_DOT, light = isLightColor(theme.bg), middle = W / 2, floor = H - (tall ? 26 : 12);
+  const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) * D, Math.round(y) * D, w * D, h * D); };
+  const paint = (rows, x, y, colors) => rows.forEach((row, r) => { for (let i = 0; i < row.length; i++) if (colors[row[i]]) px(x + i, y + r, 1, 1, colors[row[i]]); });
+  const disc = (cy, d, c, alpha = 1) => { ctx.globalAlpha = alpha; pixelCircleRows(d).forEach(({row, w}) => px(middle - w / 2, cy - d / 2 + row, w, 1, c)); ctx.globalAlpha = 1; };
+  // the same dotted light as on the shelf, starting at `from` and going down to `to` (or up, when `to` is higher)
+  const beam = (from, to, thin, wide, color, strength) => {
+    const long = Math.abs(to - from), way = to > from ? 1 : -1; ctx.fillStyle = color;
+    for (let n = 0; n < long; n++) {
+      const t = n / long, half = (thin + (wide - thin) * t) / 2, fade = Math.pow(1 - Math.min(1, t / 0.98), 1.05);
+      for (let x = Math.max(0, Math.floor(middle - half)); x < Math.min(W, middle + half); x++) {
+        const off = Math.abs(x + 0.5 - middle); if (off > half) continue;
+        const v = fade * Math.min(1, (half - off) / (half * 0.3) + 0.25) * 5, level = Math.floor(v) + (v % 1 > (DOTS[(n % 4) * 4 + x % 4] + 0.5) / 16 ? 1 : 0);
+        if (level) { ctx.globalAlpha = level / 5 * strength; ctx.fillRect(x * D, (from + n * way) * D, D, D); }
+      }
+    }
+    ctx.globalAlpha = 1;
+  };
+  px(0, 0, W, H, theme.bg);
+  let top;
+  if (sky === 'stars' || sky === 'campfire') CARD_STARS.forEach(([x, y, s]) => { ctx.globalAlpha = s > 1 ? 0.55 : 0.4; const at = Math.round(y * H / 135); if (s > 1) { px(x - 1, at, 3, 1, '#fff3c4'); px(x, at - 1, 1, 3, '#fff3c4'); } else px(x, at, 1, 1, '#fff3c4'); ctx.globalAlpha = 1; });
+  if (sky === 'lamp') {
+    const cord = tall ? 9 : 4, ink = theme.ink; top = cord + 19;
+    beam(cord + 15, floor, 27, 100, blendColors(theme.pivot, '#ffd45e', 0.72), light ? 0.5 : 0.36);
+    [[1, cord, 0], [3, 4, cord], [11, 3, cord + 4], [19, 3, cord + 7], [29, 3, cord + 10]].forEach(([w, h, y]) => px(middle - (w - 1) / 2 - 0.5, y, w, h, ink)); px(middle - 5.5, cord + 13, 11, 2, '#ffcf5c');
+  } else if (sky === 'stars') {
+    const cy = tall ? 17 : 5, moon = '#dcd8c9'; top = cy + 19;
+    beam(cy + 8, floor, 27, 96, '#d6d2c4', 0.3);
+    [[46, 0.05], [40, 0.08], [34, 0.12], [30, 0.17]].forEach(([d, a]) => disc(cy, d, moon, a)); disc(cy, 26, moon);
+    ctx.save(); ctx.beginPath(); pixelCircleRows(26).forEach(({row, w}) => ctx.rect((middle - w / 2) * D, (cy - 13 + row) * D, w * D, D)); ctx.clip();
+    CARD_MOON.forEach(([x, y, w, h]) => px(middle + x, cy + y, w, h, darkenColor(moon, 0.32))); CARD_SHINE.forEach(([x, y, w, h]) => px(middle + x, cy + y, w, h, lightenColor(moon, 0.25))); ctx.restore();
+  } else if (sky === 'clouds') {
+    const cy = tall ? 17 : 5; top = cy + 19;
+    beam(cy + 8, floor, 27, 104, '#fff0c2', light ? 0.62 : 0.34);
+    [[46, 0.06], [40, 0.09], [34, 0.13], [30, 0.2]].forEach(([d, a]) => disc(cy, d, '#eab567', a)); CARD_SUN.forEach(([d, c]) => disc(cy, d, c));
+    const cloud = (x, y) => { [[2, 1, 11, 3], [4, -1, 4, 2], [8, 0, 4, 1], [0, 3, 16, 2]].forEach(([a, b, w, h]) => px(x + a, y + b + 1, w, h, '#a9b8f2')); [[2, 1, 11, 2], [4, -1, 4, 2], [8, 0, 4, 1], [0, 3, 16, 1]].forEach(([a, b, w, h]) => px(x + a, y + b, w, h, '#ffffff')); };
+    cloud(8, cy + 9); cloud(85, cy + 1);
+    const bands = [['#65c8e9', 2], ['#43b4db', 1], ['#60c4e5', 2], ['#3bb1d8', 2], ['#258ba9', 1], ['#3bafd5', 3], ['#278daf', 6], ['#256781', 99]]; let y = floor + 4; bands.forEach(([c, h]) => { if (y < H) px(0, y, W, Math.min(h, H - y), c); y += h; });
+  } else {
+    top = tall ? 26 : 9;
+    beam(floor - 12, tall ? 6 : 2, 22, 84, '#f7a238', 0.3);
+    px(0, floor, W, H - floor, '#2c4a30'); px(0, floor + 6, W, H - floor - 6, '#1e3a24'); if (tall) px(0, floor + 16, W, H - floor - 16, '#152a1c');
+    for (let x = 0; x < W; x += 3) { const h = 1 + (x * 7) % 3; px(x + (x % 2), floor - h, 1, h, '#2c4a30'); }
+    CARD_FIRE.forEach((row, r) => [...row].forEach((c, i) => { if (c === '.') return; px(middle - 10.5 + i * 3, floor - 22 + r * 3, 3, 3, FIRE_INK[c]); ctx.globalAlpha = 0.15; px(middle - 10.5 + i * 3, floor - 21 + r * 3, 3, 2, '#000000'); ctx.globalAlpha = 1; }));
+  }
+  if (sky !== 'campfire') {                                 // the shelf
+    const wood = KNOBS.shelfWood[sky] || '#8a5a35', dark = darkenColor(wood, 0.28);
+    px(0, floor, W, 1, lightenColor(wood, 0.16)); px(0, floor + 1, W, 2, wood); px(0, floor + 3, W, 1, darkenColor(wood, 0.5));
+    for (let x = 3; x < W; x += 19) { px(x, floor + 1, 5, 1, dark); px(x + 11, floor + 2, 3, 1, dark); }
+  }
+  // the book, lying on its side in the colours of its spine, with the cat on top. By the fire they sit next to each other
+  const fire = sky === 'campfire', cat = CATS[who] || CATS.cali, rows = awake ? cat.sit : cat.sleep, long = 27, bx = fire ? 71 : Math.round(middle - long / 2), by = floor - 5;
+  px(bx, by, long, 5, darkenColor(book.bg, 0.45)); px(bx + 1, by, long - 1, 4, book.bg); px(bx + 1, by, long - 1, 1, lightenColor(book.bg, 0.18)); [3, 5, long - 5, long - 3].forEach(x => px(bx + x, by, 1, 4, book.acc)); px(bx + 8, by + 2, long - 16, 1, book.ink);
+  const cx = fire ? 13 : Math.round(middle - (awake ? 11 : 13)), cy = (fire ? floor + 1 : by) - rows.length; paint(rows, cx, cy, cat.colors);
+  if (!awake) { ctx.globalAlpha = 0.7; paint(ZED, cx + 10, cy - 5, {z: theme.ink}); ctx.globalAlpha = 1; }
+  return {top: (top + 4) * D, bottom: (fire ? floor - 24 : by - 22) * D - 40, floor: (floor + 4) * D, light};
+};
+// The whole card. `letters` is the font you read in, `note` is only there when you asked for it.
+const drawCard = (ctx, {w, h, theme, sky, who, awake, book, words, letters: face, note}) => {
+  const W = Math.round(w / CARD_DOT), H = Math.round(h / CARD_DOT), tall = h / w > 1.5, middle = w / 2, width = w - 2 * KNOBS.cardMargin;
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
+  const space = drawScene(ctx, {W, H, theme, sky, who, awake, book, tall}), {top, bottom} = space, room = bottom - top;
+  const soft = blendColors(theme.bg, theme.ink, 0.78), plain = size => `400 ${size}px Lexend, Inter, sans-serif`, strong = size => `600 ${size}px Lexend, Inter, sans-serif`;
+  const title = words.title ? fitWords(ctx, [words.title], {font: strong, big: 36, small: 32, width: width - 60, room: 92, loose: 1.3}) : {lines: [], tall: 0};
+  const author = words.author ? fitWords(ctx, [words.author], {font: plain, big: 32, small: 30, width: width - 60, room: 48, loose: 1.3}) : {lines: [], tall: 0};
+  const said = note ? fitWords(ctx, note.split(/\n+/).map(t => t.trim()).filter(Boolean), {font: plain, big: 34, small: 30, width: width - 150, room: room * 0.32}) : null;
+  const who1 = title.tall + author.tall, below = (who1 ? 44 + who1 : 0) + (said ? 40 + said.tall + 44 : 0);
+  const all = words.quote.join(' '), count = Math.max(all.split(' ').length, all.length / 9), big = count <= 3 ? 150 : count <= 10 ? 104 : count <= 24 ? 78 : 64;
+  const quote = fitWords(ctx, words.quote, {font: size => `500 ${size}px ${face}`, big, small: KNOBS.cardSmallest, width, room: room - below});
+  // The words sit in the middle of the light. A long quote starts every line at the same side, which is easier to read.
+  let y = top + Math.max(0, (room - quote.tall - below) * 0.46);
+  const rtl = /[\u0590-\u08ff\ufb1d-\ufefc]/.test(words.quote.join('').slice(0, 40)), centred = quote.lines.length <= KNOBS.cardCentred, left = middle - quote.wide / 2;
+  const write = (got, color, align = 'center', x = middle) => {
+    ctx.font = got.font; ctx.fillStyle = color; ctx.textAlign = align;
+    got.lines.forEach(l => { ctx.save(); ctx.translate(x, y + got.step / 2 + got.size * 0.34); ctx.scale(got.grow, got.grow); ctx.fillText(l.t, 0, 0); ctx.restore(); y += got.step + (l.gap ? got.step * 0.45 : 0); });
+  };
+  if (rtl) ctx.direction = 'rtl';
+  write(quote, theme.ink, centred ? 'center' : rtl ? 'right' : 'left', centred ? middle : rtl ? middle + quote.wide / 2 : left);
+  if (rtl) ctx.direction = 'ltr';
+  y += 44; if (title.tall) write(title, theme.ink); if (author.tall) write(author, soft);
+  if (said) {                                               // your note, on a paper label with the pen, so nobody takes it for the author's words
+    y += 40; const wide = said.wide + 128, x = middle - wide / 2, tallBox = said.tall + 44, r = Math.min(34, tallBox / 2);
+    ctx.fillStyle = uiColors(theme)['--card']; ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + wide, y, x + wide, y + tallBox, r); ctx.arcTo(x + wide, y + tallBox, x, y + tallBox, r); ctx.arcTo(x, y + tallBox, x, y, r); ctx.arcTo(x, y, x + wide, y, r); ctx.fill();
+    ctx.fillStyle = theme.pivot; ICONS.pen.forEach((row, r) => [...row].forEach((c, i) => c === '#' && ctx.fillRect(x + 28 + i * 4, y + 22 + said.step / 2 - 22 + r * 4, 4, 4)));
+    y += 22; write(said, theme.ink, 'left', x + 92);
+  }
+  if (KNOBS.cardName) {
+    const on = sky === 'clouds' ? '#ffffff' : sky === 'campfire' ? '#dfe9d8' : theme.ink; ctx.globalAlpha = sky === 'clouds' ? 1 : 0.62; ctx.fillStyle = on; ctx.textAlign = 'center'; ctx.font = "600 30px Fraunces, serif"; ctx.fillText(KNOBS.cardName, middle, space.floor + (tall ? 64 : 52)); ctx.globalAlpha = 1;
+  }
+  return {cut: !!quote.cut, size: quote.size, lines: quote.lines.map(l => l.t), quote, bottom, end: y};
+};
+
+// ---- the sheet ----
+// The four lights to choose from. The one you're reading in keeps your own colours.
+const cardLights = (theme, sky) => ['paper', 'night', 'day', 'campfire'].map(id => READING_PRESETS.find(p => p.id === id)).map(p => ({id: p.id, name: p.label, sky: p.sky, theme: p.sky === sky ? theme : readingThemeTokens(p)}));
+// The colours of the book's spine, for the little book under the cat.
+const cardBook = async book => {
+  const look = lookOf(book), c = look || (hasPicture(book) ? await readCoverColors(book.cover) : BOOK_TEMPLATES.find(t => t.id === book.coverTemplateId) || pickTemplate(book.title, book.id).tpl), or = (v, other) => isHex(v) ? v : other;
+  const bg = or(c.bg, '#8a5a35'); return {bg, ink: or(c.ink, '#fff7e6'), acc: or(c.acc || c.band, or(c.ink, '#fff7e6'))};
+};
+const cardFileName = title => `${KNOBS.cardName ? KNOBS.cardName + ' quote' : 'Quote'}, ${title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'book'}.png`;
+// Draws the card and turns it into a picture file. Without a shape of your own choice, it takes the first one the whole quote fits on.
+const makeCard = async ({book, mark, light, shape, awake, note, letters: face}) => {
+  const words = cardWords(book, mark), said = note ? mark.note : '', all = [words.quote.join(' '), words.title, words.author, said, KNOBS.cardName, '\u2026'].join(' ');
+  // The lettering has to be there before the drawing starts. If one can't be found, the picture is made with the next best.
+  const ready = Promise.all([`500 60px ${face}`, '600 36px Lexend', '400 32px Lexend', '600 30px Fraunces'].map(f => document.fonts?.load(f, all)?.catch?.(() => {})));
+  await Promise.race([ready, new Promise(go => setTimeout(go, 3000))]);
+  const colors = await cardBook(book), c = document.createElement('canvas'), shapes = shape ? [shape] : KNOBS.cardShapes; let used, got;
+  for (used of shapes) { c.width = used.w; c.height = used.h; got = drawCard(c.getContext('2d'), {w: used.w, h: used.h, theme: light.theme, sky: light.sky, who: CAT_FOR_LIGHT[light.sky] || 'cali', awake, book: colors, words, letters: face, note: said}); if (!got.cut) break; }
+  const blob = await new Promise(go => c.toBlob(go, 'image/png')); c.width = c.height = 0;      // gives the memory back, an iPad has little of it
+  if (!blob) throw new Error('the picture came out empty');
+  return {file: new File([blob], cardFileName(words.title), {type: 'image/png'}), url: URL.createObjectURL(blob), shape: used, cut: got.cut, words};
+};
+const cardSays = w => `${w.quote.join(' ')} ${[w.title, w.author].filter(Boolean).join(', ')}.`;      // for people who listen to the screen
+const canShareFile = file => { try { return !!navigator.share && !!navigator.canShare?.({files: [file]}); } catch (_) { return false; } };
+const canCopyPicture = () => typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
+const QuoteCard = ({book, mark, theme, sky, letters: face}) => {
+  const lights = useMemo(() => cardLights(theme, sky), []), [light, setLight] = useState(() => lights.find(l => l.sky === sky) || lights[0]), [shape, setShape] = useState(null);
+  const [awake, setAwake] = useState(true), [note, setNote] = useState(false), [made, setMade] = useState(null), [busy, setBusy] = useState(true), [said, setSaid] = useState('');      // your note stays off until you add it, every time
+  const kept = useRef(null), turn = useRef(0);
+  // The picture is ready before you tap, because an iPhone won't wait for it.
+  useEffect(() => {
+    const mine = ++turn.current; setBusy(true); setSaid('');
+    makeCard({book, mark, light, shape, awake, note, letters: face}).then(next => {
+      if (mine !== turn.current) { URL.revokeObjectURL(next.url); return; }
+      const old = kept.current; kept.current = next.url; setMade(next); setBusy(false); if (old) setTimeout(() => URL.revokeObjectURL(old), 1000);
+    }).catch(e => { console.error('Could not make the card:', e); if (mine === turn.current) { setBusy(false); setSaid('trouble'); } });
+  }, [light, shape, awake, note]);
+  useEffect(() => () => { turn.current++; if (kept.current) URL.revokeObjectURL(kept.current); }, []);
+  useEffect(() => { if (!said || said === 'trouble') return; const t = setTimeout(() => setSaid(''), 2200); return () => clearTimeout(t); }, [said]);
+  const save = async () => { triggerHaptic('light'); if (await saveFile(made.file)) setSaid('saved'); };
+  const share = async () => { triggerHaptic('light'); try { await navigator.share({files: [made.file]}); } catch (e) { if (e.name !== 'AbortError') save(); } };
+  const copy = async () => { triggerHaptic('light'); try { await navigator.clipboard.write([new ClipboardItem({'image/png': made.file})]); setSaid('copied'); } catch (_) { save(); } };
+  const wake = () => { triggerHaptic('light'); setAwake(v => !v); }, off = busy || !made, shares = made && canShareFile(made.file), now = shape || made?.shape || KNOBS.cardShapes[0];
+  const button = (text, go, quiet) => h('button', {type: 'button', className: 'main-button' + (quiet ? ' quiet well' : ''), disabled: off, onClick: go}, text);
+  const saveText = said === 'saved' ? 'Saved' : 'Save';
+  return h('div', {className: 'quote-card' + (mark.note ? ' noted' : '')},
+    h('div', {className: 'card-hold'}, made ? h('img', {src: made.url, className: 'card-pic', role: 'button', tabIndex: 0, alt: [cardSays(made.words), awake ? 'The cat is awake.' : 'The cat is asleep.'].join(' '), onClick: wake, onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wake(); } }}) : null),
+    h('div', {className: 'card-lights', role: 'group', 'aria-label': 'Light'}, lights.map(l => h('button', {key: l.id, type: 'button', className: 'round', 'aria-label': l.name, 'aria-pressed': light === l, style: {background: l.theme.bg, color: l.theme.pivot}, onClick: () => { triggerHaptic('light'); setLight(l); }}, h(PixelIcon, {name: l.sky, size: 22})))),
+    KNOBS.cardShapes.length > 1 && h(Seg, {value: now.name, onChange: name => setShape(KNOBS.cardShapes.find(s => s.name === name)), options: KNOBS.cardShapes.map(s => [s.name, s.name])}),
+    mark.note && h(Toggle, {label: 'Add your note', on: note, onChange: setNote}),
+    said === 'trouble' && h('p', {role: 'alert', className: 'box-words'}, "The picture couldn't be made. Close this and try again."),
+    onAppleTouch() && shares ? button('Save or share', share) : h('div', {className: 'two'}, shares ? [h(React.Fragment, {key: 1}, button(saveText, save, true)), h(React.Fragment, {key: 2}, button('Share', share))]
+      : canCopyPicture() ? [h(React.Fragment, {key: 1}, button(said === 'copied' ? 'Copied' : 'Copy', copy, true)), h(React.Fragment, {key: 2}, button(saveText, save))] : h('div', {style: {gridColumn: '1 / -1', display: 'grid'}}, button(saveText, save))),
+    h('span', {role: 'status', className: 'sr-only'}, said === 'saved' ? 'Saved' : said === 'copied' ? 'Copied' : ''));
+};
+
 
 // ============================================================================
 // THE INTRO — you set up your own room, and the room behind the card changes while you do.
@@ -3282,7 +3522,7 @@ const Intro = ({on, step, parts, space, onStep, onDone, onRoom}) => {
 // `isNew` tips are also shown, once, to people who saw the older tips. When you add a feature: make TIPS_AGE one
 // higher and give the new tip that number as isNew.
 // ============================================================================
-const TIPS_AGE = 4;      // 1 was the first set, 2 came with the radio, backup and search, 3 with colours and notes, 4 with the quotes notebook
+const TIPS_AGE = 5;      // 1 was the first set, 2 came with the radio, backup and search, 3 with colours and notes, 4 with the quotes notebook, 5 with quote cards
 const middleWord = () => {      // a real word near the middle of the page, to show what holding a word is
   const w = window.innerWidth, t = window.innerHeight; let best = null, near = 1e9;
   document.querySelectorAll('.pages [data-word-idx]').forEach(el => { if (el.textContent.trim().length < 5) return; const r = el.getClientRects()[0]; if (!r || r.left < 24 || r.right > w - 24 || r.top < 90 || r.bottom > t * .6) return; const d = Math.abs(r.left + r.width / 2 - w * .4) + Math.abs(r.top - t * .33); if (d < near) { near = d; best = el; } });
@@ -3294,7 +3534,7 @@ const TIPS = {
     {at: 'home-add', title: 'Add a book', body: 'EPUB, PDF, Word or plain text.'},
     {at: () => document.querySelector('[data-radio]'), title: 'Radio', body: 'Rain, fire, sea, crickets or lofi while you read.', inIntro: true},
     {at: 'home-room', title: 'Your room', body: 'Change the light, and back up all your books to one file.'},
-    {at: 'home-quotes', title: 'Quotes', body: 'Everything you highlight, from every book.', isNew: 4},
+    {at: 'home-quotes', title: 'Quotes', body: 'Everything you highlight, from every book. Turn any of it into a picture to share.', isNew: 5},
     {at: 'home-stats', title: 'Your streak', body: 'Your goal, your week and your month.'}
   ],
   rsvp: [
@@ -5516,6 +5756,9 @@ function App({hello = ''}) {
   // The quotes notebook. A quote opens on its page, the way a search result does, so your own place in the book stays put.
   const quoteShelf = useMemo(() => !quotes ? [] : books.map(book => ({book, marks: (book.highlights || []).filter(m => m.start < book.words.length).sort((a, b) => a.start - b.start)})).filter(s => s.marks.length)
     .sort((a, b) => (lastOpenedMap[b.book.id] || 0) - (lastOpenedMap[a.book.id] || 0)), [books, lastOpenedMap, !quotes]);
+  // A quote card, from the notebook or from a page. Nothing about the book or the highlight changes.
+  const [card, setCard] = useState(null), cardRef = useRef(null);      // {book, mark}
+  const openCard = (book, {start, end, note}) => { triggerHaptic('light'); setIsPlaying(false); cardRef.current = {book, mark: {start, end, note}}; setCard(cardRef.current); };
   const openQuotes = () => { triggerHaptic('light'); quotesKept.current = {}; setTuner(false); setActiveSpineId(null); setQuotes({}); };
   const openQuote = (book, mark) => {
     Object.assign(quotesKept.current, {view: quotes, last: quoteId(book, mark)}); triggerHaptic('light'); setQuotes(null);
@@ -5539,7 +5782,7 @@ function App({hello = ''}) {
   useEffect(() => { if (peek && Math.abs(wordIndex - peek.at) > KNOBS.peekWords) setPeek(null); }, [wordIndex, peek]);
   useEffect(() => { if (!showChapters) setFindKeys(0); }, [showChapters]);
   // Tips come once a screen is calm: nothing open, nothing playing.
-  const tipStage = activeBook ? readMode : 'home', busyNow = showIntro || lightsOut || isLoadingBooks || isParsing || isPlaying || !!tips || !!opening || !!quotes || !!peek || !!wordSelection || !!activeSpineId || !!shelfEditor || !!tuner || !!toast || !!pendingDeleteId || showShelfControls || showStatsPanel || showBackup || showChapters || showThemePicker;
+  const tipStage = activeBook ? readMode : 'home', busyNow = showIntro || lightsOut || isLoadingBooks || isParsing || isPlaying || !!tips || !!opening || !!quotes || !!card || !!peek || !!wordSelection || !!activeSpineId || !!shelfEditor || !!tuner || !!toast || !!pendingDeleteId || showShelfControls || showStatsPanel || showBackup || showChapters || showThemePicker;
   useEffect(() => {
     if (busyNow || triedTips.current.has(tipStage)) return;
     const list = tipsDue(tipStage); if (!list.length) return;
@@ -5550,7 +5793,7 @@ function App({hello = ''}) {
     if (!activeBook) return;
     const key = e => {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'f' && !(showChapters && document.activeElement.closest?.('.find-box'))) { e.preventDefault(); openFind(); setFindKeys(k => k + 1); }
-      else if (e.key === 'Escape' && peek && !showChapters && !showThemePicker && !wordSelection) leavePeek();
+      else if (e.key === 'Escape' && peek && !card && !showChapters && !showThemePicker && !wordSelection) leavePeek();
     };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   });
@@ -5645,7 +5888,7 @@ function App({hello = ''}) {
   };
   const filePicker = h('input', {type: 'file', accept: '.epub,.pdf,.txt,.docx,.doc', multiple: true, ref: fileInputRef, onChange: handleFileUpload, className: 'hidden'});
   const shelfChrome = !activeBook && (showIntro ? filePicker : quotes ? h(React.Fragment, null, filePicker,
-    h(Quotes, {shelf: quoteShelf, view: quotes, kept: quotesKept.current, wide: viewportWidth >= 760 && viewportHeight >= 500, who: catHere, theme: readerTheme, onView: setQuotes, onOpen: openQuote, onClose: () => { triggerHaptic('light'); setQuotes(null); }})) : h(React.Fragment, null,
+    h(Quotes, {shelf: quoteShelf, view: quotes, kept: quotesKept.current, wide: viewportWidth >= 760 && viewportHeight >= 500, who: catHere, theme: readerTheme, onView: setQuotes, onOpen: openQuote, onCard: openCard, onClose: () => { triggerHaptic('light'); setQuotes(null); }})) : h(React.Fragment, null,
     h('div', {className: 'corner left'}, h('h1', {className: 'wordmark'}, 'Lamplight')),
     h('div', {className: 'corner right'},
       h('button', {type: 'button', className: 'round', 'aria-label': 'Quotes', 'data-coach': 'home-quotes', disabled: isLoadingBooks, onClick: openQuotes}, h(PixelIcon, {name: 'quote', size: 22})),
@@ -5749,6 +5992,9 @@ function App({hello = ''}) {
         h('button', {type: 'button', className: 'round', 'aria-label': 'Switch to speed reading', 'data-coach': 'reader-mode-toggle', onClick: switchMode}, h(PixelIcon, {name: 'play', size: 22})))),
     !speedOn && pageMode === 'scroll' && h('div', {className: 'page-foot over hides' + (quietNow ? '' : ' away'), style: {zIndex: 8}}, h('span', null, formatProgress(wordIndex, words.length))));
 
+  const shownCard = card || cardRef.current;
+  const cardSheet = h(Sheet, {open: !!card, onClose: () => setCard(null), title: 'Quote card', className: 'card-sheet'},
+    shownCard && h(QuoteCard, {key: quoteId(shownCard.book, shownCard.mark) + '-' + shownCard.mark.end, ...shownCard, theme: readerTheme, sky: skyMode, letters: theme.display}));
   const marks = activeBook?.highlights || [];
   const contentsSheet = h(Sheet, {open: !!activeBook && showChapters, onClose: () => setShowChapters(false), title: activeBook ? activeBook.title.split(/[;:]/)[0] : 'Contents'}, activeBook && h(React.Fragment, null,
     h(FindInBook, {key: activeBook.id, book: activeBook, query, onQuery: setQuery, place: peek ? peek.from : wordIndex, now: peek?.hits[peek.n], wantsKeys: findKeys, who: catHere, theme: readerTheme, onPick: openHit,
@@ -5820,6 +6066,7 @@ function App({hello = ''}) {
                 onCopy: copyWordSelection,
                 onFind: () => { openFind(wordSelectionText().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')); setWordSelection(null); },
                 onRsvp: rsvpFromWordSelection,
+                onCard: () => { openCard(activeBook, wordSelection); setWordSelection(null); },
                 onDismiss: () => setWordSelection(null),
               }),
             ),
@@ -6617,6 +6864,7 @@ function App({hello = ''}) {
     bookSheet,
     editSheet,
     contentsSheet,
+    cardSheet,
     readerSheet,
     opening &&
       h(OpeningBook, {key: opening.book.id, book: opening.book, from: opening.from, color: opening.color, onOpen: () => openBook(opening.book, opening.mode), onDone: () => setOpening(null)}),
