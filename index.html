@@ -191,17 +191,6 @@
       60% { transform: translateX(-50%) scale(1.12); opacity: 1; }
       100% { transform: translateX(-50%) scale(1); opacity: 1; }
     }
-    @keyframes intro-rise {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .intro-stagger {
-      opacity: 0;
-      animation: intro-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: var(--intro-delay, 0ms);
-    }
-    .onboard-section { transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease, background 0.25s ease; }
-
     @keyframes book-open {
       from { opacity: 0; transform: scale(0.94) translateY(10px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
@@ -209,8 +198,6 @@
     .book-open-anim { animation: book-open 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
     @media (prefers-reduced-motion: reduce) {
       .book-open-anim { animation: none; }
-      .intro-stagger { opacity: 1; animation: none; }
-      .onboard-section { transition: none; }
     }
 
     .glow {
@@ -611,6 +598,36 @@
     .found-at { min-height:44px; padding:0 2px; font-size:15px; font-variant-numeric:tabular-nums; } .found-home { min-height:40px; margin-left:8px; padding:0 15px; border-radius:20px; background:var(--accent); color:var(--on-accent); font-size:15px; font-weight:600; }
     @keyframes found-in { from { opacity:0; transform:translate(-50%, 14px); } } @media (prefers-reduced-motion:reduce) { .found-bar { animation:none; } }
     @media (max-width:359px) { .found-bar .round { width:36px; } .found-home { margin-left:2px; padding:0 11px; font-size:14px; } .found-at { font-size:14px; } }
+
+    /* the intro and the tips */
+    .grow-box { overflow:hidden; transition:height .45s var(--glide); } .grow-in { animation:grow-in .38s var(--glide) backwards; transition:opacity .15s, transform .15s; } .grow-in.out { opacity:0; transform:translateY(-6px); } @keyframes grow-in { from { opacity:0; transform:translateY(12px); } }
+    .steps { display:flex; align-items:flex-end; gap:3px; height:20px; } .steps i { width:7px; border-radius:1.5px 1.5px 0 0; background:color-mix(in srgb, var(--ink) 18%, transparent); transition:background .4s; } .steps i.on { background:var(--accent); }
+    .intro { position:fixed; inset:0; z-index:46; pointer-events:none; } .intro > * { pointer-events:auto; } .intro [inert] { pointer-events:none; }
+    .intro-start { position:absolute; left:0; right:0; bottom:max(7dvh,24px); display:flex; flex-direction:column; align-items:center; gap:24px; opacity:0; transition:opacity .35s; pointer-events:none; } .intro-start.on { opacity:1; } .intro-start.on .main-button { pointer-events:auto; } .intro-start.on > * { animation:grow-in .9s var(--glide) backwards; } .intro-start.on > :last-child { animation-delay:.25s; }
+    .intro-start h1 { font-family:'Fraunces',serif; font-size:clamp(44px,13vw,68px); font-weight:600; letter-spacing:-.035em; line-height:1; color:#f4ead6; } .intro-start .main-button { background:#ffcf5a; color:#3a2410; }
+    .intro-skip { position:absolute; top:max(14px,env(safe-area-inset-top)); right:16px; min-height:48px; padding:0 10px; font-size:16px; font-weight:500; color:var(--ink); transition:color .5s, opacity .3s; } .intro-skip.dark { color:#cfc4b4; }
+    .intro-card { position:absolute; left:8px; right:8px; bottom:max(8px,env(safe-area-inset-bottom)); margin:auto; max-width:460px; padding:14px 20px 20px; border-radius:30px; background:var(--card); color:var(--ink); box-shadow:var(--shadow); outline:none; transform:translateY(calc(100% + 40px)); transition:transform .6s var(--glide), background .4s, color .4s; } .intro-card.on { transform:none; }
+    .intro-card .grow-box { margin:-8px -18px 0; padding:8px 18px 0; box-sizing:content-box; }
+    .intro-card header { display:flex; align-items:center; gap:12px; min-height:48px; margin:0 0 14px; } .intro-card header h2 { flex:1; } .intro-card header .round { flex:none; margin-left:-6px; transition:opacity .3s, margin .45s var(--glide), scale .45s var(--glide); } .intro-card header .round:disabled { opacity:0; scale:.4; margin-right:-46px; } .intro-card > .main-button { width:100%; margin-top:20px; } .intro-card > .main-button span { display:block; }
+    .intro-card h2, .tip-words h2 { font-family:'Fraunces',serif; font-size:24px; font-weight:600; letter-spacing:-.015em; line-height:1.2; } .intro-part { display:flex; flex-direction:column; gap:16px; padding:7px 6px 6px; margin:-5px -6px 0; }
+    .intro-part .lights .light-scene { height:72px; } .intro-radio { display:flex; align-items:center; gap:12px; padding:6px 0; } .intro-radio .round { width:48px; height:48px; }
+    .intro-fonts { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; } .intro-fonts button { height:50px; border-radius:16px; background:var(--well); font-size:19px; transition:box-shadow .25s; } .intro-fonts button[aria-pressed="true"] { box-shadow:inset 0 0 0 2.5px var(--accent); }
+    .intro-part .seg { width:100%; } .intro-part .toggle { min-height:52px; } .intro-books { display:grid; grid-template-columns:repeat(auto-fit,minmax(70px,1fr)); gap:10px; } .intro-books button { position:relative; display:grid; justify-items:center; opacity:.4; transition:opacity .25s, transform .3s var(--spring); } .intro-books button[aria-pressed="true"] { opacity:1; } .intro-books button:active { transform:scale(.95); } .intro-books .book-face { width:70px; height:104px; font-size:9px; }
+    .intro-show { position:absolute; left:0; right:var(--card-side,0px); top:0; bottom:var(--card-up,0px); display:grid; place-items:center; padding-top:140px; opacity:0; transform:translateY(24px); transition:opacity .3s, transform .55s var(--glide), bottom .45s var(--glide); pointer-events:none; } .intro-show.on { opacity:1; transform:none; transition-delay:.15s; } .intro-show.on > * { pointer-events:auto; }
+    .pace-demo { width:100%; min-height:120px; display:grid; place-items:center; }
+    .page-demo { width:min(350px,calc(100% - 48px)); perspective:1100px; align-self:end; margin-bottom:26px; } .page-leaf { max-height:calc(100dvh - var(--card-up,0px) - 100px); overflow:hidden; padding:26px 26px 28px; border-radius:4px 10px 10px 4px; background:var(--card); color:var(--ink); line-height:1.55; box-shadow:var(--shadow), inset 9px 0 14px -10px color-mix(in srgb, var(--ink) 45%, transparent); transform-origin:0 50%; transition:font-size .3s var(--glide); } .page-leaf p + p { text-indent:1.4em; } .page-leaf mark { background:color-mix(in srgb, var(--accent) 28%, transparent); color:inherit; }
+    .page-leaf.slide { animation:leaf-slide .55s var(--glide); } .page-leaf.curl { animation:leaf-flip .75s var(--glide); } .page-leaf.fade { animation:leaf-fade .5s ease; } @keyframes leaf-slide { from { transform:translateX(105vw); } } @keyframes leaf-flip { from { transform:rotateY(-104deg); } } @keyframes leaf-fade { from { opacity:0; } }
+    .just-cat .main-button { display:none; }
+    .shelf-room { transition:transform .6s var(--glide), opacity .35s; transform-origin:50% calc(100% - var(--foot,0px)); }
+    .tips { position:fixed; inset:0; z-index:200; overflow:hidden; animation:tips-in .35s ease backwards; transition:opacity .25s; } .tips.leaving { opacity:0; } @keyframes tips-in { from { opacity:0; } }
+    .tip-spot { position:absolute; border-radius:24px; box-shadow:0 0 0 200vmax rgba(10,8,16,.66), inset 0 0 0 2.5px var(--accent); transition:left .55s var(--glide), top .55s var(--glide), width .55s var(--glide), height .55s var(--glide); }
+    .tip-card { position:absolute; left:0; top:0; padding:20px 20px 16px 22px; border-radius:28px; background:var(--card); color:var(--ink); box-shadow:0 18px 50px -10px rgba(0,0,0,.5); transition:transform .55s var(--glide); }
+    .tip-words h2 { font-size:22px; } .tip-words p { margin-top:5px; font-size:16px; line-height:1.45; color:var(--soft); }
+    .tip-card footer { display:flex; align-items:center; justify-content:space-between; margin-top:16px; } .tip-card footer > div:last-child { display:flex; align-items:center; gap:4px; } .tip-card .main-button { min-height:46px; padding:0 22px; } .tip-skip { min-height:46px; padding:0 14px; font-size:16px; font-weight:500; color:var(--soft); }
+    .tip-point { position:absolute; left:0; top:-15px; width:28px; height:16px; shape-rendering:crispEdges; transition:transform .55s var(--glide), opacity .2s; } .tip-point.down { top:auto; bottom:-15px; } .tip-point.down path { transform:scaleY(-1); transform-origin:50% 50%; }
+    @media (max-height:500px) { .intro-card { left:auto; right:8px; top:8px; bottom:8px; margin:0; width:min(390px,52vw); display:flex; flex-direction:column; transform:translateX(calc(100% + 40px)); } .intro-card .grow-box { flex:1 1 auto; min-height:0; height:auto !important; overflow-y:auto; } .intro-card > .main-button { flex:none; margin-top:12px; } .intro-card header { flex:none; margin-bottom:8px; } .intro-start { flex-direction:row; justify-content:center; bottom:22px; } .intro-start h1 { font-size:44px; } .intro-card { padding-top:8px; padding-bottom:12px; } .intro-show { padding-top:20px; } .page-demo { align-self:center; margin:0; } .intro-skip { right:auto; left:16px; } .page-leaf { max-height:calc(100dvh - 60px); } }
+    @media (max-height:640px) and (min-height:501px) { .intro-part { gap:12px; } .intro-part .lights .light-scene { height:56px; } .intro-show { padding-top:96px; } .page-demo { margin-bottom:14px; } .intro-card > .main-button { margin-top:14px; min-height:50px; } .page-leaf { padding:16px 18px; max-height:calc(100dvh - var(--card-up,0px) - 66px); } }
+    @media (prefers-reduced-motion:reduce) { .grow-box, .grow-in, .intro-card, .intro-show, .shelf-room, .tip-spot, .tip-card, .tip-point { transition-duration:.01s !important; animation:none !important; } .intro-start.on > *, .page-leaf { animation:none !important; } }
 
     /* scrolling instead of pages */
     .scrolling { touch-action:auto; } .scrolling::before, .scrolling::after { content:''; position:absolute; z-index:2; left:0; right:0; pointer-events:none; } .scrolling::before { top:0; height:calc(env(safe-area-inset-top) + 92px); background:linear-gradient(var(--bg) 58%, transparent); } .scrolling::after { bottom:0; height:calc(env(safe-area-inset-bottom) + 96px); background:linear-gradient(to top, var(--bg) 62%, transparent); }
@@ -1749,33 +1766,8 @@ const idbDeleteBook = async id => {
     tx.onerror = () => reject(tx.error);
   });
 };
-// First-run intro carousel flag — shown once, then never again.
-const INTRO_SEEN_KEY = 'lamplight_intro_seen_v1';
-const COACH_SEEN_KEY = 'lamplight_coach_seen_v1'; // {home,rsvp,normal: true}
-const COACH_STEPS = {
-  home: [
-    {coach: 'home-add', title: 'Add a book', body: 'EPUB, PDF, Word or plain text.'},
-    {coach: 'home-shelf', title: 'Your shelf', body: 'Tap a book to read it. Hold it for more.'},
-    {coach: 'home-stats', title: 'Your streak', body: 'Tap it for your goal, your week and your month.'}
-  ],
-  rsvp: [
-    {coach: 'rsvp-word', title: 'Speed reading', body: 'Words appear one at a time. Rest your eyes on the coloured letter.', placement: 'bottom'},
-    {coach: 'rsvp-speed', title: 'Your pace', body: 'Pull the ruler to go faster or slower.'},
-    {coach: 'rsvp-controls', title: 'Controls', body: 'Play in the middle, sleep timer on the left, normal pages on the right.'},
-    {coach: 'rsvp-customize', title: 'Look', body: 'Light, sound, letters and size.'}
-  ],
-  normal: [
-    {coach: 'reader-flow-text', title: 'Pages', body: 'Drag a page to turn it. Tap the middle to show or hide the buttons. Hold a word to highlight it.', placement: 'bottom'},
-    {coach: 'reader-mode-toggle', title: 'Speed read', body: 'Starts from the page you are on.'}
-  ]
-};
-const INTRO_SLIDES = [{headline: 'A calmer way to read.'}];
-const INTRO_FEATURES = [
-  {headline: 'Keep your place', body: 'Focus on one word at a time, right where your eyes already rest.'},
-  {headline: 'Set the mood', body: 'Choose a comfortable typeface, size, and reading light.'},
-  {headline: 'Make it yours', body: 'No account or server. Your books and progress stay on this device.'}
-];
-
+const INTRO_SEEN_KEY = 'lamplight_intro_seen_v1';      // you have seen the intro
+const COACH_SEEN_KEY = 'lamplight_coach_seen_v1';      // which tips you have seen: {home, rsvp, normal}, each with the age of those tips
 const RSVPWord = ({words, isPlaying, ink, pivotColor, glowColor, dialogueColor, isDialogue, sizeScale = 1, orpMarkerStyle = 'highlight'}) => {
   if (!words || !words.length) return null;
   const fontSize = `clamp(${(2.75 * sizeScale).toFixed(2)}rem, ${(7 * sizeScale).toFixed(1)}vw, ${(4 * sizeScale).toFixed(2)}rem)`;
@@ -1861,92 +1853,6 @@ const WordSelectionBar = ({previewText, kept, onHighlight, onCopy, onFind, onRsv
   h('div', {className: 'w-full', style: {maxWidth: 430, padding: 10, borderRadius: 30, background: 'var(--card)', color: 'var(--ink)', boxShadow: 'var(--shadow)'}},
     h('div', {className: 'flex items-center gap-2', style: {padding: '0 4px 8px 12px'}}, h('p', {className: 'flex-1 truncate', style: {fontFamily: 'var(--font-display)', fontSize: 17}}, previewText), h('button', {type: 'button', className: 'round small', 'aria-label': 'Cancel selection', onClick: onDismiss}, h(PixelIcon, {name: 'close'}))),
     h('div', {style: {display: 'grid', gridTemplateColumns: '1.25fr .8fr .8fr 1.35fr', gap: 6}}, [[kept ? 'Remove' : 'Highlight', onHighlight, true], ['Copy', onCopy], ['Find', onFind], ['Speed read', onRsvp]].map(([text, go, main]) => h('button', {key: text, type: 'button', onClick: go, style: {minHeight: 50, borderRadius: 22, fontSize: 'min(16px, 4.2vw)', whiteSpace: 'nowrap', fontWeight: 600, background: main ? 'var(--accent)' : 'var(--well)', color: main ? 'var(--on-accent)' : 'var(--ink)'}}, text)))));
-// Spotlight walkthrough overlay: dims the real (already-rendered) app behind it, cuts a
-// rounded-rect "hole" around a live target element (found by its data-coach attribute) so it
-// stays lit and clickable-looking, and draws a dashed line + arrowhead from a text callout to
-// that hole — the same coach-mark language as onboarding overlays in typical mobile apps.
-// steps: [{coach: 'data-coach value', title, body, placement?: 'top'|'bottom'}]
-const CoachmarkOverlay = ({steps, onDone, theme}) => {
-  const [stepIdx, setStepIdx] = useState(0);
-  const [rect, setRect] = useState(null);
-  const [viewport, setViewport] = useState({w: window.innerWidth, h: window.innerHeight});
-  const step = steps[stepIdx];
-  useEffect(() => {
-    const measure = () => {
-      setViewport({w: window.innerWidth, h: window.innerHeight});
-      const el = document.querySelector(`[data-coach="${step.coach}"]`);
-      if (el) {
-        const r = el.getBoundingClientRect();
-        setRect({top: r.top, left: r.left, width: r.width, height: r.height});
-      } else {
-        setRect(null);
-      }
-    };
-    measure();
-    const raf1 = requestAnimationFrame(measure);
-    const raf2 = requestAnimationFrame(() => requestAnimationFrame(measure));
-    window.addEventListener('resize', measure);
-    return () => { cancelAnimationFrame(raf1); cancelAnimationFrame(raf2); window.removeEventListener('resize', measure); };
-  }, [stepIdx, step.coach]);
-  if (!step) return null;
-  const pad = 10;
-  const hole = rect ? {top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2} : null;
-  const holeCenterX = hole ? hole.left + hole.width / 2 : viewport.w / 2;
-  // Prefer placing the callout below the hole; flip above if there isn't room.
-  const placement = step.placement || (hole && hole.top < viewport.h * 0.45 ? 'bottom' : 'top');
-  const calloutWidth = Math.min(300, viewport.w - 48);
-  const calloutLeft = Math.min(Math.max(holeCenterX - calloutWidth / 2, 20), viewport.w - calloutWidth - 20);
-  const calloutEstHeight = 190;
-  const rawCalloutTop = hole ? hole.top + hole.height + 28 : viewport.h / 2 + 60;
-  const calloutTop = placement === 'bottom' ? Math.min(rawCalloutTop, viewport.h - calloutEstHeight - 20) : undefined;
-  const rawCalloutBottom = hole ? viewport.h - hole.top + 28 : viewport.h / 2 + 60;
-  const calloutBottom = placement === 'top' ? Math.min(rawCalloutBottom, viewport.h - calloutEstHeight - 20) : undefined;
-  const arrowTargetX = holeCenterX - calloutLeft;
-  const maskId = 'coach-hole-' + stepIdx;
-
-  const spotlightSvg = /*#__PURE__*/React.createElement("svg", {className: "absolute inset-0", width: "100%", height: "100%", style: {pointerEvents: 'none'}},
-    /*#__PURE__*/React.createElement("defs", null,
-      /*#__PURE__*/React.createElement("mask", {id: maskId},
-        /*#__PURE__*/React.createElement("rect", {x: 0, y: 0, width: "100%", height: "100%", fill: "#fff"}),
-        hole && /*#__PURE__*/React.createElement("rect", {x: hole.left, y: hole.top, width: hole.width, height: hole.height, rx: 18, fill: "#000"})
-      )
-    ),
-    /*#__PURE__*/React.createElement("rect", {x: 0, y: 0, width: "100%", height: "100%", fill: "rgba(10,10,14,0.72)", mask: `url(#${maskId})`}),
-    hole && /*#__PURE__*/React.createElement("rect", {x: hole.left, y: hole.top, width: hole.width, height: hole.height, rx: 18, fill: "none", stroke: theme.chipText, strokeWidth: 2, strokeDasharray: "5 5"})
-  );
-
-  const holeIsFullScreen = hole && hole.height > viewport.h * 0.6;
-  const arrowSvg = hole && !holeIsFullScreen && /*#__PURE__*/React.createElement("svg", {className: "absolute pointer-events-none", style: {left: calloutLeft, top: placement === 'bottom' ? hole.top + hole.height : undefined, bottom: placement === 'top' ? viewport.h - hole.top : undefined, width: calloutWidth, height: 28, overflow: 'visible'}, viewBox: `0 0 ${calloutWidth} 28`},
-    /*#__PURE__*/React.createElement("defs", null,
-      /*#__PURE__*/React.createElement("marker", {id: "coach-arrowhead", markerWidth: 8, markerHeight: 8, refX: 4, refY: 4, orient: placement === 'bottom' ? "auto" : "auto-start-reverse"},
-        /*#__PURE__*/React.createElement("path", {d: "M0,0 L8,4 L0,8 Z", fill: theme.chipText})
-      )
-    ),
-    /*#__PURE__*/React.createElement("line", {x1: arrowTargetX, y1: placement === 'bottom' ? 0 : 28, x2: arrowTargetX, y2: placement === 'bottom' ? 26 : 2, stroke: theme.chipText, strokeWidth: 2, strokeDasharray: "4 4", markerEnd: "url(#coach-arrowhead)"})
-  );
-
-  const dots = steps.map((_, i) => /*#__PURE__*/React.createElement("span", {key: i, className: "rounded-full", style: {width: i === stepIdx ? 16 : 6, height: 6, background: theme.ink, opacity: i === stepIdx ? 0.9 : 0.3, transition: 'width 0.2s ease'}}));
-
-  const callout = /*#__PURE__*/React.createElement("div", {className: "absolute rounded-2xl px-5 py-4 shadow-2xl", style: {left: calloutLeft, top: calloutTop, bottom: calloutBottom, width: calloutWidth, background: theme.panel, border: `1px solid ${theme.line}`, boxShadow: '0 16px 40px rgba(0,0,0,0.45)'}},
-    /*#__PURE__*/React.createElement("p", {className: "font-display text-base font-semibold mb-1.5", style: {color: theme.ink}}, step.title),
-    /*#__PURE__*/React.createElement("p", {className: "text-sm leading-relaxed mb-4", style: {color: theme.ink, opacity: 0.82}}, step.body),
-    /*#__PURE__*/React.createElement("div", {className: "flex items-center justify-between"},
-      /*#__PURE__*/React.createElement("div", {className: "flex gap-1.5"}, dots),
-      /*#__PURE__*/React.createElement("div", {className: "flex items-center gap-3"},
-        /*#__PURE__*/React.createElement("button", {onClick: onDone, className: "text-xs font-mono", style: {color: theme.muted}}, "Skip"),
-        /*#__PURE__*/React.createElement("button", {onClick: () => stepIdx < steps.length - 1 ? setStepIdx(s => s + 1) : onDone(), className: "flex items-center gap-1 px-4 py-2 rounded-full text-sm font-semibold active:scale-95 transition-transform", style: {background: theme.playBg, color: theme.playIcon}}, stepIdx < steps.length - 1 ? "Next" : "Got it", /*#__PURE__*/React.createElement(ChevronRight, {size: 14}))
-      )
-    )
-  );
-
-  return /*#__PURE__*/React.createElement("div", {className: "fixed inset-0", style: {zIndex: 200}, role: "dialog", "aria-modal": "true", "aria-label": "App walkthrough"},
-    spotlightSvg,
-    /*#__PURE__*/React.createElement("div", {className: "absolute inset-0", onClick: e => e.stopPropagation()},
-      arrowSvg,
-      callout
-    )
-  );
-};
 const BookActions = ({book, mode, wood, onClose, onUpdate}) => {
   const [turn, setTurn] = useState(0);
   const own = LOOK_BY_TITLE.get(lookKey(book.title));
@@ -3088,6 +2994,114 @@ const FoundBar = ({n, of, flat, onStep, onList, onBack, onStay}) => h('div', {cl
   h('button', {type: 'button', className: 'round plain', 'aria-label': 'Stay on this page', onClick: onStay}, h(PixelIcon, {name: 'close'})));
 
 // ============================================================================
+// THE INTRO — you set up your own room, and the room behind the card changes while you do.
+// To add a step: put its name in INTRO_STEPS, then describe it in introParts, inside App.
+// ============================================================================
+const INTRO_STEPS = ['dark', 'light', 'radio', 'pace', 'page', 'books'];
+const PACE_WORDS = 'Words come to you one at a time. Rest your eyes on the coloured letter, and let the story pass by.'.split(' ');
+// A box that changes size smoothly. The old words fade out, the box grows or shrinks, and the new ones fade in. `k` says which words these are.
+const Grow = ({k, children, onTall}) => {
+  const [shown, setShown] = useState(k), inner = useRef(null), [tall, setTall] = useState(null), last = useRef(children);
+  if (k === shown) last.current = children;
+  useEffect(() => { if (k === shown) return; const t = setTimeout(() => setShown(k), 150); return () => clearTimeout(t); }, [k, shown]);
+  useLayoutEffect(() => { const see = () => { const px = inner.current?.offsetHeight; if (px) { setTall(px); onTall?.(px); } }; see(); const watch = new ResizeObserver(see); watch.observe(inner.current); return () => watch.disconnect(); }, []);
+  return h('div', {className: 'grow-box', style: {height: tall === null ? undefined : tall}}, h('div', {ref: inner}, h('div', {key: shown, className: 'grow-in' + (k === shown ? '' : ' out')}, last.current)));
+};
+// How far along you are: one little book for each step.
+const Steps = ({n, of}) => h('div', {className: 'steps', role: 'img', 'aria-label': `Step ${n + 1} of ${of}`}, Array.from({length: of}, (_, i) => h('i', {key: i, className: i <= n ? 'on' : '', style: {height: [15, 20, 13, 18, 16][i % 5]}})));
+// Words at your pace. A tap stops them.
+const PaceDemo = ({wpm, theme, scale, marker}) => {
+  const [i, setI] = useState(0), [on, setOn] = useState(true);
+  useEffect(() => { if (!on) return; const last = i === PACE_WORDS.length - 1, t = setTimeout(() => setI((i + 1) % PACE_WORDS.length), rsvpWordDelay(PACE_WORDS[i], 60000 / wpm) + (last ? 900 : 0)); return () => clearTimeout(t); }, [i, on, wpm]);
+  return h('button', {type: 'button', className: 'pace-demo', 'aria-label': on ? 'Pause the words' : 'Play the words', onClick: () => setOn(v => !v)}, h('span', {'aria-hidden': true, style: {opacity: on ? 1 : .55, transition: 'opacity .25s'}}, h(RSVPWord, {words: [PACE_WORDS[i]], isPlaying: on, ink: theme.ink, pivotColor: theme.pivot, glowColor: theme.glow, sizeScale: scale, orpMarkerStyle: marker})));
+};
+// A page in your letters. It turns the way you pick.
+const PageDemo = ({font, size, turn}) => h('div', {className: 'page-demo', 'aria-hidden': true}, h('div', {key: turn, className: 'page-leaf ' + turn, style: {fontFamily: font.display, fontSize: size * 16}},
+  h('p', null, 'Drag to turn the page. Tap the middle for the buttons.'), h('p', null, 'Hold a word to ', h('mark', null, 'highlight'), ', copy or find it.')));
+// The card at the bottom. `show` is the thing you see in the light above it.
+const Intro = ({on, step, parts, space, onStep, onDone, onRoom}) => {
+  const card = useRef(null), kind = INTRO_STEPS[step], part = parts[kind], room = useRef(onRoom), [live, setLive] = useState(on), [tall, setTall] = useState(0); room.current = onRoom;
+  useEffect(() => { if (on) { setLive(true); return; } const t = setTimeout(() => setLive(false), 600); return () => clearTimeout(t); }, [on]);
+  // Tells the room how much space the card takes, so the shelf can move up out of its way.
+  useLayoutEffect(() => {
+    const see = () => { const side = window.innerHeight < 500, c = card.current; if (!on || !c || step === 0) { room.current({up: 0, side: 0}); return; } room.current(side ? {up: 0, side: c.offsetWidth + 16} : {up: tall + (c.offsetHeight - c.querySelector('.grow-box').offsetHeight) + parseFloat(getComputedStyle(c).bottom), side: 0}); };
+    see(); window.addEventListener('resize', see); return () => window.removeEventListener('resize', see);
+  }, [on, step, tall, live]);
+  useEffect(() => { if (on && step) card.current?.focus({preventScroll: true}); }, [on, step]);
+  if (!on && !live) return null;
+  const last = step === INTRO_STEPS.length - 1;
+  return h('div', {className: 'intro', inert: on ? undefined : '', style: {'--card-up': space.up + 'px', '--card-side': space.side + 'px'}},
+    h('div', {className: 'intro-start' + (on && !step ? ' on' : ''), inert: on && !step ? undefined : ''}, h('h1', null, 'Lamplight'), h('button', {type: 'button', className: 'main-button', onClick: () => onStep(1)}, 'Turn on the light')),
+    h('button', {type: 'button', className: 'intro-skip' + (step ? '' : ' dark'), onClick: () => onDone()}, 'Skip'),
+    ['pace', 'page'].map(id => h('div', {key: id, className: 'intro-show' + (kind === id && on ? ' on' : ''), inert: kind === id && on ? undefined : ''}, (kind === id || live) && parts[id].show)),
+    h('section', {ref: card, tabIndex: -1, role: 'dialog', 'aria-label': part?.title || 'Welcome', inert: step ? undefined : '', className: 'intro-card' + (on && step ? ' on' : '')},
+      h('header', null, h('button', {type: 'button', className: 'round small', 'aria-label': 'Back', disabled: step < 2, onClick: () => onStep(step - 1)}, h(PixelIcon, {name: 'back'})), h('h2', {key: Math.max(1, step), className: 'grow-in'}, (part?.title ? part : parts.light).title), h(Steps, {n: Math.max(0, step - 1), of: INTRO_STEPS.length - 1})),
+      h(Grow, {k: Math.max(1, step), onTall: setTall}, h('div', {className: 'intro-part'}, (part?.body ? part : parts.light).body)),
+      h('button', {type: 'button', className: 'main-button', onClick: () => last ? onDone(true) : onStep(step + 1)}, h('span', {key: last, className: 'grow-in'}, last ? 'Open my room' : 'Next'))));
+};
+
+// ============================================================================
+// THE TIPS — a light glides from one thing to the next and a card follows it.
+// `isNew` tips are also shown, once, to people who saw the older tips. When you add a feature: give its tip
+// isNew, take isNew off the older ones, and make TIPS_AGE one higher.
+// ============================================================================
+const TIPS_AGE = 2;      // 1 was the first set
+const middleWord = () => {      // a real word near the middle of the page, to show what holding a word is
+  const w = window.innerWidth, t = window.innerHeight; let best = null, near = 1e9;
+  document.querySelectorAll('.pages [data-word-idx]').forEach(el => { if (el.textContent.trim().length < 5) return; const r = el.getClientRects()[0]; if (!r || r.left < 24 || r.right > w - 24 || r.top < 90 || r.bottom > t * .6) return; const d = Math.abs(r.left + r.width / 2 - w * .4) + Math.abs(r.top - t * .33); if (d < near) { near = d; best = el; } });
+  return best;
+};
+const TIPS = {
+  home: [
+    {at: 'home-shelf', title: 'Your shelf', body: 'Tap a book to read it. Hold it to rename it or change its spine.'},
+    {at: 'home-add', title: 'Add a book', body: 'EPUB, PDF, Word or plain text.'},
+    {at: () => document.querySelector('[data-radio]'), title: 'Radio', body: 'Rain, fire, sea, crickets or lofi while you read.', isNew: true, inIntro: true},
+    {at: 'home-room', title: 'Your room', body: 'Change the light, and back up all your books to one file.', isNew: true},
+    {at: 'home-stats', title: 'Your streak', body: 'Your goal, your week and your month.'}
+  ],
+  rsvp: [
+    {at: 'rsvp-word', title: 'Speed reading', body: 'Words come one at a time. Rest your eyes on the coloured letter.'},
+    {at: 'rsvp-speed', title: 'Your pace', body: 'Pull the ruler to go faster or slower.'},
+    {at: 'rsvp-controls', title: 'Controls', body: 'Sleep timer on the left, pages on the right.'},
+    {at: 'reader-corner', title: 'Radio, search and look', body: 'Switch on the radio, find any word in the book, or change the letters.', isNew: true}
+  ],
+  normal: [
+    {at: 'reader-flow-text', title: 'Pages', body: 'Drag to turn. Tap the middle to show or hide the buttons.'},
+    {at: middleWord, title: 'Hold a word', body: 'Highlight it, copy it, or find it in the rest of the book.', isNew: true},
+    {at: 'rsvp-customize', title: 'Look', body: 'Light, letters and how a page turns.'},
+    {at: 'reader-mode-toggle', title: 'Speed read', body: 'Starts from the page you are on.'}
+  ]
+};
+const tipTarget = tip => { const el = typeof tip.at === 'function' ? tip.at() : [...document.querySelectorAll(`[data-coach="${tip.at}"]`)].find(e => e.offsetWidth); if (!el) return null; const r = el.getBoundingClientRect(); return r.width && r.right > 0 && r.left < window.innerWidth && r.bottom > 0 && r.top < window.innerHeight ? el : null; };
+const Tips = ({tips, onDone}) => {
+  const [list] = useState(() => tips.filter(tipTarget)), [n, setN] = useState(0), [spot, setSpot] = useState(null), [tall, setTall] = useState(0), [leaving, setLeaving] = useState(false), next = useRef(null), el = useRef(null);
+  const tip = list[n], w = window.innerWidth, t = window.innerHeight, wide = Math.min(330, w - 32);
+  useLayoutEffect(() => {
+    if (!tip) { onDone(false); return; }
+    el.current = null;
+    const see = () => {
+      if (!el.current?.isConnected) el.current = tipTarget(tip); if (!el.current) return;
+      const r = el.current.getClientRects()[0] || el.current.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, pad = 10, edge = 6;
+      const left = Math.max(edge, r.left - pad), top = Math.max(edge, r.top - pad), right = Math.min(vw - edge, r.right + pad), bottom = Math.min(vh - edge, r.bottom + pad);
+      setSpot(old => old && Math.abs(old.left - left) + Math.abs(old.top - top) + Math.abs(old.width - right + left) + Math.abs(old.height - bottom + top) < 2 ? old : {left, top, width: right - left, height: bottom - top});
+    };
+    see(); const timer = setInterval(see, 160); window.addEventListener('resize', see); return () => { clearInterval(timer); window.removeEventListener('resize', see); };
+  }, [n]);
+  const leave = () => { setLeaving(true); setTimeout(() => onDone(true), 260); }, go = way => { const to = n + way; if (to < 0) return; triggerHaptic('light'); if (to >= list.length) leave(); else setN(to); };
+  const keys = useRef(null); keys.current = e => { if (e.key === 'Tab') return; e.stopPropagation(); if (e.key === 'Escape') leave(); else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } };
+  useEffect(() => { const key = e => keys.current(e); window.addEventListener('keydown', key, true); next.current?.focus({preventScroll: true}); return () => window.removeEventListener('keydown', key, true); }, []);
+  if (!tip || !spot) return null;
+  const big = spot.height > t * .55, full = tall + 100, below = !big && (spot.top + spot.height + 22 + full < t - 10 || spot.top < t - spot.top - spot.height);
+  const middle = spot.left + spot.width / 2, x = Math.max(16, Math.min(w - wide - 16, middle - wide / 2)), y = big ? t - full - Math.max(24, t * .06) : Math.max(10, Math.min(t - full - 10, below ? spot.top + spot.height + 20 : spot.top - full - 20));
+  return h('div', {className: 'tips' + (leaving ? ' leaving' : ''), role: 'dialog', 'aria-modal': true, 'aria-label': 'Tips', onClick: () => go(1)},
+    h('div', {className: 'tip-spot', style: {left: spot.left, top: spot.top, width: spot.width, height: spot.height}}),
+    h('div', {className: 'tip-card', style: {width: wide, transform: `translate(${Math.round(x)}px,${Math.round(y)}px)`}, onClick: e => e.stopPropagation()},
+      h('svg', {className: 'tip-point' + (below ? '' : ' down'), viewBox: '0 0 7 4', 'aria-hidden': true, style: {transform: `translateX(${Math.round(Math.max(26, Math.min(wide - 54, middle - x - 14)))}px)`, opacity: big ? 0 : 1}}, h('path', {d: 'M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1z', fill: 'var(--card)'})),
+      h(Grow, {k: n, onTall: setTall}, h('div', {className: 'tip-words', 'aria-live': 'polite'}, h('h2', null, tip.title), h('p', null, tip.body))),
+      h('footer', null, list.length > 1 ? h(Steps, {n, of: list.length}) : h('span'), h('div', null, n < list.length - 1 && h('button', {type: 'button', className: 'tip-skip', onClick: leave}, 'Skip'), h('button', {ref: next, type: 'button', className: 'main-button', onClick: () => go(1)}, n < list.length - 1 ? 'Next' : 'Got it')))));
+};
+
+// ============================================================================
 // PAGES — the normal reading view. A chapter is poured into columns and each column is one
 // page, so the browser itself decides where a page ends and no line can be cut or skipped.
 //   bookSections   splits a book into chapters
@@ -4094,68 +4108,34 @@ function App({hello = ''}) {
     try { return !isWebPreview() && !localStorage.getItem(INTRO_SEEN_KEY); } catch (e) { return true; }
   });
   const [introStep, setIntroStep] = useState(0);
-  // First-time coach-mark walkthroughs: one for the shelf, one for RSVP reading, one for normal
-  // (flow) reading. Each shows once per device, tracked by its own localStorage flag so re-visiting
-  // a screen later never re-triggers it.
+  // Tips: some for the shelf, some for speed reading and some for pages. Each shows once on a device. It remembers
+  // how old the tips were that you saw, so when there are new ones you only get those.
+  const sawIntro = useRef(false), triedTips = useRef(new Set()), roomRef = useRef(null), [roomSpace, setRoomSpace] = useState({up: 0, side: 0, lift: 0, small: 1});
+  // The intro's card pushes the shelf up, and makes it a bit smaller when there is little room.
+  const makeRoom = ({up, side}) => {
+    const foot = roomRef.current ? parseFloat(getComputedStyle(roomRef.current).paddingBottom) : 0, lift = up ? Math.max(0, up + 44 - foot) : 0, tall = window.innerHeight;
+    const next = {up, side, lift, foot, small: lift ? Math.max(.5, Math.min(1, (tall - up - 150) / (tall - foot - 80))) : 1, hide: up > 0 && tall - up < 180};      // no shelf when it would cover the lamp
+    setRoomSpace(old => Object.keys(next).every(k => old[k] === next[k]) ? old : next);
+  };
   const [coachSeen, setCoachSeen] = useState(() => {
     try { return JSON.parse(localStorage.getItem(COACH_SEEN_KEY) || '{}'); } catch (e) { return {}; }
   });
-  const [walkthroughStage, setWalkthroughStage] = useState(null); // null | 'home' | 'rsvp' | 'normal'
+  const [tips, setTips] = useState(null);      // {stage: 'home' | 'rsvp' | 'normal', list}
   const markCoachSeen = stage => {
     setCoachSeen(prev => {
-      const next = {...prev, [stage]: true};
+      const next = {...prev, [stage]: TIPS_AGE};
       try { localStorage.setItem(COACH_SEEN_KEY, JSON.stringify(next)); } catch (e) { /* ignore */ }
       return next;
     });
   };
-  const dismissWalkthrough = () => {
-    if (walkthroughStage) markCoachSeen(walkthroughStage);
-    setWalkthroughStage(null);
-  };
+  const tipsDue = stage => { const seen = coachSeen[stage]; return seen >= TIPS_AGE ? [] : TIPS[stage].filter(t => (!seen || t.isNew) && !(t.inIntro && sawIntro.current)); };
   const [onboardSelectedBooks, setOnboardSelectedBooks] = useState(() => {
-    try { return new Set((window.CURATED_BOOKS || []).map(b => b.id)); } catch (e) { return new Set(); }
+    return new Set(isWebPreview() ? [] : (window.CURATED_BOOKS || []).map(b => b.id));
   });
-  // --- Onboarding reading-speed calibration: a short, real timed test instead of a guessed
-  // "slow/average/fast" pick. The user reads a fixed passage at their own pace and taps "Done";
-  // words / elapsed-minutes gives an actual wpm, which becomes their starting speed. A minimum
-  // elapsed time guards against an accidental instant tap producing an absurd number, and the
-  // result is clamped + rounded to the nearest 25 to match the rest of the speed UI.
-  const SPEED_TEST_PASSAGE = "The old lighthouse keeper climbed the spiral stairs slowly, counting each worn step out of habit rather than need. Outside, the fog had rolled in thick over the harbor, swallowing the fishing boats whole. He lit the lamp anyway, the way he had every evening for thirty years, trusting that somewhere past the gray, someone was watching for it.";
-  const SPEED_TEST_WORDS = SPEED_TEST_PASSAGE.trim().split(/\s+/).length;
-  const [speedTestState, setSpeedTestState] = useState('idle'); // idle | reading | done
-  const [measuredWpm, setMeasuredWpm] = useState(null);
-  const speedTestStartRef = useRef(null);
-  const startSpeedTest = () => {
-    speedTestStartRef.current = Date.now();
-    setSpeedTestState('reading');
-  };
-  const finishSpeedTest = () => {
-    const elapsedMs = Date.now() - (speedTestStartRef.current || Date.now());
-    // Guard against a reflexive/instant tap: treat anything under 3s as noise and fall back
-    // to a sensible default rather than reporting a meaningless four-digit wpm.
-    const elapsedMin = Math.max(elapsedMs, 3000) / 60000;
-    const raw = SPEED_TEST_WORDS / elapsedMin;
-    const clamped = Math.max(100, Math.min(700, Math.round(raw / 25) * 25));
-    setMeasuredWpm(clamped);
-    setWpm(clamped);
-    setSpeedTestState('done');
-  };
-  const retrySpeedTest = () => {
-    setSpeedTestState('idle');
-    setMeasuredWpm(null);
-    speedTestStartRef.current = null;
-  };
-  const ONBOARD_SETUP_STEPS = ['font', 'size', 'theme', 'speed', 'books'];
-  const TOTAL_INTRO_STEPS = INTRO_SLIDES.length + ONBOARD_SETUP_STEPS.length;
-  // `selectedOverride` lets a "skip" action force an empty selection regardless of what's
-  // checked in onboardSelectedBooks (see skipIntro below) — without it, "skip" would silently
-  // fall back to whatever was left checked (all curated books, by default) and add them anyway.
-  // Also dedupes against books already on the shelf (by title+author, same rule the epub
-  // importer uses) so replaying the intro, or this firing more than once, can't create
-  // duplicate spines.
-  const finishIntro = selectedOverride => {
+  // Skip adds no books. Books that are already on the shelf (same title and author) are never added twice.
+  const finishIntro = keep => {
     try { localStorage.setItem(INTRO_SEEN_KEY, '1'); } catch (e) { /* ignore */ }
-    const selected = selectedOverride || onboardSelectedBooks;
+    const selected = keep ? onboardSelectedBooks : new Set();
     const toAdd = (window.CURATED_BOOKS || []).filter(b => selected.has(b.id));
     if (toAdd.length > 0) {
       setBooks(prev => {
@@ -4178,32 +4158,10 @@ function App({hello = ''}) {
         return [...newBooks, ...prev];
       });
     }
+    setOnboardSelectedBooks(new Set()); sawIntro.current = true;
+    if (keep) shelfSeen.current = false;       // the books drop onto the shelf
     setShowIntro(false);
-    if (!coachSeen.home) setWalkthroughStage('home');
   };
-  // A real "skip" — always adds nothing, no matter what's checked on the books screen.
-  const skipIntro = () => finishIntro(new Set());
-  const introSwipeRef = useRef(null);
-  const goToIntroStep = direction => {
-    const next = introStep + direction;
-    if (next >= TOTAL_INTRO_STEPS) return finishIntro();
-    setIntroStep(Math.max(0, next));
-  };
-  const startIntroSwipe = e => {
-    const touch = e.touches && e.touches[0];
-    if (touch) introSwipeRef.current = {x: touch.clientX, y: touch.clientY};
-  };
-  const endIntroSwipe = e => {
-    const start = introSwipeRef.current;
-    const touch = e.changedTouches && e.changedTouches[0];
-    introSwipeRef.current = null;
-    if (!start || !touch) return;
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
-    if (Math.abs(dx) < 52 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-    goToIntroStep(dx < 0 ? 1 : -1);
-  };
-
   const [textAlign, setTextAlign] = useState(initialSettings.textAlign ?? (typeof window !== 'undefined' && window.innerWidth < 768 ? 'left' : 'justify'));
   const [pageMode, setPageMode] = useState(initialSettings.pageMode ?? 'paginated');
   const [pageAnimStyle, setPageAnimStyle] = useState(initialSettings.pageAnimStyle ?? 'curl');
@@ -5096,7 +5054,6 @@ function App({hello = ''}) {
     setReadMode(open);
     setActiveSpineId(null);
     setLastOpenedMap(prev => ({...prev, [book.id]: Date.now()}));
-    if (!coachSeen[open]) setTimeout(() => setWalkthroughStage(open), 900);
   };
 
   // Deep link (e.g. from My Cabinet): ?book=Piranesi&author=Susanna%20Clarke
@@ -5335,6 +5292,13 @@ function App({hello = ''}) {
   // Reading on from a result means you moved there, so the way back goes away by itself.
   useEffect(() => { if (peek && Math.abs(wordIndex - peek.at) > KNOBS.peekWords) setPeek(null); }, [wordIndex, peek]);
   useEffect(() => { if (!showChapters) setFindKeys(0); }, [showChapters]);
+  // Tips come once a screen is calm: nothing open, nothing playing.
+  const tipStage = activeBook ? readMode : 'home', busyNow = showIntro || lightsOut || isLoadingBooks || isParsing || isPlaying || !!tips || !!opening || !!peek || !!wordSelection || !!activeSpineId || !!shelfEditor || !!tuner || !!toast || !!pendingDeleteId || showShelfControls || showStatsPanel || showBackup || showChapters || showThemePicker;
+  useEffect(() => {
+    if (busyNow || triedTips.current.has(tipStage)) return;
+    const list = tipsDue(tipStage); if (!list.length) return;
+    const t = setTimeout(() => { triedTips.current.add(tipStage); setTips({stage: tipStage, list}); }, activeBook ? 1000 : 1400); return () => clearTimeout(t);
+  }, [busyNow, tipStage, coachSeen]);
   // Ctrl+F or Cmd+F searches the book. Press it again for the browser's own search.
   useEffect(() => {
     if (!activeBook) return;
@@ -5349,103 +5313,6 @@ function App({hello = ''}) {
     const bg = readerTheme.bg.slice(1), ink = readerTheme.ink.slice(1);
     return '#' + [0,2,4].map(i => Math.round(parseInt(bg.slice(i,i+2),16)*0.92 + parseInt(ink.slice(i,i+2),16)*0.08).toString(16).padStart(2,'0')).join('');
   })();
-  if (showIntro && introStep === 0) {
-    return /*#__PURE__*/React.createElement("div", {className: "relative overflow-hidden", onTouchStart: startIntroSwipe, onTouchEnd: endIntroSwipe, style: {height: '100dvh', background: chromeTheme.bg, '--font-display': theme.display}},
-      /*#__PURE__*/React.createElement("div", {className: "absolute left-1/2 -translate-x-1/2 top-0 pointer-events-none", style: {zIndex: 1}},
-        /*#__PURE__*/React.createElement("svg", {viewBox: "0 0 300 600", style: {height: '72vh', width: 'auto', overflow: 'visible'}},
-          /*#__PURE__*/React.createElement("line", {x1: "150", y1: "0", x2: "150", y2: "90", stroke: isNight ? '#ffd93d' : '#e0392f', strokeWidth: "5"}),
-          /*#__PURE__*/React.createElement("rect", {x: "144", y: "90", width: "12", height: "22", fill: isNight ? '#ffd93d' : '#e0392f'}),
-          /*#__PURE__*/React.createElement("rect", {x: "126", y: "110", width: "48", height: "14", rx: "7", fill: isNight ? '#aab9d8' : '#14122e'}),
-          /*#__PURE__*/React.createElement("rect", {x: "108", y: "122", width: "84", height: "14", rx: "7", fill: isNight ? '#aab9d8' : '#14122e'}),
-          /*#__PURE__*/React.createElement("rect", {x: "86", y: "134", width: "128", height: "16", rx: "8", fill: isNight ? '#aab9d8' : '#14122e'}),
-          /*#__PURE__*/React.createElement("path", {d: "M92,148 Q88,148 88,152 L28,560 L272,560 L212,152 Q212,148 208,148 Z", fill: isNight ? '#b98fd9' : '#fff0bd', opacity: "0.85"}))),
-      /*#__PURE__*/React.createElement("div", {className: "relative z-10 flex flex-col items-center justify-end h-full px-6 pb-[max(2.25rem,env(safe-area-inset-bottom))]"},
-        /*#__PURE__*/React.createElement("div", {className: "w-full max-w-sm"},
-          /*#__PURE__*/React.createElement("div", {className: "intro-stagger flex flex-col items-center gap-1 mb-5", style: {'--intro-delay': '80ms'}},
-            /*#__PURE__*/React.createElement("span", {className: "font-display italic text-xl", style: {color: chromeTheme.ink}}, "Lamplight"),
-            /*#__PURE__*/React.createElement("h1", {className: "font-display text-2xl font-medium text-center", style: {color: chromeTheme.ink}}, "A calmer way to read.")),
-          /*#__PURE__*/React.createElement("div", {className: "flex flex-col gap-2 mb-5"}, INTRO_FEATURES.map((item, i) => /*#__PURE__*/React.createElement("div", {key: item.headline, className: "intro-stagger rounded-2xl px-4 py-3", style: {'--intro-delay': `${240 + i * 150}ms`, background: `${chromeTheme.bg}b8`, border: `1px solid ${chromeTheme.line}`, backdropFilter: 'blur(8px)'}},
-            /*#__PURE__*/React.createElement("p", {className: "text-sm font-semibold mb-0.5", style: {color: chromeTheme.ink}}, item.headline),
-            /*#__PURE__*/React.createElement("p", {className: "text-[13px] leading-relaxed", style: {color: chromeTheme.ink, opacity: 0.78}}, item.body)))),
-          /*#__PURE__*/React.createElement("div", {className: "intro-stagger flex justify-center gap-2 mb-4", style: {'--intro-delay': '700ms'}}, Array.from({length: TOTAL_INTRO_STEPS}, (_, i) => /*#__PURE__*/React.createElement("button", {key: i, onClick: () => setIntroStep(i), "aria-label": `Go to onboarding page ${i + 1}`, className: "rounded-full transition-all", style: {width: i === 0 ? 22 : 8, height: 8, background: chromeTheme.ink, opacity: i === 0 ? 0.9 : 0.35}}))),
-          /*#__PURE__*/React.createElement("button", {onClick: () => goToIntroStep(1), className: "intro-stagger w-full py-3.5 rounded-2xl font-semibold text-sm active:scale-[0.98] transition-transform", style: {'--intro-delay': '760ms', background: chromeTheme.playBg, color: chromeTheme.playIcon}}, "Set up my reading"),
-          /*#__PURE__*/React.createElement("button", {onClick: skipIntro, className: "intro-stagger w-full text-center text-xs font-mono mt-3", style: {'--intro-delay': '860ms', color: chromeTheme.ink, opacity: 0.7}}, "Use the defaults"))));
-  }
-  if (showIntro && introStep >= INTRO_SLIDES.length) {
-    const setupIdx = introStep - INTRO_SLIDES.length;
-    const setupKind = ONBOARD_SETUP_STEPS[setupIdx]; // 'font' | 'size' | 'theme' | 'speed' | 'books'
-    const isLastOverall = introStep === TOTAL_INTRO_STEPS - 1;
-    const curated = window.CURATED_BOOKS || [];
-    const toggleBook = id => setOnboardSelectedBooks(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id); else next.add(id);
-      return next;
-    });
-    const STEP_COPY = {
-      font: {title: 'Pick your typeface', desc: 'Whatever\u2019s easiest on your eyes. You can change it later in Customize.'},
-      size: {title: 'Set your text size', desc: 'Bigger or smaller, however\u2019s comfortable to read.'},
-      theme: {title: 'Choose your reading light', desc: 'Night, Lamplight, Day, or Campfire.'},
-      speed: {title: 'Find your reading pace', desc: 'Read the passage above at your normal speed, then tap Done.'},
-      books: {title: 'Choose your first books', desc: 'Free public-domain classics, stored on this device.'}
-    };
-    const copy = STEP_COPY[setupKind] || {title: '', desc: ''};
-    // The theme step's hero zone shows a live preview of whichever preset is currently
-    // selected, so the whole page (nav, hero, card) recolors as you tap between them — the
-    // same "picture that changes with your choice" idea as the reference mockups, just driven
-    // by the actual reading themes instead of static art. Every other step sits on the app's
-    // normal onboarding chrome so the nav/copy stay legible against any selected font/size.
-    const heroTheme = setupKind === 'theme' ? readingThemeTokens(READING_ALL.find(t => t.id === readingThemeId) || READING_PRESETS[0]) : chromeTheme;
-    let heroContent = null;
-    if (setupKind === 'font') {
-      heroContent = /*#__PURE__*/React.createElement("div", {className: "w-full max-w-xs flex flex-col items-center gap-8"},
-        /*#__PURE__*/React.createElement("span", {style: {fontFamily: theme.display, color: heroTheme.ink}, className: "text-6xl leading-none"}, "Aa"),
-        /*#__PURE__*/React.createElement("div", {className: "grid grid-cols-3 gap-2 w-full"}, THEMES.map((t, i) => /*#__PURE__*/React.createElement("button", {key: t.id, onClick: () => setThemeIdx(i), className: "flex flex-col items-center gap-1.5 py-3 rounded-2xl transition-colors", style: {background: i === themeIdx ? `${heroTheme.ink}14` : 'transparent', border: `1px solid ${i === themeIdx ? heroTheme.chipText : heroTheme.line}`, color: heroTheme.ink}}, /*#__PURE__*/React.createElement("span", {style: {fontFamily: t.display}, className: "text-xl leading-none"}, t.glyph), /*#__PURE__*/React.createElement("span", {className: "font-mono text-[9px] uppercase tracking-wide", style: {color: heroTheme.muted}}, t.label)))));
-    } else if (setupKind === 'size') {
-      heroContent = /*#__PURE__*/React.createElement("div", {className: "w-full max-w-xs flex flex-col items-center gap-6"},
-        /*#__PURE__*/React.createElement("p", {className: "text-center", style: {fontFamily: theme.display, fontSize: `${FONT_SIZES[fontSizeIdx]}rem`, lineHeight: 1.6, color: heroTheme.ink, transition: 'font-size 0.2s ease'}}, "The lamplight fell across the page, and the story began to glow."),
-        /*#__PURE__*/React.createElement("div", {className: "flex items-center justify-center gap-5"},
-          /*#__PURE__*/React.createElement("button", {onClick: () => setFontSizeIdx(i => Math.max(0, i - 1)), disabled: fontSizeIdx === 0, className: "w-11 h-11 flex items-center justify-center rounded-full disabled:opacity-30", style: {border: `1px solid ${heroTheme.line}`, color: heroTheme.ink}, "aria-label": "Decrease text size"}, /*#__PURE__*/React.createElement("span", {className: "font-display text-sm"}, "A")),
-          /*#__PURE__*/React.createElement("div", {className: "flex items-center gap-2"}, FONT_SIZES.map((_, i) => /*#__PURE__*/React.createElement("button", {key: i, onClick: () => setFontSizeIdx(i), "aria-label": `Text size ${i + 1}`, className: "rounded-full", style: {width: 9, height: 9, background: i === fontSizeIdx ? heroTheme.chipText : heroTheme.line}}))),
-          /*#__PURE__*/React.createElement("button", {onClick: () => setFontSizeIdx(i => Math.min(FONT_SIZES.length - 1, i + 1)), disabled: fontSizeIdx === FONT_SIZES.length - 1, className: "w-11 h-11 flex items-center justify-center rounded-full disabled:opacity-30", style: {border: `1px solid ${heroTheme.line}`, color: heroTheme.ink}, "aria-label": "Increase text size"}, /*#__PURE__*/React.createElement("span", {className: "font-display text-xl"}, "A"))));
-    } else if (setupKind === 'theme') {
-      const ActiveThemeIcon = THEME_ICON[readingThemeId] || ThemeLampIcon;
-      heroContent = /*#__PURE__*/React.createElement("div", {className: "w-full max-w-xs flex flex-col items-center gap-8"},
-        /*#__PURE__*/React.createElement(ActiveThemeIcon, {size: 64, style: {color: heroTheme.pivot}}),
-        /*#__PURE__*/React.createElement("div", {className: "grid grid-cols-2 gap-2.5 w-full"}, READING_PRESETS.map(t => /*#__PURE__*/React.createElement("button", {key: t.id, onClick: () => pickReadingTheme(t.id, t.sky), "aria-label": t.label, className: "flex items-center gap-3 px-3 py-3 rounded-2xl text-left transition-transform active:scale-[0.98]", style: {background: t.id === readingThemeId ? `${heroTheme.ink}14` : 'transparent', border: `1px solid ${t.id === readingThemeId ? heroTheme.chipText : heroTheme.line}`, color: heroTheme.ink}},
-          /*#__PURE__*/React.createElement(THEME_ICON[t.id], {size: 18, style: {color: heroTheme.chipText}}),
-          /*#__PURE__*/React.createElement("span", {className: "text-sm font-semibold"}, t.label)))));
-    } else if (setupKind === 'speed') {
-      heroContent = /*#__PURE__*/React.createElement("div", {className: "w-full max-w-xs flex flex-col items-center gap-4"},
-        /*#__PURE__*/React.createElement("div", {className: "rounded-2xl px-4 py-4 w-full", style: {background: `${heroTheme.ink}0a`, border: `1px solid ${speedTestState === 'reading' ? heroTheme.chipText : heroTheme.line}`}},
-          /*#__PURE__*/React.createElement("p", {className: "text-sm leading-relaxed", style: {fontFamily: theme.display, color: heroTheme.ink}}, SPEED_TEST_PASSAGE)),
-        speedTestState === 'idle' && /*#__PURE__*/React.createElement("button", {onClick: startSpeedTest, className: "w-full py-3 rounded-2xl text-sm font-semibold transition-transform active:scale-[0.98]", style: {background: 'transparent', border: `1.5px solid ${heroTheme.chipText}`, color: heroTheme.chipText}}, "I'm ready"),
-        speedTestState === 'reading' && /*#__PURE__*/React.createElement("button", {onClick: finishSpeedTest, className: "w-full py-3 rounded-2xl text-sm font-semibold transition-transform active:scale-[0.98]", style: {background: 'transparent', border: `1.5px solid ${heroTheme.chipText}`, color: heroTheme.chipText}}, "I'm done reading"),
-        speedTestState === 'done' && /*#__PURE__*/React.createElement(React.Fragment, null,
-          /*#__PURE__*/React.createElement("p", {className: "text-base font-semibold", style: {color: heroTheme.chipText}}, `${measuredWpm} wpm`),
-          /*#__PURE__*/React.createElement("button", {onClick: retrySpeedTest, className: "text-xs font-mono underline underline-offset-2", style: {color: heroTheme.muted}}, "Try again")));
-    } else if (setupKind === 'books') {
-      heroContent = curated.length > 0 ? /*#__PURE__*/React.createElement("div", {className: "w-full max-w-xs flex flex-col gap-2"}, curated.map(b => /*#__PURE__*/React.createElement("button", {key: b.id, onClick: () => toggleBook(b.id), className: "flex items-center gap-3 px-3 py-2.5 rounded-2xl text-left transition-colors", style: {background: onboardSelectedBooks.has(b.id) ? `${heroTheme.ink}14` : 'transparent', border: `1px solid ${onboardSelectedBooks.has(b.id) ? heroTheme.chipText : heroTheme.line}`}},
-        /*#__PURE__*/React.createElement("div", {className: "w-5 h-5 rounded-md flex items-center justify-center shrink-0", style: {background: onboardSelectedBooks.has(b.id) ? heroTheme.chipText : 'transparent', border: `1.5px solid ${onboardSelectedBooks.has(b.id) ? heroTheme.chipText : heroTheme.line}`}}, onboardSelectedBooks.has(b.id) && /*#__PURE__*/React.createElement(Check, {size: 13, style: {color: heroTheme.bg}})),
-        /*#__PURE__*/React.createElement("div", {className: "flex flex-col min-w-0"}, /*#__PURE__*/React.createElement("span", {className: "text-sm font-semibold truncate", style: {color: heroTheme.ink}}, b.title), /*#__PURE__*/React.createElement("span", {className: "text-xs truncate", style: {color: heroTheme.muted}}, b.author)))))
-        : /*#__PURE__*/React.createElement("p", {className: "text-sm text-center", style: {color: heroTheme.muted}}, "No starter books available yet.");
-    }
-    return /*#__PURE__*/React.createElement("div", {className: "relative overflow-hidden flex flex-col", onTouchStart: startIntroSwipe, onTouchEnd: endIntroSwipe, style: {height: '100dvh', background: heroTheme.bg, '--font-display': theme.display, transition: 'background 0.3s ease'}},
-      /*#__PURE__*/React.createElement("div", {className: "flex items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-2 shrink-0"},
-        /*#__PURE__*/React.createElement("button", {onClick: () => goToIntroStep(-1), className: "font-mono text-xs flex items-center gap-1", style: {color: heroTheme.muted}, "aria-label": "Previous onboarding page"}, /*#__PURE__*/React.createElement(ChevronLeft, {size: 14}), `${setupIdx + 1} of ${ONBOARD_SETUP_STEPS.length}`),
-        /*#__PURE__*/React.createElement("span", {className: "font-display italic text-sm", style: {color: heroTheme.ink}}, "Lamplight"),
-        /*#__PURE__*/React.createElement("button", {onClick: skipIntro, className: "font-mono text-xs", style: {color: heroTheme.muted}}, "Skip")),
-      /*#__PURE__*/React.createElement("div", {className: "flex-1 min-h-0 overflow-y-auto flex items-center justify-center px-6 py-4"}, heroContent),
-      /*#__PURE__*/React.createElement("div", {className: "shrink-0 rounded-t-3xl px-6 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]", style: {background: `${heroTheme.ink}0d`}},
-        /*#__PURE__*/React.createElement("h2", {className: "font-display text-xl font-medium mb-1", style: {color: heroTheme.ink}}, copy.title),
-        /*#__PURE__*/React.createElement("p", {className: "text-sm leading-relaxed mb-4", style: {color: heroTheme.muted}}, copy.desc),
-        /*#__PURE__*/React.createElement("div", {className: "flex justify-center gap-2 mb-4"}, Array.from({length: TOTAL_INTRO_STEPS}, (_, i) => /*#__PURE__*/React.createElement("button", {key: i, onClick: () => setIntroStep(i), "aria-label": `Go to onboarding page ${i + 1}`, className: "rounded-full transition-all", style: {width: i === introStep ? 22 : 8, height: 8, background: heroTheme.ink, opacity: i === introStep ? 0.9 : 0.35}}))),
-        /*#__PURE__*/React.createElement("button", {onClick: () => goToIntroStep(1), className: "w-full py-3.5 rounded-2xl font-semibold text-sm active:scale-[0.98] transition-transform", style: {background: heroTheme.playBg, color: heroTheme.playIcon}}, isLastOverall ? 'See my shelf' : 'Next')));
-  }
-  if (showIntro) {
-    const isLast = introStep === TOTAL_INTRO_STEPS - 1;
-    const slide = INTRO_SLIDES[introStep];
-    return /*#__PURE__*/React.createElement("div", {className: "relative overflow-hidden", style: {height: '100dvh', background: chromeTheme.bg, '--font-display': theme.display}}, /*#__PURE__*/React.createElement("div", {className: "absolute left-1/2 -translate-x-1/2 top-0 pointer-events-none", style: {zIndex: 1}}, /*#__PURE__*/React.createElement("svg", {viewBox: "0 0 300 600", style: {height: '76vh', width: 'auto', overflow: 'visible'}}, /*#__PURE__*/React.createElement("line", {x1: "150", y1: "0", x2: "150", y2: "90", stroke: isNight ? '#ffd93d' : '#e0392f', strokeWidth: "5"}), /*#__PURE__*/React.createElement("rect", {x: "144", y: "90", width: "12", height: "22", fill: isNight ? '#ffd93d' : '#e0392f'}), /*#__PURE__*/React.createElement("rect", {x: "126", y: "110", width: "48", height: "14", rx: "7", fill: isNight ? '#aab9d8' : '#14122e'}), /*#__PURE__*/React.createElement("rect", {x: "108", y: "122", width: "84", height: "14", rx: "7", fill: isNight ? '#aab9d8' : '#14122e'}), /*#__PURE__*/React.createElement("rect", {x: "86", y: "134", width: "128", height: "16", rx: "8", fill: isNight ? '#aab9d8' : '#14122e'}), /*#__PURE__*/React.createElement("path", {d: "M92,148 Q88,148 88,152 L28,560 L272,560 L212,152 Q212,148 208,148 Z", fill: isNight ? '#b98fd9' : '#fff0bd', opacity: "0.85"}))), /*#__PURE__*/React.createElement("div", {className: "relative z-10 flex flex-col items-center justify-end h-full px-8 pb-16"}, /*#__PURE__*/React.createElement("div", {className: "w-full max-w-xs"}, /*#__PURE__*/React.createElement("div", {className: "flex flex-col items-center gap-1.5 mb-9"}, /*#__PURE__*/React.createElement("span", {className: "font-display italic text-lg tracking-tight", style: {color: chromeTheme.ink}}, "Lamplight"), /*#__PURE__*/React.createElement("span", {className: "font-display text-sm", style: {color: chromeTheme.ink, opacity: 0.85, textShadow: '0 1px 6px rgba(0,0,0,0.35)'}}, "Read in a new ", /*#__PURE__*/React.createElement("span", {className: "italic"}, "light."))), /*#__PURE__*/React.createElement("div", {className: "flex flex-col items-center text-center gap-2.5 mb-7", style: {minHeight: 108}}, /*#__PURE__*/React.createElement("h2", {className: "font-display text-xl font-medium", style: {color: chromeTheme.ink}}, slide.headline), /*#__PURE__*/React.createElement("p", {className: "text-sm leading-relaxed", style: {color: chromeTheme.ink, opacity: 0.85, textShadow: '0 1px 6px rgba(0,0,0,0.35)'}}, slide.body)), /*#__PURE__*/React.createElement("div", {className: "flex justify-center gap-1.5 mb-6"}, INTRO_SLIDES.map((_, i) => /*#__PURE__*/React.createElement("span", {key: i, className: "rounded-full transition-all", style: {width: i === introStep ? 18 : 6, height: 6, background: chromeTheme.ink, opacity: i === introStep ? 0.9 : 0.35}}))), /*#__PURE__*/React.createElement("button", {onClick: () => isLast ? finishIntro() : setIntroStep(s => s + 1), className: "w-full py-3.5 rounded-2xl font-semibold text-sm active:scale-[0.98] transition-transform", style: {background: chromeTheme.playBg, color: chromeTheme.playIcon}}, isLast ? 'Start reading' : 'Next'), !isLast && /*#__PURE__*/React.createElement("button", {onClick: finishIntro, className: "w-full text-center text-xs font-mono mt-4", style: {color: chromeTheme.ink, opacity: 0.7}}, "Skip"))));
-  }
   // The wpm slider's inner track — reused as-is by both the normal horizontal speed bar and
   // the small-landscape vertical rail. For the vertical rail it gets wrapped in a rotated
   // container rather than rebuilt, so dragging still maps onto the same underlying <input
@@ -5530,11 +5397,12 @@ function App({hello = ''}) {
     if (r.right < 0 || r.left > window.innerWidth) { openBook(book, mode); return; }
     setOpening({book, mode, color: bookColor(book), from: {left: r.left, top: r.top, width: r.width, height: r.height}});
   };
-  const shelfChrome = !activeBook && h(React.Fragment, null,
+  const filePicker = h('input', {type: 'file', accept: '.epub,.pdf,.txt,.docx,.doc', multiple: true, ref: fileInputRef, onChange: handleFileUpload, className: 'hidden'});
+  const shelfChrome = !activeBook && (showIntro ? filePicker : h(React.Fragment, null,
     h('div', {className: 'corner left'}, h('h1', {className: 'wordmark'}, 'Lamplight')),
     h('div', {className: 'corner right'},
       h('button', {type: 'button', className: 'chip', 'aria-label': 'Reading stats', 'data-coach': 'home-stats', onClick: () => setShowStatsPanel(true)}, h(PixelFlame, {size: 21}), readingStreak)),
-    h('input', {type: 'file', accept: '.epub,.pdf,.txt,.docx,.doc', multiple: true, ref: fileInputRef, onChange: handleFileUpload, className: 'hidden'}),
+    filePicker,
     tunerCard('over-dock'),
     h('div', {className: 'dock', style: tuner ? {visibility: 'hidden', animation: 'none'} : undefined},
       h('button', {type: 'button', className: 'round', 'aria-label': 'Add book', 'data-coach': 'home-add', disabled: isParsing || !window.ePub, onClick: () => fileInputRef.current?.click()},
@@ -5542,7 +5410,7 @@ function App({hello = ''}) {
       resumeBook ? h('button', {type: 'button', className: 'resume', 'aria-label': `${started(resumeBook) ? 'Continue' : 'Start'} ${resumeBook.title}`, onClick: () => openFrom(resumeBook)},
         h('span', {className: 'words'}, h('b', null, resumeBook.title.split(/[;:]/)[0]), h('small', null, started(resumeBook) ? `${percentOf(resumeBook)}%, ${minutesText((resumeBook.words.length - resumeBook.progress) / wpm)} left` : resumeBook.author)),
         h('span', {className: 'go'}, h(PixelIcon, {name: 'play', size: 22}))) : h('span', {className: 'flex-1'}),
-      h('button', {type: 'button', className: 'round', 'aria-label': 'Look and sound', onClick: () => setShowShelfControls(true)}, h(PixelIcon, {name: skyMode === 'lamp' ? 'lamp' : skyMode, size: 33}))));
+      h('button', {type: 'button', className: 'round', 'aria-label': 'Look and sound', 'data-coach': 'home-room', onClick: () => setShowShelfControls(true)}, h(PixelIcon, {name: skyMode === 'lamp' ? 'lamp' : skyMode, size: 33})))));
   const otherFiles = books.some(b => (b.fileType || 'epub') !== 'epub') || fileTypeFilter !== 'all';
   const lookSheet = h(Sheet, {open: !activeBook && showShelfControls, onClose: () => setShowShelfControls(false), title: 'Your room'},
     lightPicker, radioField, soundOn && h(Seg, {label: 'Sleep timer', value: sleepTimerMinutes || 0, onChange: v => { setSleepTimerMinutes(v || null); setSleepTimerRemaining(v * 60); }, options: SLEEP_TIMES}),
@@ -5594,7 +5462,7 @@ function App({hello = ''}) {
   };
   const switchMode = () => {
     setIsPlaying(false); setPageControls(true);
-    setReadMode(m => { const next = m === 'rsvp' ? 'normal' : 'rsvp'; if (next === 'normal' && !coachSeen.normal) setTimeout(() => setWalkthroughStage('normal'), 500); return next; });
+    setReadMode(m => m === 'rsvp' ? 'normal' : 'rsvp');
   };
   const scrubWord = words[wordIndex] === PARA_BREAK ? words.slice(wordIndex).find(w => w !== PARA_BREAK) : words[wordIndex];
   // The cat sits on your place in the book, but never in the fire.
@@ -5619,7 +5487,7 @@ function App({hello = ''}) {
   const readerChrome = activeBook && h(React.Fragment, null,
     h('div', {className: 'corner left hides up' + (quietNow ? ' away' : '')}, h('button', {type: 'button', className: 'round', 'aria-label': 'Back to shelf', onClick: closeBook}, h(PixelIcon, {name: 'back'}))),
     tunerCard('in-book'),
-    h('div', {className: 'corner right hides up' + (quietNow ? ' away' : '')},
+    h('div', {className: 'corner right hides up' + (quietNow ? ' away' : ''), 'data-coach': 'reader-corner'},
       h('button', {type: 'button', className: 'round' + (soundOn ? ' accent' : ''), 'data-radio-button': true, 'aria-label': 'Radio', 'aria-pressed': soundOn, onClick: tapRadio}, h(PixelIcon, {name: 'radio'})),
       h('button', {type: 'button', className: 'round', 'aria-label': 'Contents', onClick: () => { setIsPlaying(false); setContentsTab('chapters'); setShowChapters(true); }}, h(PixelIcon, {name: 'list'})),
       h('button', {type: 'button', className: 'round letters', 'aria-label': 'Customize', 'data-coach': 'rsvp-customize', onClick: () => { setIsPlaying(false); setShowThemePicker(true); }}, 'Aa')),
@@ -5639,6 +5507,22 @@ function App({hello = ''}) {
     contentsTab === 'chapters' ? h('div', {className: 'chapters', ref: el => { if (el && !el.dataset.ready) { el.dataset.ready = '1'; el.querySelector('.here')?.scrollIntoView({block: 'center'}); } }}, (activeBook.chapters || []).map((c, i) => h('button', {key: i, type: 'button', className: i === Math.max(0, currentChapterIdx) ? 'here' : '', onClick: () => jumpTo(c.index)}, h('span', null, niceTitle(c.title)), h('small', null, minutesText(((activeBook.chapters[i + 1]?.index ?? words.length) - c.index) / wpm)))))
       : marks.length ? marks.map(m => h('div', {key: m.start, className: 'quote-row'}, h('button', {type: 'button', className: 'quote', onClick: () => { setReadMode('normal'); jumpTo(m.start); }}, joinWords(words.slice(m.start, Math.min(m.end + 1, m.start + 60)))), h('button', {type: 'button', className: 'round small', 'aria-label': 'Remove highlight', onClick: () => removeHighlightAt(m.start)}, h(PixelIcon, {name: 'close'}))))
         : h('p', {style: {color: 'var(--soft)', fontSize: 16, lineHeight: 1.5}}, 'Hold a word on a page to highlight it.'))));
+  // What each step of the intro shows. `show` appears in the light, `body` is on the card.
+  const showsDemo = showIntro && ['pace', 'page'].includes(INTRO_STEPS[introStep]);
+  const toPick = (window.CURATED_BOOKS || []).filter(b => !books.some(x => sampleBookKey(x) === sampleBookKey(b)));
+  const introRow = (text, icon, onClick) => h('button', {key: text, type: 'button', className: 'toggle', disabled: isLoadingBooks || isParsing, onClick: () => { triggerHaptic('light'); onClick(); }}, h('span', null, text), h('span', {className: 'round small'}, h(PixelIcon, {name: icon})));
+  const introParts = {
+    light: {title: 'Your light', body: lightPicker},
+    radio: {title: 'Your radio', body: h('div', {className: 'intro-radio'}, h('button', {type: 'button', className: 'round small' + (soundOn ? ' accent' : ''), 'aria-label': soundOn ? 'Switch the radio off' : 'Switch the radio on', onClick: powerRadio}, h(PixelIcon, {name: 'power'})), h(Dial, {station, on: soundOn, onPick: pickStation}))},
+    pace: {title: 'Your pace', show: h(PaceDemo, {wpm, theme: readerTheme, scale: FONT_SIZES[fontSizeIdx] / FONT_SIZES[1], marker: orpMarkerStyle}), body: speedRow},
+    page: {title: 'Your pages', show: h(PageDemo, {font: theme, size: FONT_SIZES[fontSizeIdx], turn: pageAnimStyle}), body: h(React.Fragment, null,
+      h('div', {className: 'intro-fonts', role: 'group', 'aria-label': 'Letters'}, THEMES.map((t, i) => h('button', {key: t.id, type: 'button', 'aria-label': t.label, 'aria-pressed': i === themeIdx, onClick: () => setThemeIdx(i), style: {fontFamily: t.display}}, 'Aa'))),
+      h(Seg, {value: fontSizeIdx, onChange: setFontSizeIdx, options: FONT_SIZES.map((s, i) => [i, 'A', {fontFamily: theme.display, fontSize: 13 + i * 4}])}),
+      h(Seg, {value: pageAnimStyle, onChange: setPageAnimStyle, options: [['slide', 'Slide'], ['curl', 'Flip'], ['fade', 'Fade']]}))},
+    books: {title: 'Your books', body: h(React.Fragment, null,
+      toPick.length > 0 && h('div', {className: 'intro-books'}, toPick.map(b => h('button', {key: b.id, type: 'button', 'aria-label': b.title, 'aria-pressed': onboardSelectedBooks.has(b.id), onClick: () => { triggerHaptic('light'); setOnboardSelectedBooks(old => { const next = new Set(old); next.has(b.id) ? next.delete(b.id) : next.add(b.id); return next; }); }}, h(BookFace, {book: b})))),
+      h('div', null, introRow('Add my own', 'add', () => fileInputRef.current?.click()), introRow('Load a backup', 'box', () => { finishIntro(false); setShowBackup(true); }), introRow('Fill the shelf with classics', 'page', addStarterShelf)))}
+  };
   const readerSheet = h(Sheet, {open: !!activeBook && showThemePicker, onClose: () => setShowThemePicker(false), title: 'Look'},
     lightPicker, radioField,
     h(Field, {label: 'Letters'}, h('div', {className: 'fonts'}, THEMES.map((t, i) => h('button', {key: t.id, type: 'button', 'aria-pressed': i === themeIdx, onClick: () => setThemeIdx(i), style: {fontFamily: t.display}}, t.label)))),
@@ -6176,7 +6060,7 @@ function App({hello = ''}) {
                   }),
                 )
               : skyMode === 'lamp'
-                ? h('div', {key: 'light-InteractiveLamp', className: 'pointer-events-none light-in', style: {position: 'absolute', inset: 0}}, h(InteractiveLamp, {
+                ? h('div', {key: 'light-InteractiveLamp', className: 'pointer-events-none light-in', style: {position: 'absolute', inset: 0, transition: 'translate .6s var(--glide)', translate: showIntro ? `${-roomSpace.side / 2}px ${introStep && isMobileView && !isSmallLandscape && viewportHeight < 700 ? -84 : 0}px` : '0px 0px'}}, h(InteractiveLamp, {
                     wrapperClassName: 'absolute pointer-events-none',
                     wrapperStyle: {top: '0%', left: '50%', transform: 'translateX(-50%)', width: '85%', maxWidth: 340},
                     ink: readerTheme.ink,
@@ -6238,7 +6122,8 @@ function App({hello = ''}) {
           h('div', {className: isSmallLandscape ? 'h-2 shrink-0' : 'h-20 shrink-0', style: shelfRows.list.length > 1 ? {height: shelfRows.top} : undefined}),
           h(
             'div',
-            {className: isSmallLandscape ? 'flex-1 min-h-0 flex flex-col pb-[118px]' : 'flex-1 min-h-0 flex flex-col pb-[calc(max(5.5rem,env(safe-area-inset-bottom))_+_19vh)]', style: !isSmallLandscape && shelfRows.list.length > 1 ? {paddingBottom: `calc(${shelfRows.bottom}px + env(safe-area-inset-bottom))`} : undefined},
+            {ref: roomRef, className: 'shelf-room ' + (isSmallLandscape ? 'flex-1 min-h-0 flex flex-col pb-[118px]' : 'flex-1 min-h-0 flex flex-col pb-[calc(max(5.5rem,env(safe-area-inset-bottom))_+_19vh)]'),
+              style: {...(!isSmallLandscape && shelfRows.list.length > 1 && {paddingBottom: `calc(${shelfRows.bottom}px + env(safe-area-inset-bottom))`}), ...(roomSpace.foot && {'--foot': roomSpace.foot + 'px'}), ...(showIntro && {transform: `translate(${-roomSpace.side / 2}px, ${(showsDemo ? 30 : 0) - roomSpace.lift}px) scale(${roomSpace.small})`, opacity: showsDemo || roomSpace.hide ? 0 : 1})}},
             books.length > 0
               ? h(
                   React.Fragment,
@@ -6410,7 +6295,7 @@ function App({hello = ''}) {
                       row < shelfRows.list.length - 1 ? h('div', {style: {marginRight: 'auto'}}) : h(
                         'div',
                         {className: 'shrink-0 sticky right-0 pointer-events-none', style: {marginRight: 'auto', marginLeft: fullCoverView ? 0 : 10, zIndex: 6}},
-                        h(ShelfCat, {who: CAT_FOR_LIGHT[skyMode] || 'cali', theme: readerTheme, awake: lightsOut, wide: true}), h(ShelfRadio, {on: soundOn, station, onTap: tapRadio}),
+                        h(ShelfCat, {who: CAT_FOR_LIGHT[skyMode] || 'cali', theme: readerTheme, awake: lightsOut, wide: true}), h(ShelfRadio, {on: soundOn, station, onTap: showIntro ? powerRadio : tapRadio}),
                       ),
                     ),
                     h(
@@ -6434,7 +6319,7 @@ function App({hello = ''}) {
                     {className: 'flex-1 min-h-0 flex flex-col w-full max-w-[1100px] mx-auto', style: {transform: `scale(${shelfScale})`, transformOrigin: 'bottom center'}},
                     h(
                       'div',
-                      {className: 'flex-1 min-h-0 flex flex-col items-center justify-end gap-3 text-center'},
+                      {className: 'flex-1 min-h-0 flex flex-col items-center justify-end gap-3 text-center' + (showIntro ? ' just-cat' : '')},
                       h(
                         'button',
                         {
@@ -6466,7 +6351,7 @@ function App({hello = ''}) {
                         'Add starter shelf',
                       ),
                       h('button', {type: 'button', onClick: () => setShowBackup(true), className: 'main-button quiet'}, 'Load a backup'),
-                      h(ShelfCat, {who: CAT_FOR_LIGHT[skyMode] || 'cali', theme: readerTheme, awake: lightsOut, wide: true}),
+                      h('div', null, h(ShelfCat, {who: CAT_FOR_LIGHT[skyMode] || 'cali', theme: readerTheme, awake: lightsOut, wide: true}), h(ShelfRadio, {on: soundOn, station, onTap: showIntro ? powerRadio : tapRadio})),
                     ),
                     h(Plank, {color: KNOBS.shelfWood[skyMode] || '#8a5a35'}),
                   ),
@@ -6490,7 +6375,7 @@ function App({hello = ''}) {
           h('div', {className: 'two'},
             h('button', {type: 'button', className: 'main-button quiet', style: {background: 'var(--well)'}, onClick: () => setPendingDeleteId(null)}, 'Keep it'),
             h('button', {type: 'button', className: 'main-button', style: {background: '#c9382f', color: '#fff'}, onClick: confirmDelete}, 'Delete')))),
-    !activeBook && h(LightsOut, {on: lightsOut, onLight: () => setLightsOut(false), who: CAT_FOR_LIGHT[skyMode] || 'cali', radio: soundOn, onRadio: powerRadio}),
+    !activeBook && h(LightsOut, {on: lightsOut || (showIntro && introStep === 0), onLight: () => showIntro && introStep === 0 ? setIntroStep(1) : setLightsOut(false), who: CAT_FOR_LIGHT[skyMode] || 'cali', radio: soundOn, onRadio: powerRadio}),
     toast &&
       h(
         'button',
@@ -6511,7 +6396,8 @@ function App({hello = ''}) {
         },
         toast,
       ),
-    walkthroughStage && COACH_STEPS[walkthroughStage] && h(CoachmarkOverlay, {steps: COACH_STEPS[walkthroughStage], onDone: dismissWalkthrough, theme: readerTheme}),
+    !activeBook && h(Intro, {on: showIntro, step: introStep, parts: introParts, space: roomSpace, onStep: n => { triggerHaptic('light'); setIntroStep(n); }, onDone: finishIntro, onRoom: makeRoom}),
+    tips && h(Tips, {key: tips.stage, tips: tips.list, onDone: saw => { if (saw) markCoachSeen(tips.stage); setTips(null); }}),
   );
 }
 const root = ReactDOM.createRoot(document.getElementById('root'));

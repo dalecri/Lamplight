@@ -8,7 +8,12 @@ Web visitors land directly on the shelf with three bundled classics: **Frankenst
 
 **Your room → Add starter shelf** (or **Add starter shelf** on an empty shelf) loads 11 more free classics on demand from `starter-books.js`: The Time Machine, The War of the Worlds, The Island of Doctor Moreau, Dr. Jekyll and Mr. Hyde, The Picture of Dorian Gray, The Turn of the Screw, The Great Gatsby, Anne of Green Gables, and The Wind in the Willows (Standard Ebooks CC0 editions, credited in each book), plus Carmilla and The Yellow Wallpaper (Project Gutenberg, notices retained). With Frankenstein they form a 12-book starter shelf. Adding it never touches existing books or progress, and already-present titles are skipped.
 
-Samples are added once to an empty browser library. Existing personal libraries are left alone, progress persists normally, and deleted samples stay deleted. **Your room (the light button) → Restore sample books** (or **Try sample books** on an empty shelf) restores missing titles without resetting existing progress. Native Capacitor builds retain their onboarding flow and optional book selection. Web users can still access setup through **Your room → Replay intro**.
+Samples are added once to an empty browser library. Existing personal libraries are left alone, progress persists normally, and deleted samples stay deleted. **Your room (the light button) → Restore sample books** (or **Try sample books** on an empty shelf) restores missing titles without resetting existing progress. The intro is described below.
+
+### The intro and the tips
+The intro starts in the dark with **Turn on the light**, then sets up the light, radio, reading pace, pages and books, one card each, with the real shelf behind it. It can be skipped at any point. Phone app builds show it once, with books to pick from. On the web people go straight to the shelf, and **Your room → Replay intro** opens it.
+
+Tips point at real buttons, once per screen: the shelf, speed reading and pages. They also show on the web. To add one for a new feature, add it to `TIPS` with `isNew: true`, take `isNew` off the older ones and make `TIPS_AGE` one higher. People who saw the older tips then only get the new ones. The intro's steps are in `INTRO_STEPS`, and what each shows is in `introParts`.
 
 ## What it does
 
@@ -26,7 +31,7 @@ Samples are added once to an empty browser library. Existing personal libraries 
 - Each book opens the way you last read it: speed reading or pages.
 - **Backup** (**Your room → Backup**): saves the whole shelf to one file and loads it back on the same or another device, with no account. The file holds every book with its cover, spine, place and highlights, plus reading days, word goal, light, letters and other settings. Loading one only adds: books you already have are joined, highlights are kept from both, and you choose whether your place moves to the furthest one. Loading it twice changes nothing. A damaged, cut short or newer file is refused before anything changes. Easy settings: `backupName` and `boxBooks` in `KNOBS`.
 - **Sleep timer** with preset durations (15/30/45/60 min) that pauses playback when it elapses.
-- **A one-time onboarding flow** that walks through typeface, text size, a real timed reading-speed calibration (not a guess), reading theme, and an optional set of curated starter books.
+- **A one-time intro** where you turn on the light, then set up your light, radio, reading pace, pages and books in your real room. Short tips then point out the rest.
 - **Small-screen landscape**: on a phone turned sideways the speed ruler and the play buttons sit side by side.
 
 ## The promo page
@@ -42,7 +47,7 @@ Everything lives in a single `index.html`. No build step, no bundler. All third-
 - **State**: one big function component (`App`). No external state library — everything is `useState`/`useEffect`/`useRef`, with a handful of module-level pure helper functions above the component (word-timing math, color math, template/theme lookups, etc.).
 - **Persistence**: two local stores, both scoped entirely to the browser/WebView:
   - **IndexedDB** (`lamplight_local_db`, store `books`, keyed by `id`) — the actual book records: title, author, cover (data URL), word array, chapters, and reading progress (a word index). This is the only place book text lives.
-  - **localStorage** — three small JSON blobs: `lamplight_settings_v1` (all user preferences — theme, font, wpm, layout toggles, etc.), `lamplight_stats_v1` (lifetime words read + a per-day `{words, wpmSum}` map for the streak/chart), and one-off flags (`lamplight_intro_seen_v1`, `lamplight_web_samples_v1`) that gate onboarding and web sample-book seeding. Backup also remembers the day of your last one in `lamplight_last_backup_v1`.
+  - **localStorage** — three small JSON blobs: `lamplight_settings_v1` (all user preferences — theme, font, wpm, layout toggles, etc.), `lamplight_stats_v1` (lifetime words read + a per-day `{words, wpmSum}` map for the streak/chart), and one-off flags (`lamplight_intro_seen_v1`, `lamplight_coach_seen_v1`, `lamplight_web_samples_v1`) that gate the intro, the tips and web sample-book seeding. Backup also remembers the day of your last one in `lamplight_last_backup_v1`.
 - **Native bridge (optional)**: a few hooks are written defensively for a Capacitor wrapper if one is ever added — haptics (`window.Capacitor?.Plugins?.Haptics`, falling back to `navigator.vibrate`) and a `lamplight-volume` custom window event a native shell could dispatch to bump reading speed from hardware volume buttons. Neither is required for the web app to work; they're just no-ops without a native layer.
 
 ## Key files/sections to know if you're editing this
@@ -61,4 +66,4 @@ Everything lives in a single `index.html`. No build step, no bundler. All third-
 
 ## Local development
 
-There's nothing to install. Serve the folder with any static file server (e.g. `python3 -m http.server`) and open it — required for PDF import, which loads `vendor/pdfjs/pdf.min.mjs` as an ES module and won't run over a bare `file://` URL in most browsers. `books-data.js` (referenced but not required to exist) can optionally define `window.CURATED_BOOKS` — an array of pre-bundled starter books offered during onboarding.
+There's nothing to install. Serve the folder with any static file server (e.g. `python3 -m http.server`) and open it — required for PDF import, which loads `vendor/pdfjs/pdf.min.mjs` as an ES module and won't run over a bare `file://` URL in most browsers. `books-data.js` (referenced but not required to exist) can optionally define `window.CURATED_BOOKS` — an array of pre-bundled starter books offered in the intro.
