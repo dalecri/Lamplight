@@ -596,6 +596,31 @@
     .quote-note { width:100%; text-align:left; padding:0 52px 0 20px; font-size:15px; line-height:1.5; color:var(--soft); white-space:pre-wrap; overflow-wrap:anywhere; }
     .quote { border-left:4px var(--dash, solid) var(--line, var(--accent)); }
 
+    /* the quotes notebook: it lies under the light, with a ribbon for each colour. --cover comes from the script */
+    .quotes-view { position:fixed; inset:0; z-index:30; }
+    .notebook { position:absolute; left:8px; right:8px; top:max(104px, calc(env(safe-area-inset-top) + 62px)); bottom:max(10px, env(safe-area-inset-bottom)); max-width:1040px; max-height:940px; margin:auto auto 0; outline:none; animation:notebook-in .55s var(--glide) backwards; } .notebook.tails { bottom:calc(max(6px, env(safe-area-inset-bottom)) + 54px); }
+    .nb-cover { position:relative; height:100%; padding:8px 8px 8px 20px; border-radius:10px 28px 28px 10px; box-shadow:var(--lift); background:repeating-linear-gradient(rgba(255,255,255,.5) 0 8px, transparent 8px 16px) 9px 0/2px 100% no-repeat, var(--cover); }
+    .nb-pages { position:relative; display:flex; height:100%; border-radius:4px 21px 21px 4px; overflow:hidden; background:var(--card); }
+    .nb-page { flex:1 1 0; min-width:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:0 16px 44px; scrollbar-width:thin; scrollbar-color:var(--well) transparent; }
+    .wide .nb-cover { padding:10px; border-radius:28px; background:var(--cover); } .wide .nb-pages { border-radius:19px; } .wide .nb-page { padding:0 34px 56px; }
+    .nb-fold { position:absolute; top:0; bottom:0; left:50%; width:72px; margin-left:-36px; pointer-events:none; background:linear-gradient(to right, transparent, rgba(0,0,0,.05) 30%, rgba(0,0,0,.2) 50%, rgba(0,0,0,.05) 70%, transparent); }
+    .nb-head { padding-top:18px; } .wide .nb-head { padding-top:30px; } .nb-title { font-family:'Fraunces',serif; font-size:28px; font-weight:600; line-height:1.2; letter-spacing:-.02em; }
+    .nb-books { display:flex; gap:12px; margin:10px -16px 0; padding:6px 16px 10px; overflow-x:auto; -webkit-overflow-scrolling:touch; } .nb-books button { flex:none; border-radius:4px; transition:opacity .25s, transform .3s var(--spring); } .nb-books button:active { transform:scale(.95); }
+    .nb-books .book-face { width:54px; height:81px; font-size:8px; } .nb-books.one button { opacity:.45; } .nb-books.one button[aria-pressed="true"] { opacity:1; outline:3px solid var(--accent); outline-offset:2px; }
+    .wide .nb-books { display:grid; grid-template-columns:repeat(auto-fill, 84px); justify-content:space-between; gap:20px 14px; margin:18px 0 0; padding:0 0 10px; overflow:visible; } .wide .nb-books .book-face { width:84px; height:126px; font-size:11px; }
+    .nb-list section + section { margin-top:18px; } .wide .nb-list { padding-top:18px; }
+    .nb-book { position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:12px; padding:12px 0 6px; background:var(--card); font-family:'Fraunces',serif; font-size:19px; font-weight:600; line-height:1.25; } .nb-book .book-face { width:24px; height:36px; font-size:4px; border-radius:2px; } .nb-book > span:last-child { min-width:0; overflow-wrap:anywhere; }
+    .nb-quote { display:block; width:100%; margin-top:8px; padding:9px 10px 10px 15px; border-left:4px var(--dash, solid) var(--line, var(--accent)); border-radius:0 16px 16px 0; text-align:left; transition:background .2s; } .nb-quote:active, .nb-quote.here { background:var(--well); } @media (hover:hover) { .nb-quote:hover { background:var(--well); } }
+    .nb-words { display:block; font-family:var(--font-display); font-size:18px; line-height:1.5; overflow-wrap:anywhere; } .nb-note { display:block; margin-top:7px; font-size:15px; line-height:1.45; color:var(--soft); white-space:pre-wrap; overflow-wrap:anywhere; }
+    .nb-ribbons { position:absolute; top:calc(100% - 6px); right:24px; display:flex; gap:8px; } .wide .nb-ribbons { right:44px; }
+    .nb-ribbon { width:44px; height:50px; padding-bottom:4px; display:grid; place-items:center; color:var(--ink); background:linear-gradient(var(--fill), var(--fill)), var(--page-bg); clip-path:polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%); transition:height .35s var(--spring), opacity .25s; }
+    .nb-ribbon i { font:600 18px/1 'Fraunces', serif; text-decoration-line:var(--under); text-decoration-style:var(--dash); text-decoration-color:var(--line); text-decoration-thickness:2px; text-underline-offset:3px; text-decoration-skip-ink:none; } .nb-ribbon:focus-visible i { outline:2px solid var(--ink); outline-offset:4px; }
+    .nb-ribbons.one .nb-ribbon { height:40px; opacity:.6; } .nb-ribbons.one .nb-ribbon[aria-pressed="true"] { height:58px; opacity:1; }
+    .found-bar.short { padding-left:6px; } .found-bar.short .found-home { margin-left:0; }
+    @keyframes notebook-in { from { transform:translateY(60px); opacity:0; } } @media (prefers-reduced-motion:reduce) { .notebook { animation:none; } .nb-ribbon { transition:none; } }
+    @media (max-width:359px) { .corner.right { gap:6px; } .wordmark { font-size:20px; } .nb-ribbon { width:40px; } .nb-ribbons { gap:6px; right:18px; } }
+    @media (max-height:499px) { .notebook { top:max(8px, env(safe-area-inset-top)); left:calc(max(8px, env(safe-area-inset-left)) + 64px); right:max(8px, env(safe-area-inset-right)); } }
+
     /* search inside a book */
     .stick:has(.find-box) { display:flex; flex-direction:column; gap:14px; top:-6px; margin:-6px -10px 0; padding:6px 10px 10px; }
     .stick .seg button { white-space:nowrap; } @media (max-width:359px) { .stick .seg button { font-size:14px; } }
@@ -726,6 +751,8 @@ const KNOBS = {
     {id: 'rose', name: 'Rose', color: '#ef6592', line: 'double'}
   ],
   peekWords: 1000,      // read this far on from a search result and the way back to your old page goes away
+  quoteLength: 150,     // in the quotes notebook, a highlight longer than this many words is cut short
+  notebookColor: '',    // the notebook's cover, like '#7b4a3a'. Empty: it goes with the light
   maxShelves: 3,        // when you have a lot of books, up to this many shelves
   darkness: 0.94,      // how dark the room gets when you tap the light (0 to 1)
   shelfWood: {stars: '#dcc9a0', lamp: '#8a5a35', clouds: '#6d7bb8', campfire: '#6b4426'} // shelf colour for each light
@@ -2185,6 +2212,7 @@ const ICONS = {
   box: ['...........', '.#.......#.', '###########', '#....#....#', '#....#....#', '###########', '#.........#', '#..##.....#', '#.........#', '###########', '...........'],
   find: ['...........', '...####....', '..#....#...', '.#......#..', '.#......#..', '.#......#..', '.#......#..', '..#....#...', '...######..', '........##.', '.........#.'],
   pen: ['........##.', '.......#.##', '......#...#', '.....#...#.', '....#...#..', '...#...#...', '..#...#....', '.#...#.....', '.##.#......', '.###.......', '...........'],
+  quote: ['...........', '...........', '.####.####.', '.####.####.', '.####.####.', '...##...##.', '...##...##.', '..##...##..', '.##...##...', '...........', '...........'],
   power: ['.....#.....', '.....#.....', '..##.#.##..', '.##..#..##.', '.#...#...#.', '##...#...##', '##.......##', '.#.......#.', '.##.....##.', '..#######..', '...........'],
   sound: ['...........', '....#......', '...##...#..', '####..#..#.', '####...#.#.', '####...#.#.', '####...#.#.', '####..#..#.', '...##...#..', '....#......', '...........'],
   quiet: ['...........', '....#......', '...##......', '####..#...#', '####...#.#.', '####....#..', '####...#.#.', '####..#...#', '...##......', '....#......', '...........'],
@@ -3146,6 +3174,10 @@ const FindInBook = ({book, query, onQuery, place, now, wantsKeys, who, theme, ta
         split ? h(Seg, {value: only, onChange: setOnly, options: [['all', `All (${every.length.toLocaleString()})`], ['read', `Read so far (${read.length.toLocaleString()})`]]}) : h('p', {className: 'find-count', role: 'status'}, `${every.length.toLocaleString()} found`))),
     searching ? h('div', {ref: list, className: 'find-list'}, rows.length ? rows : ready && query === asked && h('div', {className: 'find-none'}, h(ShelfCat, {who, theme, sleepTime: true, size: 4}), h('p', {role: 'status'}, `No \u201c${asked.trim()}\u201d in this book`))) : children);
 };
+// After you tap a quote: go back to the notebook, or stay in the book.
+const QuoteBar = ({flat, onBack, onStay}) => h('div', {className: 'found-bar short' + (flat ? ' flat' : ''), role: 'group', 'aria-label': 'Quotes', onClick: e => e.stopPropagation()},
+  h('button', {type: 'button', className: 'found-home', onClick: onBack}, 'Back to quotes'),
+  h('button', {type: 'button', className: 'round plain', 'aria-label': 'Stay on this page', onClick: onStay}, h(PixelIcon, {name: 'close'})));
 // After you pick a line: step to the next one, or go back to the page you were reading.
 const FoundBar = ({n, of, flat, onStep, onList, onBack, onStay}) => h('div', {className: 'found-bar' + (flat ? ' flat' : ''), role: 'group', 'aria-label': 'Search results', onClick: e => e.stopPropagation()},
   h('button', {type: 'button', className: 'round plain', 'aria-label': 'Previous result', disabled: n < 1, onClick: () => onStep(-1)}, h(PixelIcon, {name: 'back'})),
@@ -3153,6 +3185,50 @@ const FoundBar = ({n, of, flat, onStep, onList, onBack, onStay}) => h('div', {cl
   h('button', {type: 'button', className: 'round plain flip', 'aria-label': 'Next result', disabled: n >= of - 1, onClick: () => onStep(1)}, h(PixelIcon, {name: 'back'})),
   h('button', {type: 'button', className: 'found-home', onClick: onBack}, 'Back to my page'),
   h('button', {type: 'button', className: 'round plain', 'aria-label': 'Stay on this page', onClick: onStay}, h(PixelIcon, {name: 'close'})));
+
+// ============================================================================
+// QUOTES — a notebook with every highlight and note from every book. It lies under the light, where the shelf was.
+// It only reads what is saved with each book ({start, end, color, note}), and saves nothing itself.
+//   shelf   the books that have highlights: [{book, marks}], the one you read last comes first
+//   view    what you picked: {book, color}. Empty means everything
+//   kept    remembers how far down you were, for when you come back from a book: {n, top, last}
+// ============================================================================
+const quoteId = (book, mark) => book.id + ':' + mark.start;
+const quoteWords = (words, m) => joinWords(words.slice(m.start, Math.min(m.end + 1, m.start + KNOBS.quoteLength))) + (m.end - m.start >= KNOBS.quoteLength ? '\u2026' : '');
+const QUOTES_AT_ONCE = 40;      // more are written in as you scroll, so hundreds open as fast as three
+const Quotes = ({shelf, view, kept, wide, who, theme, onView, onOpen, onClose}) => {
+  const page = useRef(null), root = useRef(null), [n, setN] = useState(kept.n || QUOTES_AT_ONCE), {book, color} = view;
+  const has = (marks, id) => marks.some(m => inkOf(m.color).id === id);
+  const inks = useMemo(() => MARK_COLORS.filter(c => shelf.some(s => has(s.marks, c.id))), [shelf]);
+  const rows = useMemo(() => shelf.filter(s => !book || s.book.id === book).flatMap(s => s.marks.filter(m => !color || inkOf(m.color).id === color).map(mark => ({book: s.book, mark}))), [shelf, book, color]);
+  const more = () => { const el = page.current; kept.top = el.scrollTop; if (n < rows.length && el.scrollHeight - el.scrollTop - el.clientHeight < 900) { kept.n = n + QUOTES_AT_ONCE; setN(kept.n); } };
+  useLayoutEffect(() => { page.current.scrollTop = kept.top || 0; root.current.focus({preventScroll: true}); }, []);
+  useEffect(more, [n, rows]);
+  useEffect(() => { const key = e => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key); }, []);
+  // Tap a book or a ribbon to see only those quotes, and again to see them all. A choice that would leave the page empty lets go of the other one.
+  const pick = next => { triggerHaptic('light'); Object.assign(kept, {n: QUOTES_AT_ONCE, top: 0, last: null}); setN(QUOTES_AT_ONCE); page.current.scrollTop = 0; onView(next); };
+  const pickBook = s => pick(book === s.book.id ? {color} : {book: s.book.id, color: has(s.marks, color) ? color : undefined});
+  const pickInk = id => pick(color === id ? {book} : {color: id, book: shelf.some(s => s.book.id === book && has(s.marks, id)) ? book : undefined});
+  const covers = (wide ? shelf.length > 0 : shelf.length > 1) && h('div', {className: 'nb-books no-scrollbar' + (book ? ' one' : ''), role: 'group', 'aria-label': 'Books'},
+    shelf.map(s => h('button', {key: s.book.id, type: 'button', 'aria-label': s.book.title, 'aria-pressed': book === s.book.id, onClick: () => pickBook(s)}, h(BookFace, {book: s.book}))));
+  const head = h('div', {key: 'head', className: 'nb-head'}, h('h2', {className: 'nb-title'}, 'Quotes'), covers);
+  // One part for each book, so its name stays at the top while you scroll through it.
+  const parts = []; rows.slice(0, n).forEach(r => { const part = parts[parts.length - 1]; if (part?.book === r.book) part.marks.push(r.mark); else parts.push({book: r.book, marks: [r.mark]}); });
+  const list = parts.map(({book: b, marks}) => h('section', {key: b.id}, h('h3', {className: 'nb-book'}, h(BookFace, {book: b}), h('span', null, b.title.split(/[;:]/)[0])),
+    marks.map(mark => h('button', {key: mark.start, type: 'button', className: `nb-quote ink-${inkOf(mark.color).id}` + (kept.last === quoteId(b, mark) ? ' here' : ''), onClick: () => onOpen(b, mark)},
+      h('span', {className: 'nb-words'}, quoteWords(b.words, mark)), mark.note && h('span', {className: 'nb-note'}, mark.note)))));
+  const empty = h('div', {className: 'find-none'}, h(ShelfCat, {who, theme, sleepTime: true, size: 4}), h('p', null, 'Hold a word on a page to highlight it.'));
+  const cover = KNOBS.notebookColor || darkenColor(theme.pivot, isLightColor(theme.bg) ? 0.16 : 0.34);
+  return h('div', {className: 'quotes-view', onClick: e => { if (e.target === e.currentTarget) onClose(); }},
+    h('div', {className: 'corner left'}, h('button', {type: 'button', className: 'round', 'aria-label': 'Back to shelf', onClick: onClose}, h(PixelIcon, {name: 'back'}))),
+    h('section', {ref: root, tabIndex: -1, role: 'dialog', 'aria-label': 'Quotes', className: 'notebook' + (wide ? ' wide' : '') + (inks.length > 1 ? ' tails' : ''), style: {'--cover': cover}},
+      inks.length > 1 && h('div', {className: 'nb-ribbons' + (color ? ' one' : ''), role: 'group', 'aria-label': 'Highlight colour'},
+        inks.map(c => h('button', {key: c.id, type: 'button', className: 'nb-ribbon ink-' + c.id, 'aria-label': c.name, 'aria-pressed': color === c.id, onClick: () => pickInk(c.id)}, h('i', {'aria-hidden': true}, 'A')))),
+      h('div', {className: 'nb-cover'}, h('div', {className: 'nb-pages'},
+        wide && h('div', {key: 'left', className: 'nb-page'}, head),
+        h('div', {key: 'right', ref: page, className: 'nb-page', onScroll: more}, !wide && head, h('div', {className: 'nb-list'}, rows.length ? list : empty)),
+        wide && h('div', {key: 'fold', className: 'nb-fold', 'aria-hidden': true})))));
+};
 
 // ============================================================================
 // THE INTRO — you set up your own room, and the room behind the card changes while you do.
@@ -3203,10 +3279,10 @@ const Intro = ({on, step, parts, space, onStep, onDone, onRoom}) => {
 
 // ============================================================================
 // THE TIPS — a light glides from one thing to the next and a card follows it.
-// `isNew` tips are also shown, once, to people who saw the older tips. When you add a feature: give its tip
-// isNew, take isNew off the older ones, and make TIPS_AGE one higher.
+// `isNew` tips are also shown, once, to people who saw the older tips. When you add a feature: make TIPS_AGE one
+// higher and give the new tip that number as isNew.
 // ============================================================================
-const TIPS_AGE = 3;      // 1 was the first set, 2 came with the radio, backup and search
+const TIPS_AGE = 4;      // 1 was the first set, 2 came with the radio, backup and search, 3 with colours and notes, 4 with the quotes notebook
 const middleWord = () => {      // a real word near the middle of the page, to show what holding a word is
   const w = window.innerWidth, t = window.innerHeight; let best = null, near = 1e9;
   document.querySelectorAll('.pages [data-word-idx]').forEach(el => { if (el.textContent.trim().length < 5) return; const r = el.getClientRects()[0]; if (!r || r.left < 24 || r.right > w - 24 || r.top < 90 || r.bottom > t * .6) return; const d = Math.abs(r.left + r.width / 2 - w * .4) + Math.abs(r.top - t * .33); if (d < near) { near = d; best = el; } });
@@ -3218,6 +3294,7 @@ const TIPS = {
     {at: 'home-add', title: 'Add a book', body: 'EPUB, PDF, Word or plain text.'},
     {at: () => document.querySelector('[data-radio]'), title: 'Radio', body: 'Rain, fire, sea, crickets or lofi while you read.', inIntro: true},
     {at: 'home-room', title: 'Your room', body: 'Change the light, and back up all your books to one file.'},
+    {at: 'home-quotes', title: 'Quotes', body: 'Everything you highlight, from every book.', isNew: 4},
     {at: 'home-stats', title: 'Your streak', body: 'Your goal, your week and your month.'}
   ],
   rsvp: [
@@ -3228,7 +3305,7 @@ const TIPS = {
   ],
   normal: [
     {at: 'reader-flow-text', title: 'Pages', body: 'Drag to turn. Tap the middle to show or hide the buttons.'},
-    {at: middleWord, title: 'Hold a word', body: 'Pick a colour to highlight it, or tap the pen to write a note.', isNew: true},
+    {at: middleWord, title: 'Hold a word', body: 'Pick a colour to highlight it, or tap the pen to write a note.', isNew: 3},
     {at: 'rsvp-customize', title: 'Look', body: 'Light, letters and how a page turns.'},
     {at: 'reader-mode-toggle', title: 'Speed read', body: 'Starts from the page you are on.'}
   ]
@@ -4289,7 +4366,7 @@ function App({hello = ''}) {
       return next;
     });
   };
-  const tipsDue = stage => { const seen = coachSeen[stage]; return seen >= TIPS_AGE ? [] : TIPS[stage].filter(t => (!seen || t.isNew) && !(t.inIntro && sawIntro.current)); };
+  const tipsDue = stage => { const seen = coachSeen[stage]; return seen >= TIPS_AGE ? [] : TIPS[stage].filter(t => (!seen || t.isNew > seen) && !(t.inIntro && sawIntro.current)); };
   const [onboardSelectedBooks, setOnboardSelectedBooks] = useState(() => {
     return new Set(isWebPreview() ? [] : (window.CURATED_BOOKS || []).map(b => b.id));
   });
@@ -4385,7 +4462,8 @@ function App({hello = ''}) {
   const [showTimer, setShowTimer] = useState(false);
   const [contentsTab, setContentsTab] = useState('chapters');
   const [query, setQuery] = useState(''), [findKeys, setFindKeys] = useState(0);   // what you search for in the open book
-  const [peek, setPeek] = useState(null);   // looking at a search result: {from: your page, mode, hits, n, at}. Your place is only moved if you stay.
+  const [peek, setPeek] = useState(null);   // looking at a search result or a quote: {from: your page, mode, hits, n, at, quotes}. Your place is only moved if you stay.
+  const [quotes, setQuotes] = useState(null), quotesKept = useRef({}), visiting = useRef(null);   // the open notebook: {book, color} is what you picked in it. `visiting` is the book you only came to for a quote
   const [opening, setOpening] = useState(null);             // the book on its way from the shelf to the page
   const shelfSeen = useRef(false), heldRef = useRef(null), editedRef = useRef(null);   // so a card keeps its words while it slides away
   const [soundOn, setSoundOn] = useState(initialSettings.soundOn ?? false);
@@ -5192,7 +5270,7 @@ function App({hello = ''}) {
     };
   }, [wordSelection]);
   useEffect(() => { if (activeBook && !peek) setLastModes(m => m[activeBook.id] === readMode ? m : {...m, [activeBook.id]: readMode}); }, [activeBook?.id, readMode, peek]);
-  const openBook = (book, mode) => {
+  const openBook = (book, mode, visit = false) => {      // a visit is for one quote: the shelf keeps its order
     const open = mode || lastModes[book.id] || 'rsvp';
     shelfSeen.current = true; setPageControls(true); setShowTimer(false); setShowThemePicker(false);
     setActiveBook(book); setPeek(null); setQuery('');
@@ -5203,7 +5281,7 @@ function App({hello = ''}) {
     setShowSpeed(false);
     setReadMode(open);
     setActiveSpineId(null);
-    setLastOpenedMap(prev => ({...prev, [book.id]: Date.now()}));
+    if (!visit) setLastOpenedMap(prev => ({...prev, [book.id]: Date.now()}));
   };
 
   // Deep link (e.g. from My Cabinet): ?book=Piranesi&author=Susanna%20Clarke
@@ -5435,15 +5513,33 @@ function App({hello = ''}) {
     const back = peek || {from: wordIndex, mode: readMode};
     triggerHaptic('light'); jumpTo(hits[n].start); setPeek({from: back.from, mode: back.mode, hits, n, at: hits[n].start}); setReadMode('normal'); setPageControls(false);
   };
-  const leavePeek = () => { const {from, mode} = peek; triggerHaptic('light'); jumpTo(from); setReadMode(mode); setPageControls(true); };
+  // The quotes notebook. A quote opens on its page, the way a search result does, so your own place in the book stays put.
+  const quoteShelf = useMemo(() => !quotes ? [] : books.map(book => ({book, marks: (book.highlights || []).filter(m => m.start < book.words.length).sort((a, b) => a.start - b.start)})).filter(s => s.marks.length)
+    .sort((a, b) => (lastOpenedMap[b.book.id] || 0) - (lastOpenedMap[a.book.id] || 0)), [books, lastOpenedMap, !quotes]);
+  const openQuotes = () => { triggerHaptic('light'); quotesKept.current = {}; setTuner(false); setActiveSpineId(null); setQuotes({}); };
+  const openQuote = (book, mark) => {
+    Object.assign(quotesKept.current, {view: quotes, last: quoteId(book, mark)}); triggerHaptic('light'); setQuotes(null);
+    openBook(book, 'normal', true); setWordIndex(mark.start); setPageControls(false);
+    setPeek({from: book.progress || 0, mode: lastModes[book.id] || 'rsvp', hits: [], n: 0, at: mark.start, quotes: true});
+  };
+  // If you stay with the book, it counts as opened.
+  useEffect(() => {
+    if (!activeBook) visiting.current = null;
+    else if (peek?.quotes) visiting.current = activeBook.id;
+    else if (visiting.current === activeBook.id) { const id = activeBook.id; visiting.current = null; setLastOpenedMap(prev => ({...prev, [id]: Date.now()})); }
+  }, [activeBook?.id, peek]);
+  const leavePeek = () => {
+    if (peek.quotes) { triggerHaptic('light'); closeBook(); setQuotes(quotesKept.current.view || {}); return; }
+    const {from, mode} = peek; triggerHaptic('light'); jumpTo(from); setReadMode(mode); setPageControls(true);
+  };
   const openFind = text => { setIsPlaying(false); setShowThemePicker(false); if (text !== undefined) setQuery(text); setShowChapters(true); };
   const everyHit = useMemo(() => { const all = new Set(); peek?.hits.forEach(x => { for (let i = x.start; i <= x.end; i++) all.add(i); }); return all; }, [peek?.hits]);
-  const found = useMemo(() => peek && {all: everyHit, ...peek.hits[peek.n]}, [peek]);
+  const found = useMemo(() => !peek?.hits.length ? null : {all: everyHit, ...peek.hits[peek.n]}, [peek]);
   // Reading on from a result means you moved there, so the way back goes away by itself.
   useEffect(() => { if (peek && Math.abs(wordIndex - peek.at) > KNOBS.peekWords) setPeek(null); }, [wordIndex, peek]);
   useEffect(() => { if (!showChapters) setFindKeys(0); }, [showChapters]);
   // Tips come once a screen is calm: nothing open, nothing playing.
-  const tipStage = activeBook ? readMode : 'home', busyNow = showIntro || lightsOut || isLoadingBooks || isParsing || isPlaying || !!tips || !!opening || !!peek || !!wordSelection || !!activeSpineId || !!shelfEditor || !!tuner || !!toast || !!pendingDeleteId || showShelfControls || showStatsPanel || showBackup || showChapters || showThemePicker;
+  const tipStage = activeBook ? readMode : 'home', busyNow = showIntro || lightsOut || isLoadingBooks || isParsing || isPlaying || !!tips || !!opening || !!quotes || !!peek || !!wordSelection || !!activeSpineId || !!shelfEditor || !!tuner || !!toast || !!pendingDeleteId || showShelfControls || showStatsPanel || showBackup || showChapters || showThemePicker;
   useEffect(() => {
     if (busyNow || triedTips.current.has(tipStage)) return;
     const list = tipsDue(tipStage); if (!list.length) return;
@@ -5548,9 +5644,11 @@ function App({hello = ''}) {
     setOpening({book, mode, color: bookColor(book), from: {left: r.left, top: r.top, width: r.width, height: r.height}});
   };
   const filePicker = h('input', {type: 'file', accept: '.epub,.pdf,.txt,.docx,.doc', multiple: true, ref: fileInputRef, onChange: handleFileUpload, className: 'hidden'});
-  const shelfChrome = !activeBook && (showIntro ? filePicker : h(React.Fragment, null,
+  const shelfChrome = !activeBook && (showIntro ? filePicker : quotes ? h(React.Fragment, null, filePicker,
+    h(Quotes, {shelf: quoteShelf, view: quotes, kept: quotesKept.current, wide: viewportWidth >= 760 && viewportHeight >= 500, who: catHere, theme: readerTheme, onView: setQuotes, onOpen: openQuote, onClose: () => { triggerHaptic('light'); setQuotes(null); }})) : h(React.Fragment, null,
     h('div', {className: 'corner left'}, h('h1', {className: 'wordmark'}, 'Lamplight')),
     h('div', {className: 'corner right'},
+      h('button', {type: 'button', className: 'round', 'aria-label': 'Quotes', 'data-coach': 'home-quotes', disabled: isLoadingBooks, onClick: openQuotes}, h(PixelIcon, {name: 'quote', size: 22})),
       h('button', {type: 'button', className: 'chip', 'aria-label': 'Reading stats', 'data-coach': 'home-stats', onClick: () => setShowStatsPanel(true)}, h(PixelFlame, {size: 21}), readingStreak)),
     filePicker,
     tunerCard('over-dock'),
@@ -5642,7 +5740,8 @@ function App({hello = ''}) {
       h('button', {type: 'button', className: 'round', 'aria-label': 'Contents', onClick: () => { setIsPlaying(false); setContentsTab('chapters'); setShowChapters(true); }}, h(PixelIcon, {name: 'list'})),
       h('button', {type: 'button', className: 'round letters', 'aria-label': 'Customize', 'data-coach': 'rsvp-customize', onClick: () => { setIsPlaying(false); setShowThemePicker(true); }}, 'Aa')),
     speedOn && h('div', {className: 'reader-fade hides' + (quietNow ? ' away' : ''), style: {zIndex: 9, bottom: 0, height: isSmallLandscape ? 170 : 340, background: `linear-gradient(to top, ${readerTheme.bg} 74%, ${readerTheme.bg}00)`}}),
-    peek && !speedOn && !wordSelection && !showChapters && h(FoundBar, {n: peek.n, of: peek.hits.length, flat: viewportHeight < 500, onStep: d => openHit(peek.hits, peek.n + d), onList: () => openFind(), onBack: leavePeek, onStay: () => { setPeek(null); setPageControls(true); }}),
+    peek?.quotes && !speedOn && !wordSelection && !showChapters && h(QuoteBar, {flat: viewportHeight < 500, onBack: leavePeek, onStay: () => { setPeek(null); setPageControls(true); }}),
+    peek && !peek.quotes && !speedOn && !wordSelection && !showChapters && h(FoundBar, {n: peek.n, of: peek.hits.length, flat: viewportHeight < 500, onStep: d => openHit(peek.hits, peek.n + d), onList: () => openFind(), onBack: leavePeek, onStay: () => { setPeek(null); setPageControls(true); }}),
     h('div', {className: `controls hides down${speedOn ? '' : ' pages-card'}` + (quietNow || (peek && !speedOn) ? ' away' : ''), style: isSmallLandscape && speedOn ? {width: 'min(760px, 100%)'} : undefined, onClick: e => e.stopPropagation()},
       speedOn && h('div', {className: 'controls-in'}, progressLine, isSmallLandscape ? null : whereRow,
         (isSmallLandscape ? h('div', {className: 'wide-row'}, speedRow, transport) : h(React.Fragment, null, speedRow, transport)), timerRow),
@@ -5692,7 +5791,7 @@ function App({hello = ''}) {
   return h(
     'div',
     {className: 'ui w-full', style: {height: '100dvh', background: readerTheme.bg, color: readerTheme.ink, ...vars}},
-    activeBook && h('style', null, inkRules(readerTheme)),
+    (activeBook || quotes) && h('style', null, inkRules(readerTheme)),
     activeBook
       ? h(
           'div',
@@ -6214,7 +6313,7 @@ function App({hello = ''}) {
                   }),
                 )
               : skyMode === 'lamp'
-                ? h('div', {key: 'light-InteractiveLamp', className: 'pointer-events-none light-in', style: {position: 'absolute', inset: 0, transition: 'translate .6s var(--glide)', translate: showIntro ? `${-roomSpace.side / 2}px ${introStep && isMobileView && !isSmallLandscape && viewportHeight < 700 ? -84 : 0}px` : '0px 0px'}}, h(InteractiveLamp, {
+                ? h('div', {key: 'light-InteractiveLamp', className: 'pointer-events-none light-in', style: {position: 'absolute', inset: 0, transition: 'translate .6s var(--glide)', translate: showIntro ? `${-roomSpace.side / 2}px ${introStep && isMobileView && !isSmallLandscape && viewportHeight < 700 ? -84 : 0}px` : quotes && !isSmallLandscape ? `0px ${isMobileView ? -96 : -60}px` : '0px 0px'}}, h(InteractiveLamp, {
                     wrapperClassName: 'absolute pointer-events-none',
                     wrapperStyle: {top: '0%', left: '50%', transform: 'translateX(-50%)', width: '85%', maxWidth: 340},
                     ink: readerTheme.ink,
@@ -6276,8 +6375,8 @@ function App({hello = ''}) {
           h('div', {className: isSmallLandscape ? 'h-2 shrink-0' : 'h-20 shrink-0', style: shelfRows.list.length > 1 ? {height: shelfRows.top} : undefined}),
           h(
             'div',
-            {ref: roomRef, className: 'shelf-room ' + (isSmallLandscape ? 'flex-1 min-h-0 flex flex-col pb-[118px]' : 'flex-1 min-h-0 flex flex-col pb-[calc(max(5.5rem,env(safe-area-inset-bottom))_+_19vh)]'),
-              style: {...(!isSmallLandscape && shelfRows.list.length > 1 && {paddingBottom: `calc(${shelfRows.bottom}px + env(safe-area-inset-bottom))`}), ...(roomSpace.foot && {'--foot': roomSpace.foot + 'px'}), ...(showIntro && {transform: `translate(${-roomSpace.side / 2}px, ${(showsDemo ? 30 : 0) - roomSpace.lift}px) scale(${roomSpace.small})`, opacity: showsDemo || roomSpace.hide ? 0 : 1})}},
+            {ref: roomRef, inert: quotes ? '' : undefined, className: 'shelf-room ' + (isSmallLandscape ? 'flex-1 min-h-0 flex flex-col pb-[118px]' : 'flex-1 min-h-0 flex flex-col pb-[calc(max(5.5rem,env(safe-area-inset-bottom))_+_19vh)]'),
+              style: {...(!isSmallLandscape && shelfRows.list.length > 1 && {paddingBottom: `calc(${shelfRows.bottom}px + env(safe-area-inset-bottom))`}), ...(roomSpace.foot && {'--foot': roomSpace.foot + 'px'}), ...(showIntro && {transform: `translate(${-roomSpace.side / 2}px, ${(showsDemo ? 30 : 0) - roomSpace.lift}px) scale(${roomSpace.small})`, opacity: showsDemo || roomSpace.hide ? 0 : 1}), ...(quotes && {opacity: 0})}},
             books.length > 0
               ? h(
                   React.Fragment,
