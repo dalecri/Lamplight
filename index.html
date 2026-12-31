@@ -505,8 +505,7 @@
     .wide-row { display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:center; } .wide-row .transport { margin-top:0; } .wide-row .play { width:62px; height:62px; }
     .page-foot { position:absolute; z-index:6; left:0; right:0; bottom:max(16px,env(safe-area-inset-bottom)); text-align:center; font-size:13px; font-variant-numeric:tabular-nums; pointer-events:none; color:color-mix(in srgb, var(--ink) 60%, var(--bg)); }
     .chapters { display:flex; flex-direction:column; margin:0 -10px; } .chapters button { display:flex; align-items:baseline; justify-content:space-between; gap:14px; min-height:48px; padding:12px; border-radius:16px; text-align:left; font-size:16px; line-height:1.3; } .chapters small { flex:none; font-size:13px; color:var(--soft); } .chapters .here { background:var(--accent); color:var(--on-accent); font-weight:600; } .chapters .here small { color:inherit; }
-    .quote { width:100%; text-align:left; font-family:'Fraunces',serif; font-size:17px; line-height:1.5; padding-left:16px; border-left:4px solid var(--accent); }
-    .quote-row { display:flex; align-items:center; gap:8px; }
+    .quote { width:100%; text-align:left; font-family:'Fraunces',serif; font-size:17px; line-height:1.5; padding-left:16px; }
     .book-card { display:flex; gap:18px; } .book-card .book-face { width:104px; height:156px; box-shadow:var(--shadow); } .book-card h3 { font-family:'Fraunces',serif; font-size:22px; font-weight:600; line-height:1.2; } .book-card p { font-size:15px; color:var(--soft); margin-top:6px; }
     .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 
@@ -577,7 +576,25 @@
     .plate h2 { line-height:1.12; overflow-wrap:break-word; max-width:100%; text-wrap:balance; -webkit-hyphens:manual; hyphens:manual; } .plate-small { font-size:1rem !important; text-indent:0 !important; margin-bottom:8px !important; color:color-mix(in srgb, var(--ink) 72%, var(--bg)); }
     .flow p.finis { break-inside:avoid; }
     .finis { text-align:center; } .finis .ascii { font-size:min(13px, calc(var(--t) * .04)); margin-top:var(--line); }
-    .flow .mark { background:var(--mark); } .flow .picked { background:var(--picked); }
+    /* highlights: --fill, --line and --dash come from inkRules() in the script, one set for each colour */
+    .flow .mark { background:var(--fill, var(--mark)); text-decoration-line:var(--under, none); text-decoration-style:var(--dash, solid); text-decoration-color:var(--line); text-decoration-thickness:max(1.5px, .085em); text-underline-offset:.2em; text-decoration-skip-ink:none; -webkit-text-decoration-skip:none; }
+    .flow .noted { position:relative; }
+    .flow .noted::after { content:''; position:absolute; right:-.12em; top:-.3em; width:.62em; height:.62em; background:var(--line, var(--accent)); -webkit-mask:var(--sign) center/100% 100% no-repeat; mask:var(--sign) center/100% 100% no-repeat; --sign:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h5v1h1v3h-1v1h-3v1h-1v1h-1v-2h-1v-4h1z'/%3E%3C/svg%3E"); }
+    .flow .picked { background:var(--picked); }
+    .word-bar { position:fixed; z-index:70; left:0; right:0; bottom:max(16px, env(safe-area-inset-bottom)); display:flex; justify-content:center; padding:0 12px; pointer-events:none; } .keys .word-bar { bottom:calc(var(--keys) + 8px); }
+    .word-card { pointer-events:auto; width:100%; max-width:430px; max-height:calc(100dvh - 32px); overflow-y:auto; overscroll-behavior:contain; padding:10px; border-radius:30px; background:var(--card); color:var(--ink); box-shadow:var(--shadow); } .keys .word-card { max-height:calc(var(--seen) - 16px); }
+    .word-head { display:flex; align-items:center; gap:8px; padding:0 0 6px 12px; } .word-head p { flex:1; min-width:0; font-family:var(--font-display); font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .word-note { display:block; width:100%; max-height:136px; overflow-y:auto; margin-bottom:8px; padding:12px 16px; border-radius:20px; background:var(--well); text-align:left; font-size:16px; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .bar-row { display:flex; align-items:center; justify-content:space-between; gap:8px; } .bar-row .bar-button { padding:0 22px; } .round.pen { width:44px; height:44px; }
+    .inks { display:flex; flex-wrap:wrap; gap:0 2px; margin-left:-2px; min-width:0; } .ink { width:46px; height:48px; display:grid; place-items:center; flex:none; }
+    .ink i { width:36px; height:36px; display:grid; place-items:center; border-radius:50%; background:linear-gradient(var(--fill), var(--fill)), var(--page-bg); color:var(--ink); font:600 17px/1 'Fraunces', serif; text-decoration-line:var(--under); text-decoration-style:var(--dash); text-decoration-color:var(--line); text-decoration-thickness:2px; text-underline-offset:2px; text-decoration-skip-ink:none; transition:transform .3s var(--spring), box-shadow .25s; } .ink:active i { transform:scale(.88); } .ink[aria-pressed="true"] i { box-shadow:0 0 0 2px var(--card), 0 0 0 4.5px var(--line); }
+    .bar-buttons { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; margin-top:8px; } .bar-buttons:has(:nth-child(4)) { grid-auto-columns:auto; grid-template-columns:.85fr .85fr 1.3fr 1.1fr; }
+    .bar-button { min-height:48px; border-radius:24px; font-size:min(16px, 4.1vw); font-weight:600; white-space:nowrap; background:var(--well); color:var(--ink); transition:transform .3s var(--spring), background .2s; } .bar-button:active { transform:scale(.96); } .bar-button.main { background:var(--accent); color:var(--on-accent); } .bar-button.sure { background:#c9382f; color:#fff; }
+    .note-card { display:flex; flex-direction:column; gap:8px; } textarea.text-box { display:block; flex:none; height:auto; min-height:76px; max-height:min(30dvh, 220px); padding:14px 18px; font-size:17px; line-height:1.4; resize:none; } textarea.text-box::placeholder { color:var(--soft); opacity:1; } .keys textarea.text-box { max-height:max(76px, calc(var(--seen) - 250px)); }
+    @media (max-width:359px) { .inks { gap:0; } .ink { width:40px; } .ink i { width:33px; height:33px; } .bar-row .bar-button { padding:0 16px; } }
+    .quote-row { display:flex; flex-direction:column; gap:8px; } .quote-top { display:flex; align-items:flex-start; gap:12px; } .quote-top .round { margin-top:-5px; }
+    .quote-note { width:100%; text-align:left; padding:0 52px 0 20px; font-size:15px; line-height:1.5; color:var(--soft); white-space:pre-wrap; overflow-wrap:anywhere; }
+    .quote { border-left:4px var(--dash, solid) var(--line, var(--accent)); }
 
     /* search inside a book */
     .stick:has(.find-box) { display:flex; flex-direction:column; gap:14px; top:-6px; margin:-6px -10px 0; padding:6px 10px 10px; }
@@ -701,6 +718,13 @@ const KNOBS = {
   backupName: 'Lamplight backup', // what a backup file is called (the day is added to it)
   boxBooks: 14,         // most books you see dropping into the backup box
   findColumns: 52,      // how many stacks the little map of search results has (30 = chunky, 80 = fine)
+  highlightColors: [    // the colours you can highlight in. Change a colour code, or copy a line to add one (give it its own id)
+    {id: 'lamp', name: 'Lamp'},                                     // no colour code: it takes the colour of the light, like highlights always did
+    {id: 'honey', name: 'Honey', color: '#f2bd2c', line: 'solid'},  // line: solid, dotted, dashed, double or wavy
+    {id: 'leaf', name: 'Leaf', color: '#5fb56b', line: 'dotted'},
+    {id: 'sky', name: 'Sky', color: '#3fa3e3', line: 'dashed'},
+    {id: 'rose', name: 'Rose', color: '#ef6592', line: 'double'}
+  ],
   peekWords: 1000,      // read this far on from a search result and the way back to your old page goes away
   maxShelves: 3,        // when you have a lot of books, up to this many shelves
   darkness: 0.94,      // how dark the room gets when you tap the light (0 to 1)
@@ -1816,7 +1840,7 @@ const RSVPContextPreview = ({words, wordIndex, ink, visible, lines = 3, gap = 52
 // a word to start one). Pinned to the bottom of the screen rather than anchored to the text
 // itself — the selected range can span multiple wrapped lines or even scroll out of view as
 // the reader drags a handle, so a fixed bar is far more robust than trying to track a caret
-// rect. Shows a short preview of what's selected so it's clear what Highlight/Copy/RSVP act on.
+// rect. Shows a short preview of what's selected so it's clear what the colours and buttons act on.
 // Draggable start/end handles for the word-range selection, positioned over the live DOM spans
 // (found by data-word-idx) rather than computed from layout math, so they track wrapped lines,
 // font size, and scrolling exactly the way the text itself does. Re-measures on every
@@ -1849,10 +1873,62 @@ const SelectionHandles = ({start, end, onDragStart, color}) => {
     handle(rects.start, 'start', rects.start.left),
     handle(rects.end, 'end', rects.end.right));
 };
-const WordSelectionBar = ({previewText, kept, onHighlight, onCopy, onFind, onRsvp, onDismiss}) => h('div', {className: 'fixed inset-x-0 flex justify-center px-3', style: {zIndex: 70, bottom: 'max(16px, env(safe-area-inset-bottom))'}, onClick: e => e.stopPropagation()},
-  h('div', {className: 'w-full', style: {maxWidth: 430, padding: 10, borderRadius: 30, background: 'var(--card)', color: 'var(--ink)', boxShadow: 'var(--shadow)'}},
-    h('div', {className: 'flex items-center gap-2', style: {padding: '0 4px 8px 12px'}}, h('p', {className: 'flex-1 truncate', style: {fontFamily: 'var(--font-display)', fontSize: 17}}, previewText), h('button', {type: 'button', className: 'round small', 'aria-label': 'Cancel selection', onClick: onDismiss}, h(PixelIcon, {name: 'close'}))),
-    h('div', {style: {display: 'grid', gridTemplateColumns: '1.25fr .8fr .8fr 1.35fr', gap: 6}}, [[kept ? 'Remove' : 'Highlight', onHighlight, true], ['Copy', onCopy], ['Find', onFind], ['Speed read', onRsvp]].map(([text, go, main]) => h('button', {key: text, type: 'button', onClick: go, style: {minHeight: 50, borderRadius: 22, fontSize: 'min(16px, 4.2vw)', whiteSpace: 'nowrap', fontWeight: 600, background: main ? 'var(--accent)' : 'var(--well)', color: main ? 'var(--on-accent)' : 'var(--ink)'}}, text)))));
+// ---- choosing a colour and writing a note ----
+// Every circle shows a letter the way it will look on the page: its colour, and its own kind of line.
+const Inks = ({value, onPick}) => h('div', {className: 'inks', role: 'group', 'aria-label': 'Highlight colour'}, MARK_COLORS.map(c => h('button', {key: c.id, type: 'button', className: 'ink ink-' + c.id, 'aria-label': c.name, 'aria-pressed': !!value && inkOf(value).id === c.id, onClick: () => { triggerHaptic('light'); onPick(c.id); }}, h('i', {'aria-hidden': true}, 'A'))));
+// A highlight with a note asks once more before it goes.
+const RemoveMark = ({note, onRemove}) => { const [sure, setSure] = useState(false); return h('button', {type: 'button', className: 'bar-button' + (sure ? ' sure' : ''), onClick: () => note && !sure ? setSure(true) : onRemove()}, sure ? 'Sure?' : 'Remove'); };
+// On a phone the keyboard covers the bottom of the screen, so the card you are typing in moves up above it.
+const useKeysRoom = () => useEffect(() => {
+  const v = window.visualViewport, page = document.documentElement, typing = () => !!document.activeElement?.closest?.('.text-box'); if (!v) return;
+  const see = () => { const keys = typing() ? Math.round(Math.max(window.innerHeight, page.clientHeight) - v.height - v.offsetTop) : 0; page.classList.toggle('keys', keys > 120); page.style.setProperty('--keys', keys + 'px'); page.style.setProperty('--seen', Math.round(v.height) + 'px'); };
+  const left = () => setTimeout(see, 0);
+  v.addEventListener('resize', see); v.addEventListener('scroll', see); document.addEventListener('focusout', left);
+  return () => { v.removeEventListener('resize', see); v.removeEventListener('scroll', see); document.removeEventListener('focusout', left); if (!typing()) page.classList.remove('keys'); };
+}, []);
+// Where you write. Only the ✕ and Escape throw away what you typed: anything else that closes the card saves it.
+const NoteCard = ({mark, color: start, focus, drop, onSave, onRemove}) => {
+  const [text, setText] = useState(mark.note || ''), [color, setColor] = useState(start), box = useRef(null), live = useRef(null), first = useRef({mark, note: mark.note || '', color: start, kept: !!mark.kept}).current;
+  const own = useRef(false), out = drop || own;      // true once there is nothing left to save
+  live.current = {text, color};
+  const save = (leaving, asked) => {
+    const {text, color} = live.current, changed = text.trim() !== first.note.trim() || (first.kept && color !== first.color);
+    if (out.current || !(changed || (asked && !first.kept))) { if (asked) onSave(null, null, leaving); return; }
+    if (leaving) out.current = true;
+    onSave(first.mark, {color, note: text, replaces: first.kept}, leaving);
+    first.note = text; first.color = color; first.kept = true;
+  };
+  const saver = useRef(save); saver.current = save;
+  useKeysRoom();
+  useEffect(() => {
+    const away = () => { if (document.visibilityState === 'hidden') saver.current(false); };      // you switched to another app
+    document.addEventListener('visibilitychange', away); return () => { document.removeEventListener('visibilitychange', away); saver.current(true); };
+  }, []);
+  useLayoutEffect(() => { if (focus) { const el = box.current; el.focus({preventScroll: true}); el.setSelectionRange(el.value.length, el.value.length); } }, []);
+  useLayoutEffect(() => { const el = box.current; el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; }, [text]);
+  // In the list, the box you type in stays in view when the keyboard comes up.
+  const show = () => setTimeout(() => { const el = box.current, body = el?.closest('.sheet-body'); if (!body) return; const over = el.parentElement.getBoundingClientRect().bottom + 12 - body.getBoundingClientRect().bottom; if (over > 0) body.scrollTop += over; }, 420);
+  return h('div', {className: 'note-card'},
+    h('textarea', {ref: box, className: 'text-box', rows: 2, value: text, placeholder: 'Note', 'aria-label': 'Note', onChange: e => setText(e.target.value), onFocus: show,
+      onKeyDown: e => { if (e.key === 'Escape') { e.stopPropagation(); out.current = true; onSave(null, null, true); } else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(true, true); } }}),
+    h('div', {className: 'bar-row'}, h(Inks, {value: color, onPick: setColor}), !onRemove && h('button', {type: 'button', className: 'bar-button main', onClick: () => save(true, true)}, 'Save')),
+    onRemove && h('div', {className: 'two'}, h(RemoveMark, {note: mark.note, onRemove: () => { out.current = true; onRemove(); }}), h('button', {type: 'button', className: 'bar-button main', onClick: () => save(true, true)}, 'Save')));
+};
+// The card you get when you hold a word or tap a highlight.
+const WordSelectionBar = ({picked, previewText, color, onColor, onNote, onSave, onRemove, onCopy, onFind, onRsvp, onDismiss}) => {
+  const drop = useRef(false);
+  return h('div', {className: 'word-bar', onClick: e => e.stopPropagation()}, h('div', {className: 'word-card'},
+    h('div', {className: 'word-head'}, h('p', null, previewText), h('button', {type: 'button', className: 'round small', 'aria-label': 'Cancel selection', onClick: () => { drop.current = true; onDismiss(); }}, h(PixelIcon, {name: 'close'}))),
+    picked.writing ? h(NoteCard, {mark: picked, color, focus: true, drop, onSave})
+      : h(React.Fragment, null,
+        picked.note && h('button', {type: 'button', className: 'word-note', onClick: onNote}, picked.note),
+        h('div', {className: 'bar-row'}, h(Inks, {value: picked.kept && markColor(picked), onPick: onColor}), h('button', {type: 'button', className: 'round small pen', 'aria-label': picked.note ? 'Edit note' : 'Write a note', onClick: onNote}, h(PixelIcon, {name: 'pen'}))),
+        h('div', {className: 'bar-buttons'}, [['Copy', onCopy], ['Find', onFind], ['Speed read', onRsvp]].map(([text, go]) => h('button', {key: text, type: 'button', className: 'bar-button', onClick: go}, text)), picked.kept && h(RemoveMark, {note: picked.note, onRemove})))));
+};
+// One highlight in the list. The pen opens it right there, for its colour, its note, or to remove it.
+const MarkRow = ({mark, text, open, onGo, onOpen, onSave, onRemove}) => h('div', {className: 'quote-row'},
+  h('div', {className: 'quote-top'}, h('button', {type: 'button', className: 'quote' + (mark.color ? ' ink-' + inkOf(mark.color).id : ''), onClick: onGo}, text), h('button', {type: 'button', className: 'round small', 'aria-label': 'Edit highlight', 'aria-expanded': open, onClick: onOpen}, h(PixelIcon, {name: 'pen'}))),
+  open ? h(NoteCard, {mark: {...mark, kept: true}, color: markColor(mark), onSave, onRemove}) : mark.note && h('button', {type: 'button', className: 'quote-note', onClick: onOpen}, mark.note));
 const BookActions = ({book, mode, wood, onClose, onUpdate}) => {
   const [turn, setTurn] = useState(0);
   const own = LOOK_BY_TITLE.get(lookKey(book.title));
@@ -2108,6 +2184,7 @@ const ICONS = {
   radio: ['.........#.', '.......##..', '.....##....', '###########', '#.........#', '#.###.#.#.#', '#.###.....#', '#.###.###.#', '#.........#', '###########', '...........'],
   box: ['...........', '.#.......#.', '###########', '#....#....#', '#....#....#', '###########', '#.........#', '#..##.....#', '#.........#', '###########', '...........'],
   find: ['...........', '...####....', '..#....#...', '.#......#..', '.#......#..', '.#......#..', '.#......#..', '..#....#...', '...######..', '........##.', '.........#.'],
+  pen: ['........##.', '.......#.##', '......#...#', '.....#...#.', '....#...#..', '...#...#...', '..#...#....', '.#...#.....', '.##.#......', '.###.......', '...........'],
   power: ['.....#.....', '.....#.....', '..##.#.##..', '.##..#..##.', '.#...#...#.', '##...#...##', '##.......##', '.#.......#.', '.##.....##.', '..#######..', '...........'],
   sound: ['...........', '....#......', '...##...#..', '####..#..#.', '####...#.#.', '####...#.#.', '####...#.#.', '####..#..#.', '...##...#..', '....#......', '...........'],
   quiet: ['...........', '....#......', '...##......', '####..#...#', '####...#.#.', '####....#..', '####...#.#.', '####..#...#', '...##......', '....#......', '...........'],
@@ -2119,7 +2196,7 @@ const PixelIcon = ({name, size = 22}) => h('svg', {width: size, height: size, vi
 // The colours every control uses, worked out from the current theme.
 const uiColors = t => {
   const light = isLightColor(t.bg), card = light ? blendColors(t.bg, '#ffffff', 0.62) : blendColors(t.bg, t.ink, 0.1);
-  return {'--bg': t.bg, '--ink': t.ink, '--accent': t.pivot, '--on-accent': contrastOf(t.pivot, '#ffffff') > 2.9 ? '#ffffff' : '#1c1522', '--card': card,
+  return {'--bg': t.bg, '--page-bg': t.bg, '--ink': t.ink, '--accent': t.pivot, '--on-accent': contrastOf(t.pivot, '#ffffff') > 2.9 ? '#ffffff' : '#1c1522', '--card': card,
     '--well': blendColors(card, t.ink, light ? 0.075 : 0.1), '--soft': blendColors(card, t.ink, 0.66),
     '--lift': light ? `0 1px 2px ${blendColors(t.bg, '#000000', 0.6)}2e, 0 14px 38px -12px ${blendColors(t.bg, '#000000', 0.65)}59` : '0 1px 2px #00000055, 0 16px 44px -8px #000000a6',
     '--shadow': light ? `0 1px 2px ${darkenColor(t.bg, 0.6)}26, 0 14px 38px -10px ${darkenColor(t.bg, 0.65)}59` : '0 1px 2px #00000055, 0 16px 44px -8px #000000a6'};
@@ -2576,11 +2653,105 @@ const shelfDo = async (mode, job) => {
 const shelfKeys = () => shelfDo('readonly', s => s.getAllKeys());
 const shelfGet = id => shelfDo('readonly', s => s.get(id));
 const shelfPut = book => shelfDo('readwrite', s => s.put(book));
+const shelfChange = async (id, change) => {
+  let db; try { db = await idbOpen(); } catch (_) { throw trouble('closed'); }
+  return new Promise((done, fail) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite'), shelf = tx.objectStore(IDB_STORE), req = shelf.get(id);
+    req.onsuccess = () => { if (req.result) shelf.put(change(req.result)); };
+    tx.oncomplete = () => done(!!req.result); tx.onabort = tx.onerror = () => fail(tx.error || trouble('full'));
+  });
+};
 const shelfDrop = id => shelfDo('readwrite', s => s.delete(id));
 
 // ---- a fingerprint, to tell whether a text is whole and whether two books are the same ----
 const stir = (text, h = 2166136261) => { for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return h >>> 0; };
 const textMark = words => words.length + '-' + stir(words.join(' ')).toString(36);
+
+// ============================================================================
+// HIGHLIGHTS — their colours, their notes, and what happens when two of them meet.
+// A highlight is saved with its book as {start, end, color, note}. start and end are word numbers. color and note are
+// only there when you gave it one, so highlights from before there were colours keep working and look the same.
+//   - One word has one colour. A new highlight goes on top, and what sticks out from under it keeps its own colour.
+//   - Two of the same colour that overlap become one. Two that only touch do too, unless one of them has a note.
+//   - A note is never thrown away. When a highlight disappears under another one, its note moves there.
+// ============================================================================
+const MARK_COLORS = KNOBS.highlightColors;
+const inkOf = id => MARK_COLORS.find(c => c.id === id) || MARK_COLORS[0];
+const markColor = m => m.color || MARK_COLORS[0].id;
+const makeMark = m => { const out = {start: m.start, end: m.end}, note = (m.note || '').trim(); if (m.color) out.color = m.color; if (note) out.note = note; return out; };
+const noteParts = note => (note || '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
+// Puts two notes under each other. What is already there isn't added again, so loading a backup twice changes nothing.
+const joinNotes = (a, b) => { const have = noteParts(a), more = noteParts(b).filter(p => !have.includes(p)); return [(a || '').trim(), ...more].filter(Boolean).join('\n\n'); };
+const tidyMarks = list => {
+  const out = [];
+  list.map(makeMark).sort((a, b) => a.start - b.start).forEach(m => {
+    const before = out[out.length - 1];
+    if (before && m.start <= before.end + 1 && markColor(m) === markColor(before) && !m.note && !before.note) { before.end = Math.max(before.end, m.end); if (!before.color && m.color) before.color = m.color; }
+    else out.push(m);
+  });
+  return out.map(makeMark);
+};
+// Lays the highlights in `low` under the ones in `top`. In both lists they are in order and don't overlap.
+const layMarks = (top, low, words) => {
+  const out = top.map(m => ({...m})), extra = []; let i = 0;
+  low.forEach(t => {
+    while (i < out.length && out[i].end < t.start) i++;
+    const over = [], free = [], pieces = [], same = m => m && markColor(m) === markColor(t); let at = t.start;
+    for (let j = i; j < out.length && out[j].start <= t.end; j++) {
+      if (out[j].start > at) free.push({start: at, end: out[j].start - 1, left: over[over.length - 1], right: out[j]});
+      over.push(out[j]); at = Math.max(at, out[j].end + 1);
+    }
+    if (at <= t.end) free.push({start: at, end: t.end, left: over[over.length - 1]});
+    // The very same highlight, but only the one underneath was ever given a colour: it gets that colour.
+    if (over.length === 1 && !over[0].color && t.color && over[0].start === t.start && over[0].end === t.end) over[0].color = t.color;
+    free.forEach(f => {
+      const by = same(f.left) ? f.left : same(f.right) ? f.right : null;
+      if (by) { if (by === f.left) by.end = f.end; else by.start = f.start; if (!by.color && t.color) by.color = t.color; }
+      else if (!over.length || !words || words.slice(f.start, f.end + 1).some(w => /[\p{L}\p{N}]/u.test(w))) pieces.push({start: f.start, end: f.end, color: t.color});      // a loose comma isn't worth keeping
+    });
+    if (t.note) {
+      const asked = noteParts(t.note), there = over.some(m => { const have = noteParts(m.note); return asked.every(p => have.includes(p)); });
+      if (!there) { const home = over.find(same) || [...pieces].sort((a, b) => (b.end - b.start) - (a.end - a.start))[0] || over[0]; home.note = joinNotes(home.note, t.note); }
+    }
+    extra.push(...pieces);
+  });
+  return tidyMarks([...out, ...extra]);
+};
+// Any list of highlights, put in order.
+const joinMarks = (list, words) => {
+  const out = [];
+  list.map(makeMark).sort((a, b) => a.start - b.start || b.end - a.end).forEach(m => {
+    const near = []; while (out.length && out[out.length - 1].end >= m.start) near.unshift(out.pop());
+    out.push(...layMarks(near, [m], words));
+  });
+  return tidyMarks(out);
+};
+const sameSpot = (a, b) => a.start === b.start && a.end === b.end;
+const putMark = (list, mark, words) => layMarks([makeMark(mark)], joinMarks(list, words), words);
+const dropMark = (list, mark) => list.filter(m => !sameSpot(m, mark));
+
+// The colours for the light you read in. Each is made as strong as it can be with the words still easy to read,
+// and its line is moved towards the colour of the words until you can see it.
+const inkRules = t => MARK_COLORS.map(c => {
+  if (!c.color) return `.ink-${c.id}{--fill:${t.pivot}38;--line:${t.pivot};--under:none;--dash:solid}`;
+  const plain = contrastOf(t.ink, t.bg), want = Math.min(6, Math.max(plain * 0.8, Math.min(4, plain * 0.88))); let much = 0.5, fill;
+  do { much -= 0.02; fill = blendColors(t.bg, c.color, much); } while (much > 0.2 && contrastOf(t.ink, fill) < want);
+  let line = c.color, k = 0; while (k < 0.7 && contrastOf(line, fill) < 2.3) { k += 0.05; line = blendColors(c.color, t.ink, k); }
+  return `.ink-${c.id}{--fill:${c.color}${Math.round(much * 255).toString(16).padStart(2, '0')};--line:${line};--under:underline;--dash:${c.line || 'solid'}}`;
+}).join('\n');
+
+// Colours the highlighted words on a page, and hangs a small sign on the last word of one that has a note.
+const paintMarks = (root, marks) => {
+  root.querySelectorAll('.mark').forEach(el => el.classList.remove(...[...el.classList].filter(c => c === 'mark' || c === 'noted' || c.startsWith('ink-'))));
+  if (!marks.length) return;
+  const lastWord = new Map(); let k = 0;
+  root.querySelectorAll('[data-word-idx]').forEach(el => {
+    const i = +el.dataset.wordIdx; while (k < marks.length && marks[k].end < i) k++;
+    const m = marks[k]; if (!m || m.start > i) return;
+    el.classList.add('mark'); if (m.color) el.classList.add('ink-' + inkOf(m.color).id); if (m.note) lastWord.set(m, el);
+  });
+  lastWord.forEach(el => el.classList.add('noted'));
+};
 
 // ---- only what Lamplight knows gets in ----
 // A backup is a file from outside, so every value is checked and anything unknown is left out.
@@ -2606,7 +2777,8 @@ const cleanBook = raw => {
   if (raw.isSample === true) book.isSample = true;
   if (typeof raw.originalName === 'string') book.originalName = raw.originalName.slice(0, 1000);
   if (isWhole(raw.sourceSize, 0, Number.MAX_SAFE_INTEGER)) book.sourceSize = raw.sourceSize;
-  const marks = joinMarks((Array.isArray(raw.highlights) ? raw.highlights : []).filter(m => m && isWhole(m.start, 0, last) && isWhole(m.end, m.start, last)));
+  const marks = joinMarks((Array.isArray(raw.highlights) ? raw.highlights : []).filter(m => m && isWhole(m.start, 0, last) && isWhole(m.end, m.start, last))
+    .map(m => ({start: m.start, end: m.end, color: typeof m.color === 'string' && /^[a-z][\w-]{0,30}$/i.test(m.color) ? m.color : undefined, note: typeof m.note === 'string' ? m.note.slice(0, 100000) : undefined})), words);
   if (marks.length) book.highlights = marks;
   const look = cleanLook(raw.look);
   if (look) book.look = look;
@@ -2614,19 +2786,13 @@ const cleanBook = raw => {
   if (BOOK_TEMPLATES.some(t => t.id === raw.coverTemplateId)) book.coverTemplateId = raw.coverTemplateId;
   return book;
 };
-// Highlights that touch or overlap become one, the same way as when you make them by hand.
-const joinMarks = list => {
-  const out = [];
-  list.map(m => ({start: m.start, end: m.end})).sort((a, b) => a.start - b.start).forEach(m => { const before = out[out.length - 1]; if (before && m.start <= before.end + 1) before.end = Math.max(before.end, m.end); else out.push(m); });
-  return out;
-};
 const oneOf = (...list) => v => list.includes(v), yesNo = v => typeof v === 'boolean';
 // The settings a backup may change, and what each one is allowed to be.
 const SETTING_RULES = {
   wpm: v => isWhole(v, 100, 800), themeIdx: v => isWhole(v, 0, THEMES.length - 1), fontSizeIdx: v => isWhole(v, 0, 4), shelfScale: v => isAmount(v, 0.5, 1.15), bookWidthScale: v => isAmount(v, 0.8, 3.5),
   fullCoverView: yesNo, textAlign: oneOf('left', 'center', 'justify'), pageMode: oneOf('paginated', 'scroll'), pageAnimStyle: oneOf('slide', 'curl', 'fade'), sortMode: v => SORT_MODES.some(m => m.id === v),
   pixelLamp: yesNo, hideMoonSun: yesNo, pauseAtChapters: yesNo, chunkSize: oneOf(1, 2, 3), orpMarkerStyle: oneOf('highlight', 'notch', 'underline'), progressDisplay: oneOf('percent', 'page'),
-  showRoom: yesNo, pageLit: yesNo, twoPages: yesNo, readingThemeId: v => READING_ALL.some(t => t.id === v), readingSky: v => READING_PRESETS.some(p => p.sky === v), station: v => STATIONS.some(s => s.id === v)
+  markColor: v => MARK_COLORS.some(c => c.id === v), showRoom: yesNo, pageLit: yesNo, twoPages: yesNo, readingThemeId: v => READING_ALL.some(t => t.id === v), readingSky: v => READING_PRESETS.some(p => p.sky === v), station: v => STATIONS.some(s => s.id === v)
 };
 const cleanReading = raw => {
   const from = raw && typeof raw === 'object' ? raw : {}, own = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
@@ -2702,14 +2868,15 @@ const openBackup = async (file, {onBook, onReading, onStep = () => {}}) => {
 };
 
 // ---- what happens to each book ----
-const cardOf = book => ({id: book.id, mark: textMark(book.words), progress: book.progress || 0, last: Math.max(1, book.words.length - 1), marks: book.highlights || [], key: sampleBookKey(book), epub: (book.fileType || 'epub') === 'epub', sample: !!book.isSample});
+const cardOf = book => ({id: book.id, mark: textMark(book.words), progress: book.progress || 0, last: Math.max(1, book.words.length - 1), marks: joinMarks(book.highlights || []), key: sampleBookKey(book), epub: (book.fileType || 'epub') === 'epub', sample: !!book.isSample});
 const readCards = async () => { const cards = []; for (const id of await shelfKeys()) { const book = await shelfGet(id); if (book && Array.isArray(book.words)) cards.push(cardOf(book)); await breath(); } return cards; };
 // Same words: it is the same book, so the two are joined. Anything else gets a place of its own.
 // (The same EPUB can come out a little different when an older Lamplight read it. If that copy has nothing of yours in it, it stays out.)
 const placeBook = (book, cards) => {
   const card = cardOf(book), twins = cards.filter(c => c.mark === card.mark), twin = twins.find(c => c.id === card.id) || twins[0];
   if (twin) {
-    const joined = joinMarks([...twin.marks, ...card.marks]), more = joined.length !== twin.marks.length || joined.some((m, i) => m.start !== twin.marks[i].start || m.end !== twin.marks[i].end);
+    const joined = layMarks(twin.marks, card.marks, book.words), more = JSON.stringify(joined) !== JSON.stringify(twin.marks);      // where they differ, the colour on this device stays and both notes are kept
+   
     const ahead = card.progress > twin.progress, extra = more ? Math.max(1, joined.length - twin.marks.length) : 0; twin.marks = joined; if (ahead) twin.progress = card.progress;
     return {to: twin.id, ahead, marks: more ? joined : null, extra};
   }
@@ -2960,13 +3127,7 @@ const FindInBook = ({book, query, onQuery, place, now, wantsKeys, who, theme, ta
     return () => { el.removeEventListener('scroll', more); el.removeEventListener('touchmove', away); };
   }, [part, hits, searching]);
   useEffect(() => { if (wantsKeys) { box.current.focus({preventScroll: true}); box.current.select(); } }, [wantsKeys]);
-  // On a phone the keyboard covers the bottom of the screen, so the card moves up above it.
-  useEffect(() => {
-    const v = window.visualViewport, page = document.documentElement; if (!v) return;
-    const see = () => { const keys = document.activeElement === box.current ? Math.round(Math.max(window.innerHeight, page.clientHeight) - v.height - v.offsetTop) : 0; page.classList.toggle('keys', keys > 120); page.style.setProperty('--keys', keys + 'px'); page.style.setProperty('--seen', Math.round(v.height) + 'px'); };
-    const el = box.current; v.addEventListener('resize', see); v.addEventListener('scroll', see); el.addEventListener('blur', see);
-    return () => { v.removeEventListener('resize', see); v.removeEventListener('scroll', see); el.removeEventListener('blur', see); page.classList.remove('keys'); };
-  }, []);
+  useKeysRoom();
   const chapterOf = i => { const c = book.chapters || []; let k = c.length - 1; while (k > 0 && c[k].index > i) k--; return k; };
   const rows = []; let chapter = null;
   if (searching) hits.slice(part.a, part.b).forEach((x, k) => {
@@ -3045,7 +3206,7 @@ const Intro = ({on, step, parts, space, onStep, onDone, onRoom}) => {
 // `isNew` tips are also shown, once, to people who saw the older tips. When you add a feature: give its tip
 // isNew, take isNew off the older ones, and make TIPS_AGE one higher.
 // ============================================================================
-const TIPS_AGE = 2;      // 1 was the first set
+const TIPS_AGE = 3;      // 1 was the first set, 2 came with the radio, backup and search
 const middleWord = () => {      // a real word near the middle of the page, to show what holding a word is
   const w = window.innerWidth, t = window.innerHeight; let best = null, near = 1e9;
   document.querySelectorAll('.pages [data-word-idx]').forEach(el => { if (el.textContent.trim().length < 5) return; const r = el.getClientRects()[0]; if (!r || r.left < 24 || r.right > w - 24 || r.top < 90 || r.bottom > t * .6) return; const d = Math.abs(r.left + r.width / 2 - w * .4) + Math.abs(r.top - t * .33); if (d < near) { near = d; best = el; } });
@@ -3055,19 +3216,19 @@ const TIPS = {
   home: [
     {at: 'home-shelf', title: 'Your shelf', body: 'Tap a book to read it. Hold it to rename it or change its spine.'},
     {at: 'home-add', title: 'Add a book', body: 'EPUB, PDF, Word or plain text.'},
-    {at: () => document.querySelector('[data-radio]'), title: 'Radio', body: 'Rain, fire, sea, crickets or lofi while you read.', isNew: true, inIntro: true},
-    {at: 'home-room', title: 'Your room', body: 'Change the light, and back up all your books to one file.', isNew: true},
+    {at: () => document.querySelector('[data-radio]'), title: 'Radio', body: 'Rain, fire, sea, crickets or lofi while you read.', inIntro: true},
+    {at: 'home-room', title: 'Your room', body: 'Change the light, and back up all your books to one file.'},
     {at: 'home-stats', title: 'Your streak', body: 'Your goal, your week and your month.'}
   ],
   rsvp: [
     {at: 'rsvp-word', title: 'Speed reading', body: 'Words come one at a time. Rest your eyes on the coloured letter.'},
     {at: 'rsvp-speed', title: 'Your pace', body: 'Pull the ruler to go faster or slower.'},
     {at: 'rsvp-controls', title: 'Controls', body: 'Sleep timer on the left, pages on the right.'},
-    {at: 'reader-corner', title: 'Radio, search and look', body: 'Switch on the radio, find any word in the book, or change the letters.', isNew: true}
+    {at: 'reader-corner', title: 'Radio, search and look', body: 'Switch on the radio, find any word in the book, or change the letters.'}
   ],
   normal: [
     {at: 'reader-flow-text', title: 'Pages', body: 'Drag to turn. Tap the middle to show or hide the buttons.'},
-    {at: middleWord, title: 'Hold a word', body: 'Highlight it, copy it, or find it in the rest of the book.', isNew: true},
+    {at: middleWord, title: 'Hold a word', body: 'Pick a colour to highlight it, or tap the pen to write a note.', isNew: true},
     {at: 'rsvp-customize', title: 'Look', body: 'Light, letters and how a page turns.'},
     {at: 'reader-mode-toggle', title: 'Speed read', body: 'Starts from the page you are on.'}
   ]
@@ -3652,7 +3813,7 @@ const makePager = (root, on) => {
   const flowAt = i => {
     if (!B.sections[i]) return null;
     let f = flows.get(i);
-    if (!f) { f = {i, el: add('flow', track)}; f.el.innerHTML = sectionHTML(B.words, B.sections[i], B); f.spans = f.el.querySelectorAll('[data-word-idx]'); flows.set(i, f); if (B.marks.length) paintWords(f.el, 'mark', B.marks); if (found) paintFound(f.el, found); }
+    if (!f) { f = {i, el: add('flow', track)}; f.el.innerHTML = sectionHTML(B.words, B.sections[i], B); f.spans = f.el.querySelectorAll('[data-word-idx]'); flows.set(i, f); if (B.marks.length) paintMarks(f.el, B.marks); if (found) paintFound(f.el, found); }
     if (f.key !== L.key) { f.el.style.display = ''; f.cols = measure(f.el); f.key = L.key; }
     return f;
   };
@@ -3788,7 +3949,7 @@ const makePager = (root, on) => {
   };
   return {
     setBook(b) { finish(); drop(); flows.forEach(f => f.el.remove()); flows.clear(); light.clear(); B = b; word = -1; if (L) count(); },
-    setMarks(marks) { B.marks = marks; light.clear(); flows.forEach(f => paintWords(f.el, 'mark', marks)); },
+    setMarks(marks) { B.marks = marks; light.clear(); flows.forEach(f => paintMarks(f.el, marks)); },
     setPicked(range) { flows.forEach(f => paintWords(f.el, 'picked', range ? [range] : [])); },
     setFound(now) { found = now; flows.forEach(f => paintFound(f.el, now)); },
     setLayout(l, key) {
@@ -3977,7 +4138,7 @@ const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picke
     const part = body.current.children[i]; if (!part || part.firstChild) return false;
     const el = box.current, above = part.getBoundingClientRect().top < el.getBoundingClientRect().top + 1 && i < sectionAt(sections, own.current), tall = el.scrollHeight, y = el.scrollTop;
     part.innerHTML = sectionHTML(book.words, sections[i], {look, ownLetters}); part.className = '';
-    if (latest.current.marks.length) paintWords(part, 'mark', latest.current.marks);
+    if (latest.current.marks.length) paintMarks(part, latest.current.marks);
     if (latest.current.found) paintFound(part, latest.current.found);
     if (above) { el.scrollTop = y + el.scrollHeight - tall; mute.current = seen.current = el.scrollTop; }
     return true;
@@ -4001,7 +4162,7 @@ const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picke
   };
   useLayoutEffect(() => { if (L && at !== own.current) { own.current = at; goTo(at); } }, [at, L, filled]);
   useLayoutEffect(() => { if (L && own.current >= 0) goTo(own.current); }, [L, size, font.id, fonts, vars['--align']]);
-  useLayoutEffect(() => { paintWords(body.current, 'mark', marks); }, [marks, filled]);
+  useLayoutEffect(() => { paintMarks(body.current, marks); }, [marks, filled]);
   useLayoutEffect(() => { paintWords(body.current, 'picked', picked ? [picked] : []); }, [picked, filled]);
   useLayoutEffect(() => { paintFound(body.current, found); }, [found, filled]);
   const scrolled = () => {
@@ -4555,7 +4716,7 @@ function App({hello = ''}) {
   useEffect(() => {
     const handleKeyDown = e => {
       if (!activeBook) return;
-      if (document.activeElement.tagName === 'INPUT') return;
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
       if (readMode === 'rsvp') {
         switch (e.code) {
           case 'Space':
@@ -4949,7 +5110,7 @@ function App({hello = ''}) {
   };
   // Long-pressing a word in normal reading mode used to jump straight into RSVP mode. It now
   // opens a selection anchored on that word (start === end initially) with a floating
-  // Highlight / Copy / RSVP menu, so the reader can extend the range by dragging either edge
+  // menu of colours, note, Copy, Find and Speed read, so the reader can extend the range by dragging either edge
   // before deciding what to do with it — RSVP always starts from the range's first word.
   const [wordSelection, setWordSelection] = useState(null); // {start, end} | null, inclusive, start<=end
   const wordSelectionDragRef = useRef(null); // 'start' | 'end' | null — which handle is being dragged
@@ -4985,37 +5146,26 @@ function App({hello = ''}) {
       requestAnimationFrame(() => setRsvpTransitionActive(false));
     }, 380);
   };
-  const highlightWordSelection = async () => {
-    if (!wordSelection || !activeBook) return;
-    const {start, end} = wordSelection;
-    const existing = activeBook.highlights || [];
-    // Merge with any existing highlight ranges that touch or overlap this one, so repeated
-    // highlighting of adjacent text reads as one continuous highlight instead of fragmenting.
-    const merged = [];
-    let mergedStart = start, mergedEnd = end, didMerge = false;
-    existing.forEach(h => {
-      if (h.end + 1 >= mergedStart && h.start - 1 <= mergedEnd) {
-        mergedStart = Math.min(mergedStart, h.start);
-        mergedEnd = Math.max(mergedEnd, h.end);
-        didMerge = true;
-      } else {
-        merged.push(h);
-      }
-    });
-    merged.push({start: mergedStart, end: mergedEnd});
-    merged.sort((a, b) => a.start - b.start);
-    setWordSelection(null);
-    triggerHaptic('light');
-    try { await updateShelfBook(activeBook.id, {highlights: merged}); } catch (e) { console.error('Could not save highlight:', e); }
-  };
-  const removeHighlightAt = async idx => {
+  // Highlights. `change` gets the old list and gives back the new one.
+  const [lastColor, setLastColor] = useState(() => inkOf(initialSettings.markColor).id), [openMark, setOpenMark] = useState(null);
+  const changeMarks = async change => {
     if (!activeBook) return;
-    const existing = activeBook.highlights || [];
-    const next = existing.filter(h => !(idx >= h.start && idx <= h.end));
-    if (next.length === existing.length) return;
-    triggerHaptic('light');
-    try { await updateShelfBook(activeBook.id, {highlights: next}); } catch (e) { console.error('Could not remove highlight:', e); }
+    const id = activeBook.id, words = activeBook.words, next = b => ({...b, highlights: change(b.highlights || [], words)});
+    setBooks(prev => prev.map(b => b.id === id ? next(b) : b)); setActiveBook(prev => prev?.id === id ? next(prev) : prev);
+    try { await shelfChange(id, next); } catch (e) { console.error('Could not save highlight:', e); setToast("This couldn't be saved on your device."); }
   };
+  const keepColor = id => { setLastColor(id); saveSettings({markColor: id}); };
+  const colorWords = color => {
+    const {start, end, kept, note} = wordSelection; keepColor(color); setWordSelection(null);
+    changeMarks((list, words) => putMark(kept ? dropMark(list, {start, end}) : list, {start, end, color, note: kept ? note : ''}, words));
+  };
+  // From the note card. `mark` is empty when there was nothing to save.
+  const saveNote = (mark, {color, note, replaces} = {}) => {
+    if (!mark) return; keepColor(color); triggerHaptic('light');
+    changeMarks((list, words) => putMark(replaces ? dropMark(list, mark) : list, {start: mark.start, end: mark.end, color, note}, words));
+  };
+  const removeMark = mark => { triggerHaptic('light'); changeMarks(list => dropMark(list, mark)); };
+  useEffect(() => { setOpenMark(null); }, [showChapters, contentsTab, activeBook?.id]);
   useEffect(() => {
     if (!wordSelection) return;
     const move = e => {
@@ -5505,7 +5655,8 @@ function App({hello = ''}) {
     h(FindInBook, {key: activeBook.id, book: activeBook, query, onQuery: setQuery, place: peek ? peek.from : wordIndex, now: peek?.hits[peek.n], wantsKeys: findKeys, who: catHere, theme: readerTheme, onPick: openHit,
       tabs: h(Seg, {value: contentsTab, onChange: setContentsTab, options: [['chapters', 'Chapters'], ['marks', marks.length ? `Highlights (${marks.length})` : 'Highlights']]})},
     contentsTab === 'chapters' ? h('div', {className: 'chapters', ref: el => { if (el && !el.dataset.ready) { el.dataset.ready = '1'; el.querySelector('.here')?.scrollIntoView({block: 'center'}); } }}, (activeBook.chapters || []).map((c, i) => h('button', {key: i, type: 'button', className: i === Math.max(0, currentChapterIdx) ? 'here' : '', onClick: () => jumpTo(c.index)}, h('span', null, niceTitle(c.title)), h('small', null, minutesText(((activeBook.chapters[i + 1]?.index ?? words.length) - c.index) / wpm)))))
-      : marks.length ? marks.map(m => h('div', {key: m.start, className: 'quote-row'}, h('button', {type: 'button', className: 'quote', onClick: () => { setReadMode('normal'); jumpTo(m.start); }}, joinWords(words.slice(m.start, Math.min(m.end + 1, m.start + 60)))), h('button', {type: 'button', className: 'round small', 'aria-label': 'Remove highlight', onClick: () => removeHighlightAt(m.start)}, h(PixelIcon, {name: 'close'}))))
+      : marks.length ? marks.map(m => h(MarkRow, {key: m.start, mark: m, text: joinWords(words.slice(m.start, Math.min(m.end + 1, m.start + 60))) + (m.end - m.start >= 60 ? '\u2026' : ''), open: openMark === m.start, onGo: () => { setReadMode('normal'); jumpTo(m.start); }, onOpen: () => setOpenMark(o => o === m.start ? null : m.start),
+          onSave: (mark, what, leaving) => { saveNote(mark || null, what || undefined); if (leaving) setOpenMark(o => o === m.start ? null : o); }, onRemove: () => { setOpenMark(null); removeMark(m); }}))
         : h('p', {style: {color: 'var(--soft)', fontSize: 16, lineHeight: 1.5}}, 'Hold a word on a page to highlight it.'))));
   // What each step of the intro shows. `show` appears in the light, `body` is on the card.
   const showsDemo = showIntro && ['pace', 'page'].includes(INTRO_STEPS[introStep]);
@@ -5541,6 +5692,7 @@ function App({hello = ''}) {
   return h(
     'div',
     {className: 'ui w-full', style: {height: '100dvh', background: readerTheme.bg, color: readerTheme.ink, ...vars}},
+    activeBook && h('style', null, inkRules(readerTheme)),
     activeBook
       ? h(
           'div',
@@ -5551,7 +5703,7 @@ function App({hello = ''}) {
             h(
               React.Fragment,
               null,
-              h(SelectionHandles, {
+              !wordSelection.writing && h(SelectionHandles, {
                 start: wordSelection.start,
                 end: wordSelection.end,
                 onDragStart: (edge) => {
@@ -5560,14 +5712,16 @@ function App({hello = ''}) {
                 color: readerTheme.chipText,
               }),
               h(WordSelectionBar, {
+                key: wordSelection.writing ? 'note' : 'menu', picked: wordSelection, color: wordSelection.kept ? markColor(wordSelection) : lastColor,
                 previewText: wordSelectionText() || '\u2026',
-                onHighlight: wordSelection.kept ? () => { removeHighlightAt(wordSelection.start); setWordSelection(null); } : highlightWordSelection,
-                kept: wordSelection.kept,
+                onColor: colorWords,
+                onNote: () => { triggerHaptic('light'); setWordSelection(now => ({...now, writing: true})); },
+                onSave: (mark, what, leaving) => { saveNote(mark || null, what || undefined); if (leaving) setWordSelection(now => now?.writing && (!mark || sameSpot(now, mark)) ? null : now); },
+                onRemove: () => { removeMark(wordSelection); setWordSelection(null); },
                 onCopy: copyWordSelection,
                 onFind: () => { openFind(wordSelectionText().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')); setWordSelection(null); },
                 onRsvp: rsvpFromWordSelection,
                 onDismiss: () => setWordSelection(null),
-                theme: readerTheme,
               }),
             ),
           readMode === 'rsvp'
