@@ -5319,6 +5319,31 @@ function App({hello = ''}) {
   useEffect(() => {
     if (isPlaying && readMode === 'rsvp' && isMobileView) setShowControls(false);
   }, [isPlaying, readMode, isMobileView]);
+  const jumpTo = index => {
+    readSince.current = null; setPeek(null);      // the words you jump over don't count as read
+    setWordIndex(index); setShowChapters(false); setIsPlaying(false);
+  };
+  // Search: open a result on its page, step to the next one, go back to where you were, or stay.
+  const openHit = (hits, n) => {
+    const back = peek || {from: wordIndex, mode: readMode};
+    triggerHaptic('light'); jumpTo(hits[n].start); setPeek({from: back.from, mode: back.mode, hits, n, at: hits[n].start}); setReadMode('normal'); setPageControls(false);
+  };
+  const leavePeek = () => { const {from, mode} = peek; triggerHaptic('light'); jumpTo(from); setReadMode(mode); setPageControls(true); };
+  const openFind = text => { setIsPlaying(false); setShowThemePicker(false); if (text !== undefined) setQuery(text); setShowChapters(true); };
+  const everyHit = useMemo(() => { const all = new Set(); peek?.hits.forEach(x => { for (let i = x.start; i <= x.end; i++) all.add(i); }); return all; }, [peek?.hits]);
+  const found = useMemo(() => peek && {all: everyHit, ...peek.hits[peek.n]}, [peek]);
+  // Reading on from a result means you moved there, so the way back goes away by itself.
+  useEffect(() => { if (peek && Math.abs(wordIndex - peek.at) > KNOBS.peekWords) setPeek(null); }, [wordIndex, peek]);
+  useEffect(() => { if (!showChapters) setFindKeys(0); }, [showChapters]);
+  // Ctrl+F or Cmd+F searches the book. Press it again for the browser's own search.
+  useEffect(() => {
+    if (!activeBook) return;
+    const key = e => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'f' && !(showChapters && document.activeElement.closest?.('.find-box'))) { e.preventDefault(); openFind(); setFindKeys(k => k + 1); }
+      else if (e.key === 'Escape' && peek && !showChapters && !showThemePicker && !wordSelection) leavePeek();
+    };
+    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
+  });
   const chromeVisible = !isMobileView || showControls || !isPlaying;
   const raisedPanel = (() => {
     const bg = readerTheme.bg.slice(1), ink = readerTheme.ink.slice(1);
@@ -5559,31 +5584,6 @@ function App({hello = ''}) {
   const chapterNow = niceTitle(activeBook?.chapters?.[Math.max(0, currentChapterIdx)]?.title) || 'Start';
   const speedOn = readMode === 'rsvp';
   const quietNow = speedOn ? isPlaying : !pageControls;
-  const jumpTo = index => {
-    readSince.current = null; setPeek(null);      // the words you jump over don't count as read
-    setWordIndex(index); setShowChapters(false); setIsPlaying(false);
-  };
-  // Search: open a result on its page, step to the next one, go back to where you were, or stay.
-  const openHit = (hits, n) => {
-    const back = peek || {from: wordIndex, mode: readMode};
-    triggerHaptic('light'); jumpTo(hits[n].start); setPeek({from: back.from, mode: back.mode, hits, n, at: hits[n].start}); setReadMode('normal'); setPageControls(false);
-  };
-  const leavePeek = () => { const {from, mode} = peek; triggerHaptic('light'); jumpTo(from); setReadMode(mode); setPageControls(true); };
-  const openFind = text => { setIsPlaying(false); setShowThemePicker(false); if (text !== undefined) setQuery(text); setShowChapters(true); };
-  const everyHit = useMemo(() => { const all = new Set(); peek?.hits.forEach(x => { for (let i = x.start; i <= x.end; i++) all.add(i); }); return all; }, [peek?.hits]);
-  const found = useMemo(() => peek && {all: everyHit, ...peek.hits[peek.n]}, [peek]);
-  // Reading on from a result means you moved there, so the way back goes away by itself.
-  useEffect(() => { if (peek && Math.abs(wordIndex - peek.at) > KNOBS.peekWords) setPeek(null); }, [wordIndex, peek]);
-  useEffect(() => { if (!showChapters) setFindKeys(0); }, [showChapters]);
-  // Ctrl+F or Cmd+F searches the book. Press it again for the browser's own search.
-  useEffect(() => {
-    if (!activeBook) return;
-    const key = e => {
-      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'f' && !(showChapters && document.activeElement.closest?.('.find-box'))) { e.preventDefault(); openFind(); setFindKeys(k => k + 1); }
-      else if (e.key === 'Escape' && peek && !showChapters && !showThemePicker && !wordSelection) leavePeek();
-    };
-    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
-  });
   // A tap on a page: the edges turn it, the middle shows or hides the buttons, a highlight opens its little menu.
   const tapPage = (e, rect) => {
     if (wordSelection) { setWordSelection(null); return; }
