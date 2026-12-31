@@ -523,6 +523,12 @@
     .book-card { display:flex; gap:18px; } .book-card .book-face { width:104px; height:156px; box-shadow:var(--shadow); } .book-card h3 { font-family:'Fraunces',serif; font-size:22px; font-weight:600; line-height:1.2; } .book-card p { font-size:15px; color:var(--soft); margin-top:6px; }
     .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 
+    /* backup: the box and the cat */
+    .box-scene { flex:none; display:grid; place-items:end center; height:176px; padding-bottom:12px; border-radius:22px; overflow:hidden; background:var(--well); } .box-scene canvas { width:232px; height:152px; image-rendering:pixelated; }
+    .box-facts { display:flex; flex-wrap:wrap; justify-content:start; gap:12px 18px; } .box-facts span { white-space:nowrap; } .box-words { font-size:16px; line-height:1.45; }
+    .main-button.well { background:var(--well); } .main-button:disabled { opacity:.45; }
+    @media (max-height:480px) { .box-scene { height:104px; padding-bottom:6px; } .box-scene canvas { width:145px; height:95px; } }
+
     /* motion */
     @keyframes light-in { from { transform:translateY(-46%); } } .light-in { animation:light-in .9s var(--spring); }
     @keyframes fire-in { from { transform:translateY(40%); opacity:0; } } .fire-in { animation:fire-in .6s var(--glide); }
@@ -655,6 +661,8 @@ const KNOBS = {
   lineHeight: 1.6,      // space between lines on a page (1.4 = tight, 1.9 = airy)
   pageLight: 0.3,       // how strong the light is on a page (0 = none, 0.6 = bright)
   pageTurn: 420,        // how long a page takes to turn, in thousandths of a second
+  backupName: 'Lamplight backup', // what a backup file is called (the day is added to it)
+  boxBooks: 14,         // most books you see dropping into the backup box
   maxShelves: 3,        // when you have a lot of books, up to this many shelves
   darkness: 0.94,      // how dark the room gets when you tap the light (0 to 1)
   shelfWood: {stars: '#dcc9a0', lamp: '#8a5a35', clouds: '#6d7bb8', campfire: '#6b4426'} // shelf colour for each light
@@ -2170,6 +2178,7 @@ const ICONS = {
   clouds: ['.....#.....', '.#.......#.', '....###....', '...#####...', '..#######..', '#.#######.#', '..#######..', '...#####...', '....###....', '.#.......#.', '.....#.....'],
   campfire: ['.....#.....', '....##.....', '....###....', '...####.#..', '..#####.##.', '..#########', '.####.####.', '.###...###.', '.###...###.', '..###.###..', '...#####...'],
   radio: ['.........#.', '.......##..', '.....##....', '###########', '#.........#', '#.###.#.#.#', '#.###.....#', '#.###.###.#', '#.........#', '###########', '...........'],
+  box: ['...........', '.#.......#.', '###########', '#....#....#', '#....#....#', '###########', '#.........#', '#..##.....#', '#.........#', '###########', '...........'],
   power: ['.....#.....', '.....#.....', '..##.#.##..', '.##..#..##.', '.#...#...#.', '##...#...##', '##.......##', '.#.......#.', '.##.....##.', '..#######..', '...........'],
   sound: ['...........', '....#......', '...##...#..', '####..#..#.', '####...#.#.', '####...#.#.', '####...#.#.', '####..#..#.', '...##...#..', '....#......', '...........'],
   quiet: ['...........', '....#......', '...##......', '####..#...#', '####...#.#.', '####....#..', '####...#.#.', '####..#...#', '...##......', '....#......', '...........'],
@@ -2598,6 +2607,342 @@ const StatsBody = ({stats, streak, finished, theme}) => {
       }))));
 };
 
+
+// ============================================================================
+// BACKUP: puts the whole shelf in one file, and brings it back on this device or another.
+//   packShelf      writes the file, one book at a time, so a big shelf fits on a phone
+//   openBackup     reads a file, and refuses it if anything about it is wrong
+//   placeBook      decides what happens to a book you may already have
+//   unpackBackup   puts the books on the shelf, and puts everything back if it can't finish
+//   BoxScene       the box and the cat
+//   Backup         the card you see
+// The file is plain text (JSON) with one thing on each line: first a line that says what it is,
+// then one line per book, then your reading days and settings, then a line that proves it is whole.
+// If you add something new to a book, add it to cleanBook too, or it won't come back from a backup.
+// ============================================================================
+const BACKUP_VERSION = 1;                                // go up by one only if older Lamplights could no longer read the file
+const LAST_BACKUP_KEY = 'lamplight_last_backup_v1', GOAL_KEY = 'lamplight_daily_word_goal';
+const BACKUP_TROUBLE = {
+  other: "That isn't a Lamplight backup.",
+  damaged: 'This backup is damaged or cut short. Your shelf is just as it was.',
+  newer: 'This backup comes from a newer Lamplight. Refresh this page, then load it again.',
+  unreadable: "This device couldn't open that file. Your shelf is just as it was.",
+  full: "There isn't enough room on this device. Your shelf is just as it was.",
+  closed: "This browser won't let Lamplight keep books. A private window does that."
+};
+const trouble = kind => Object.assign(new Error(kind), {trouble: kind});
+const readLocal = (key, instead) => { try { return JSON.parse(localStorage.getItem(key)) ?? instead; } catch (_) { return instead; } };
+const writeLocal = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; } };
+const breath = () => new Promise(go => setTimeout(go, 0));      // lets the screen catch up between two books
+
+// ---- the bookshelf in storage, one book at a time ----
+const shelfDo = async (mode, job) => {
+  let db; try { db = await idbOpen(); } catch (_) { throw trouble('closed'); }
+  return new Promise((done, fail) => {
+    const tx = db.transaction(IDB_STORE, mode), req = job(tx.objectStore(IDB_STORE));
+    const stop = () => { const e = tx.error || req.error; fail(e?.name === 'QuotaExceededError' ? trouble('full') : e || trouble('full')); };
+    tx.oncomplete = () => done(req.result); tx.onabort = stop; tx.onerror = stop;
+  });
+};
+const shelfKeys = () => shelfDo('readonly', s => s.getAllKeys());
+const shelfGet = id => shelfDo('readonly', s => s.get(id));
+const shelfPut = book => shelfDo('readwrite', s => s.put(book));
+const shelfDrop = id => shelfDo('readwrite', s => s.delete(id));
+
+// ---- a fingerprint, to tell whether a text is whole and whether two books are the same ----
+const stir = (text, h = 2166136261) => { for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return h >>> 0; };
+const textMark = words => words.length + '-' + stir(words.join(' ')).toString(36);
+
+// ---- only what Lamplight knows gets in ----
+// A backup is a file from outside, so every value is checked and anything unknown is left out.
+const isHex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+const isWhole = (v, low, high) => Number.isInteger(v) && v >= low && v <= high;
+const isAmount = (v, low, high) => typeof v === 'number' && Number.isFinite(v) && v >= low && v <= high;
+const has = (list, key) => Object.prototype.hasOwnProperty.call(list, key);
+const cleanLook = L => L && isHex(L.bg) && isHex(L.ink) && isHex(L.acc) && has(SPINE_FONTS, L.font) && SPINE_STYLES.includes(L.style) && has(ART, L.art) && isAmount(L.w, 10, 80) && isAmount(L.h, 40, 100)
+  ? {bg: L.bg, ink: L.ink, acc: L.acc, font: L.font, style: L.style, art: L.art, w: L.w, h: L.h} : null;
+const cleanBook = raw => {
+  if (!raw || typeof raw !== 'object') return null;
+  const words = typeof raw.words === 'string' ? raw.words.split(' ') : Array.isArray(raw.words) && raw.words.every(w => typeof w === 'string') ? raw.words : [];
+  if (!words.length || raw.words === '') return null;
+  const last = words.length - 1, book = {id: typeof raw.id === 'string' && /^[\w.-]{1,120}$/.test(raw.id) && !has(Object.getOwnPropertyDescriptors(Object.prototype), raw.id) ? raw.id : '', title: typeof raw.title === 'string' && raw.title.trim() ? raw.title.slice(0, 1000) : 'Untitled'};
+  if (typeof raw.author === 'string') book.author = raw.author.slice(0, 1000);
+  book.words = words;
+  book.chapters = (Array.isArray(raw.chapters) ? raw.chapters : []).filter(c => c && typeof c.title === 'string' && isWhole(c.index, 0, last)).map(c => ({title: c.title.slice(0, 1000), index: c.index}));
+  if (!book.chapters.length) book.chapters = [{title: 'Start', index: 0}];
+  book.progress = isWhole(raw.progress, 0, Number.MAX_SAFE_INTEGER) ? Math.min(raw.progress, last) : 0;
+  book.fileType = ['epub', 'pdf', 'txt', 'docx'].includes(raw.fileType) ? raw.fileType : 'epub';
+  book.cover = typeof raw.cover === 'string' && /^data:[^,]{0,100},/.test(raw.cover) ? raw.cover : null;
+  book.createdAt = isAmount(raw.createdAt, 0, 8e15) ? raw.createdAt : Date.now();
+  if (raw.isSample === true) book.isSample = true;
+  if (typeof raw.originalName === 'string') book.originalName = raw.originalName.slice(0, 1000);
+  if (isWhole(raw.sourceSize, 0, Number.MAX_SAFE_INTEGER)) book.sourceSize = raw.sourceSize;
+  const marks = joinMarks((Array.isArray(raw.highlights) ? raw.highlights : []).filter(m => m && isWhole(m.start, 0, last) && isWhole(m.end, m.start, last)));
+  if (marks.length) book.highlights = marks;
+  const look = cleanLook(raw.look);
+  if (look) book.look = look;
+  if (['original', 'template', 'look'].includes(raw.coverMode) && (raw.coverMode !== 'look' || look)) book.coverMode = raw.coverMode;
+  if (BOOK_TEMPLATES.some(t => t.id === raw.coverTemplateId)) book.coverTemplateId = raw.coverTemplateId;
+  return book;
+};
+// Highlights that touch or overlap become one, the same way as when you make them by hand.
+const joinMarks = list => {
+  const out = [];
+  list.map(m => ({start: m.start, end: m.end})).sort((a, b) => a.start - b.start).forEach(m => { const before = out[out.length - 1]; if (before && m.start <= before.end + 1) before.end = Math.max(before.end, m.end); else out.push(m); });
+  return out;
+};
+const oneOf = (...list) => v => list.includes(v), yesNo = v => typeof v === 'boolean';
+// The settings a backup may change, and what each one is allowed to be.
+const SETTING_RULES = {
+  wpm: v => isWhole(v, 100, 800), themeIdx: v => isWhole(v, 0, THEMES.length - 1), fontSizeIdx: v => isWhole(v, 0, 4), shelfScale: v => isAmount(v, 0.5, 1.15), bookWidthScale: v => isAmount(v, 0.8, 3.5),
+  fullCoverView: yesNo, textAlign: oneOf('left', 'center', 'justify'), pageMode: oneOf('paginated', 'scroll'), pageAnimStyle: oneOf('slide', 'curl', 'fade'), sortMode: v => SORT_MODES.some(m => m.id === v),
+  pixelLamp: yesNo, hideMoonSun: yesNo, pauseAtChapters: yesNo, chunkSize: oneOf(1, 2, 3), orpMarkerStyle: oneOf('highlight', 'notch', 'underline'), progressDisplay: oneOf('percent', 'page'),
+  showRoom: yesNo, pageLit: yesNo, twoPages: yesNo, readingThemeId: v => READING_ALL.some(t => t.id === v), readingSky: v => READING_PRESETS.some(p => p.sky === v), station: v => STATIONS.some(s => s.id === v)
+};
+const cleanReading = raw => {
+  const from = raw && typeof raw === 'object' ? raw : {}, own = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const settings = {}, days = {}, set = own(from.settings), stats = own(from.stats);
+  for (const key in SETTING_RULES) if (has(set, key) && SETTING_RULES[key](set[key])) settings[key] = set[key];
+  for (const [day, d] of Object.entries(own(stats.days))) if (/^\d{4}-\d\d-\d\d$/.test(day) && isAmount(d?.words, 1, 1e7)) days[day] = {words: d.words, wpmSum: isAmount(d.wpmSum, 0, 1e11) ? d.wpmSum : 0};
+  return {settings, stats: {totalWordsRead: isAmount(stats.totalWordsRead, 0, 1e12) ? stats.totalWordsRead : 0, days}, goal: isWhole(from.goal, 1, 1e7) ? from.goal : null, opened: own(set.lastOpenedMap), modes: own(set.lastModes)};
+};
+
+// ---- writing the file ----
+const packShelf = async (books, {going, onBook}) => {
+  let stored = []; try { stored = await shelfKeys(); } catch (_) { /* a private window: pack what is on the screen */ }
+  const byId = new Map(books.map(b => [b.id, b])), ids = [...new Set([...byId.keys(), ...stored])];
+  const parts = ['[\n'], made = new Date(), count = {books: 0, marks: 0}; let sum, lines = 0;
+  const add = thing => { const text = JSON.stringify(thing); sum = stir(text, sum); lines++; parts.push(new Blob([text, ',\n'])); };
+  add({app: 'lamplight', kind: 'backup', version: BACKUP_VERSION, made: made.toISOString()});
+  for (const id of ids) {
+    if (!going()) return null;
+    const book = (stored.includes(id) && await shelfGet(id).catch(() => null)) || byId.get(id), clean = cleanBook(book);
+    if (clean) {      // a book with no words in it can't be opened, so there is nothing to keep
+      add({book: {...book, words: clean.words.some(w => w.includes(' ')) ? clean.words : clean.words.join(' ')}});
+      count.books++; count.marks += (clean.highlights || []).length;
+    }
+    onBook(book, ids.length); await breath();
+  }
+  add({reading: {settings: loadSettings(), stats: loadStats(), goal: readLocal(GOAL_KEY, null)}});
+  parts.push(JSON.stringify({end: true, lines, check: sum.toString(36)}) + '\n]\n');
+  return {...count, file: new File(parts, `${KNOBS.backupName} ${localDay(made)}.json`, {type: 'application/json'})};
+};
+// Handing you the file. An iPhone or iPad opens its share sheet (Save to Files, AirDrop, Mail), because
+// a plain download gets stuck there in an app on the home screen. Everything else downloads it.
+const onAppleTouch = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const saveFile = async file => {
+  if (onAppleTouch() && navigator.canShare?.({files: [file]})) {
+    try { await navigator.share({files: [file]}); return 'shared'; } catch (e) { if (e.name === 'AbortError') return ''; }
+  }
+  const url = URL.createObjectURL(file), a = document.createElement('a');
+  a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return 'downloaded';
+};
+
+// ---- reading a file ----
+// Goes through it line by line, so even a very big one never sits in memory all at once.
+const openBackup = async (file, {onBook, onReading, onStep = () => {}}) => {
+  const read = async (from, to) => { try { return await file.slice(from, to).arrayBuffer(); } catch (_) { throw trouble('unreadable'); } };
+  if (!/^\uFEFF?\s*\[\s*\{"app":"lamplight","kind":"backup"/.test(new TextDecoder().decode(await read(0, 300)))) throw trouble('other');
+  const CHUNK = 2 * 1024 * 1024, decode = new TextDecoder('utf-8', {fatal: true}); let held = [], head = null, ended = false, sum, lines = 0;
+  const line = async text => {
+    text = text.trim(); if (!text || (text === '[' && !head) || (text === ']' && ended)) return;
+    if (ended) throw trouble('damaged');
+    if (text.endsWith(',')) text = text.slice(0, -1);
+    let thing; try { thing = JSON.parse(text); } catch (_) { throw trouble('damaged'); }
+    if (!head) {
+      if (!isWhole(thing?.version, 1, 1e6)) throw trouble('damaged');
+      if (thing.version > BACKUP_VERSION) throw trouble('newer');
+      head = {made: Number.isFinite(Date.parse(thing.made)) ? new Date(thing.made) : null};
+    } else if (thing?.end === true) { if (thing.lines !== lines || thing.check !== sum.toString(36)) throw trouble('damaged'); ended = true; return; }
+    else if (thing?.book) { const book = cleanBook(thing.book); if (!book) throw trouble('damaged'); await onBook(book); }
+    else if (thing?.reading) await onReading(cleanReading(thing.reading));
+    sum = stir(text, sum); lines++;
+  };
+  for (let at = 0; at < file.size; at += CHUNK) {
+    const bytes = await read(at, at + CHUNK); let text;
+    try { text = decode.decode(bytes, {stream: at + CHUNK < file.size}); } catch (_) { throw trouble('damaged'); }
+    const pieces = text.split('\n');
+    while (pieces.length > 1) { held.push(pieces.shift()); const whole = held.join(''); held = []; await line(whole); }
+    held.push(pieces[0]); onStep(Math.min(1, (at + CHUNK) / file.size)); await breath();
+  }
+  await line(held.join(''));
+  if (!ended) throw trouble('damaged');
+  return head;
+};
+
+// ---- what happens to each book ----
+const cardOf = book => ({id: book.id, mark: textMark(book.words), progress: book.progress || 0, last: Math.max(1, book.words.length - 1), marks: book.highlights || [], key: sampleBookKey(book), epub: (book.fileType || 'epub') === 'epub', sample: !!book.isSample});
+const readCards = async () => { const cards = []; for (const id of await shelfKeys()) { const book = await shelfGet(id); if (book && Array.isArray(book.words)) cards.push(cardOf(book)); await breath(); } return cards; };
+// Same words: it is the same book, so the two are joined. Anything else gets a place of its own.
+// (The same EPUB can come out a little different when an older Lamplight read it. If that copy has nothing of yours in it, it stays out.)
+const placeBook = (book, cards) => {
+  const card = cardOf(book), twins = cards.filter(c => c.mark === card.mark), twin = twins.find(c => c.id === card.id) || twins[0];
+  if (twin) {
+    const joined = joinMarks([...twin.marks, ...card.marks]), more = joined.length !== twin.marks.length || joined.some((m, i) => m.start !== twin.marks[i].start || m.end !== twin.marks[i].end);
+    const ahead = card.progress > twin.progress, extra = more ? Math.max(1, joined.length - twin.marks.length) : 0; twin.marks = joined; if (ahead) twin.progress = card.progress;
+    return {to: twin.id, ahead, marks: more ? joined : null, extra};
+  }
+  const like = card.epub && cards.find(c => c.epub && c.key === card.key);
+  if (like && !card.marks.length && card.progress / card.last <= like.progress / like.last) return {to: like.id, skip: true};
+  card.id = card.id && !cards.some(c => c.id === card.id) ? card.id : 'restored-' + card.mark;
+  cards.push(card);
+  return {to: card.id, fresh: true, extra: card.marks.length};
+};
+// Reading days: each day keeps whichever device read the most, so loading a backup twice never counts a word twice.
+const joinStats = (mine, theirs) => {
+  const days = {...mine.days}; let more = 0;
+  for (const [day, d] of Object.entries(theirs.days)) if (d.words > (days[day]?.words || 0)) { days[day] = d; more++; }
+  const sum = list => Object.values(list).reduce((s, d) => s + (d.words || 0), 0), before = s => Math.max(0, (s.totalWordsRead || 0) - sum(s.days));
+  return {more, stats: {...mine, totalWordsRead: sum(days) + Math.max(before(mine), before(theirs)), days}};
+};
+// A look inside before anything changes. The whole file is checked here first.
+const lookInside = async (file, onStep) => {
+  const cards = await readCards(), stats = loadStats(), bare = !stats.totalWordsRead && cards.every(c => c.sample), found = {fresh: 0, ahead: 0, marks: 0, days: 0, books: 0, colors: [], bare};
+  const head = await openBackup(file, {onStep,
+    onBook: book => { const p = placeBook(book, cards); found.books++; if (p.fresh) found.fresh++; if (p.ahead) found.ahead++; found.marks += p.extra || 0; if (p.fresh && found.colors.length < 40) found.colors.push(lookOf(book)?.bg); },
+    onReading: r => { found.days = joinStats(stats, r.stats).more; found.hasSettings = Object.keys(r.settings).length > 0; }});
+  return {...found, made: head.made};
+};
+const unpackBackup = async (file, {furthest, settings, onBook}) => {
+  const cards = await readCards(), added = [], changed = [], ids = new Map(), openedHere = loadSettings().lastOpenedMap || {}; let reading = null;
+  try {
+    await openBackup(file, {
+      onBook: async book => {
+        const from = book.id, p = placeBook(book, cards); ids.set(from, p.to);
+        if (p.fresh) { added.push(p.to); await shelfPut({...book, id: p.to}); }
+        else if (!p.skip) {
+          const mine = await shelfGet(p.to), next = {...mine};
+          if (furthest && book.progress > (mine.progress || 0)) next.progress = book.progress;
+          if (p.marks) next.highlights = p.marks;
+          if (!mine.coverMode && book.coverMode) for (const k of ['coverMode', 'look', 'coverTemplateId']) if (book[k]) next[k] = book[k];
+          if (!mine.cover && book.cover) next.cover = book.cover;
+          if (!openedHere[p.to] && !mine.coverMode) next.title = book.title;      // a book you never opened here takes the name you gave it there
+          if (['title', 'progress', 'highlights', 'coverMode', 'cover'].some(k => next[k] !== mine[k])) { const {words, ...rest} = mine; changed.push(rest); await shelfPut(next); }
+        }
+        onBook(book); await breath();
+      },
+      onReading: r => { reading = r; }
+    });
+  } catch (e) {
+    // Something stopped it halfway: take the new books off again and put the old places back.
+    for (const id of added) await shelfDrop(id).catch(() => {});
+    for (const old of changed.reverse()) await shelfGet(old.id).then(b => b && shelfPut({...old, words: b.words})).catch(() => {});
+    throw e;
+  }
+  if (reading) {
+    const now = loadSettings(), opened = {...now.lastOpenedMap}, modes = {...now.lastModes};
+    for (const [from, to] of ids) if (from) {
+      const when = has(reading.opened, from) ? reading.opened[from] : 0, mode = has(reading.modes, from) ? reading.modes[from] : '';
+      if (isAmount(when, 1, Date.now() + 864e5) && when > (opened[to] || 0)) opened[to] = when;
+      if (['rsvp', 'normal'].includes(mode) && !modes[to]) modes[to] = mode;
+    }
+    saveSettings({...(settings ? reading.settings : {}), lastOpenedMap: opened, lastModes: modes});
+    saveStats(joinStats(loadStats(), reading.stats).stats);
+    if (reading.goal && !readLocal(GOAL_KEY, null)) writeLocal(GOAL_KEY, reading.goal);
+  }
+  markSamplesOffered();
+};
+// Asks the browser not to clear the shelf by itself when the device runs low on room.
+const keepShelf = () => { try { navigator.storage?.persist?.().catch(() => {}); } catch (_) { /* older browsers */ } };
+
+// ---- the box ----
+// Books drop in while it is being packed and jump out when it is unpacked. Then a cat finds the box.
+//   `colors` are the books, `done` how many have moved so far (0 to 1), `out` when they leave the box
+const BOX_W = 58, BOX_H = 38, BOX_TOP = 24;
+const BOX_PAW = ['.#..#.', '......', '#.##.#', '.####.', '.####.', '..##..'];
+const BoxScene = ({who, theme, colors, done, out = false, cat: catIn}) => {
+  const ref = useRef(null), now = useRef({}), still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  now.current = {colors, done, out, catIn};
+  useEffect(() => {
+    const ctx = ref.current.getContext('2d'), cat = CATS[who] || CATS.cali, px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+    const slots = [31, 35, 39, 43]; let moved = 0, falling = [], inBox = [], up = 0, tick = 0, wait = 0;
+    const spine = (x, y, c, tall) => { px(x, y, 4, tall, '#2b1d14'); px(x, y + 1, 3, tall - 1, c || '#8a5a35'); px(x, y + 3, 3, 1, 'rgba(255,255,255,.55)'); };
+    const draw = () => {
+      const s = now.current, many = Math.min(KNOBS.boxBooks, s.colors.length), want = Math.round(s.done * many); tick++;
+      if (still) { moved = want; falling = []; inBox = s.out ? [] : slots.map((_, i) => s.colors[i]).filter(Boolean); }
+      else if (moved < want && --wait <= 0) { falling.push({c: s.colors[moved], slot: moved % 4, t: 0}); if (s.out && inBox.length) inBox.pop(); moved++; wait = 2; }
+      if (s.out !== draw.out) { draw.out = s.out; moved = 0; falling = []; if (s.out) inBox = slots.map((_, i) => s.colors[i]).filter(Boolean); }
+      falling = falling.filter(f => { f.t += 0.2; if (f.t >= 1 && !s.out) inBox[f.slot] = f.c; return f.t < 1; });
+      const catWanted = s.catIn && moved >= want && !falling.length; up = still ? (catWanted ? 1 : 0) : Math.max(0, Math.min(1, up + (catWanted ? 0.16 : -0.25)));
+      ctx.clearRect(0, 0, BOX_W, BOX_H);
+      px(14, BOX_TOP - 2, 34, 1, '#4d3219'); px(14, BOX_TOP - 1, 34, 1, '#6f4b26');                                  // the back of the box
+      inBox.forEach((c, i) => c && spine(slots[i], BOX_TOP - [8, 6, 9, 5][i], c, 14));
+      falling.forEach(f => { const t = s.out ? 1 - f.t : f.t, y = Math.round(-14 + (BOX_TOP - 6 + 14) * t * t); spine(slots[f.slot], y, f.c, 14); });
+      if (up > 0) {
+        const pop = still ? 1 : 1 - Math.pow(1 - up, 2), oy = Math.round(BOX_TOP + 1 - 12 * pop), blink = tick % 40 < 2;
+        cat.sit.forEach((row, y) => { if (oy + y > BOX_TOP + 6) return; let r = row.slice(0, 15); if (blink) r = y === 7 ? r.replace(/e/g, 'b') : y === 8 ? r.replace(/e/g, 'c') : r; for (let x = 0; x < r.length; x++) { const c = cat.colors[r[x]]; if (c) px(15 + x, oy + y, 1, 1, c); } });
+      }
+      const h = BOX_H - BOX_TOP;                                                                                       // the front, its flaps and its tape
+      px(14, BOX_TOP, 34, h, '#5b3d1f'); px(15, BOX_TOP + 1, 32, h - 2, '#c99a5b'); px(15, BOX_TOP + 1, 32, 1, '#e0bb82'); px(15, BOX_H - 4, 32, 3, '#b58648');
+      px(37, BOX_TOP + 1, 5, h - 2, '#ecd9ae'); px(37, BOX_H - 4, 5, 3, '#d8c08d');
+      BOX_PAW.forEach((row, y) => [...row].forEach((c, x) => c === '#' && px(20 + x, BOX_TOP + 4 + y, 1, 1, '#8a5f30')));
+      [[13, 1], [12, 1], [11, 2], [10, 2], [9, 3], [8, 3]].forEach(([x, d]) => { [x, 61 - x].forEach(at => { px(at, BOX_TOP - 1 + d, 1, 4, '#5b3d1f'); px(at, BOX_TOP + d, 1, 2, '#d8ad6d'); }); });
+    };
+    draw(); const timer = setInterval(() => { if (!document.hidden) draw(); }, 55);
+    return () => clearInterval(timer);
+  }, [who]);
+  return h('div', {className: 'box-scene', 'aria-hidden': true}, h('canvas', {ref, width: BOX_W, height: BOX_H}));
+};
+
+// ---- the card ----
+const sizeText = bytes => bytes < 1e6 ? Math.max(1, Math.round(bytes / 1e3)) + ' KB' : bytes < 1e7 ? (bytes / 1e6).toFixed(1) + ' MB' : Math.round(bytes / 1e6) + ' MB';
+const dayText = d => d.toLocaleDateString(undefined, {month: 'long', day: 'numeric', year: 'numeric'});
+const Fact = ({n, one, many}) => h('div', null, h('b', null, typeof n === 'number' ? n.toLocaleString() : n), h('span', null, n === 1 ? one : many));
+const Backup = ({books, theme, who, colorOf, busy, onBack, onClose}) => {
+  const [step, setStep] = useState('packing'), [done, setDone] = useState(0), [packed, setPacked] = useState(null), [error, setError] = useState('');
+  const [file, setFile] = useState(null), [found, setFound] = useState(null), [place, setPlace] = useState('furthest'), [settings, setSettings] = useState(false);
+  const [saved, setSaved] = useState(''), [lastSaved, setLastSaved] = useState(() => readLocal(LAST_BACKUP_KEY, null));
+  const input = useRef(null), here = useRef(true), colors = useMemo(() => books.map(colorOf), []);
+  // Packed as soon as the card opens, so the file is ready the moment you tap. (An iPhone won't wait for it.)
+  const pack = async () => {
+    setStep('packing'); setDone(0); let n = 0;
+    try { const p = await packShelf(books, {going: () => here.current, onBook: (_, all) => here.current && setDone(++n / all)}); if (p && here.current) { setPacked(p); setDone(1); setStep('ready'); } }
+    catch (e) { console.error('Could not pack the shelf:', e); if (here.current) { setError("Your shelf couldn't be packed. Close this and try again."); setStep('ready'); } }
+  };
+  useEffect(() => { here.current = true; pack(); return () => { here.current = false; }; }, []);
+  const save = async () => {
+    const how = await saveFile(packed.file); if (!how) return;
+    keepShelf(); const at = Date.now(); writeLocal(LAST_BACKUP_KEY, at); setLastSaved(at); setSaved(how === 'downloaded' ? 'It should be in your downloads.' : 'Saved.');
+  };
+  const pick = async e => {
+    const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+    setError(''); setSaved(''); setStep('checking'); setDone(0);
+    try { const inside = await lookInside(f, setDone); if (!here.current) return; setFile(f); setFound(inside); setPlace('furthest'); setSettings(inside.bare && !!inside.hasSettings); setStep('found'); }
+    catch (err) { if (!err.trouble) console.error('Could not read the backup:', err); if (here.current) { setError(BACKUP_TROUBLE[err.trouble] || BACKUP_TROUBLE.damaged); setDone(1); setStep('ready'); } }
+  };
+  const news = found && (found.fresh || found.ahead || found.marks || found.days);
+  const unpack = async () => {
+    if (!news && !settings) { onClose(); return; }
+    let n = 0; busy.current = true; setStep('unpacking'); setDone(0);
+    try {
+      await unpackBackup(file, {furthest: place === 'furthest', settings, onBook: () => setDone(++n / found.books)});
+      keepShelf(); if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) await new Promise(go => setTimeout(go, Math.min(KNOBS.boxBooks, found.fresh) * 110 + 400));
+      const moved = place === 'furthest' ? found.ahead : 0, said = [found.fresh && `${found.fresh} ${found.fresh === 1 ? 'book' : 'books'} added`, moved && `${moved} moved ahead`].filter(Boolean).join(', ');
+      busy.current = false; onBack(said ? said[0].toUpperCase() + said.slice(1) + '.' : 'Your shelf is up to date.');
+    } catch (err) { busy.current = false; if (!err.trouble) console.error('Could not unpack the backup:', err); setError(BACKUP_TROUBLE[err.trouble] || BACKUP_TROUBLE.unreadable); setDone(1); setStep('ready'); }
+  };
+  const inFile = step === 'found' || step === 'unpacking', working = step === 'packing' || step === 'checking' || step === 'unpacking';
+  return h(React.Fragment, null,
+    h(BoxScene, {who, theme, colors: inFile ? found.colors : colors, done: step === 'checking' || step === 'found' ? 0 : done, out: inFile, cat: step === 'ready' || step === 'found'}),
+    h('input', {ref: input, type: 'file', className: 'hidden', 'data-backup-input': true, accept: onAppleTouch() ? '.json,application/json' : undefined, onChange: pick}),
+    inFile ? h(React.Fragment, null,
+      h('div', {className: 'field'}, found.made && h('div', {className: 'field-label'}, `Saved ${dayText(found.made)}`),
+        news ? h('div', {className: 'facts box-facts'}, found.fresh > 0 && h(Fact, {n: found.fresh, one: 'new book', many: 'new books'}), found.ahead > 0 && h(Fact, {n: found.ahead, one: 'further along', many: 'further along'}), found.marks > 0 && h(Fact, {n: found.marks, one: 'highlight', many: 'highlights'}), found.days > 0 && h(Fact, {n: found.days, one: 'day read', many: 'days read'}))
+          : h('p', {className: 'box-words'}, 'You already have everything in this backup.')),
+      found.ahead > 0 && h(Seg, {label: found.ahead === 1 ? 'Your place in that book' : 'Your place in those books', value: place, onChange: setPlace, options: [['furthest', 'Furthest'], ['mine', 'Keep mine']]}),
+      found.hasSettings && h(Toggle, {label: 'Use its light and letters', on: settings, onChange: setSettings}),
+      h('div', {className: 'two'}, h('button', {type: 'button', className: 'main-button quiet well', disabled: working, onClick: () => { setFound(null); setFile(null); setDone(1); setStep('ready'); }}, 'Not now'),
+        h('button', {type: 'button', className: 'main-button', disabled: working, onClick: unpack}, step === 'unpacking' ? 'Unpacking' : news || settings ? 'Add to shelf' : 'Done')))
+      : h(React.Fragment, null,
+        packed && h('div', {className: 'facts box-facts'}, h(Fact, {n: packed.books, one: 'book', many: 'books'}), packed.marks > 0 && h(Fact, {n: packed.marks, one: 'highlight', many: 'highlights'}), h(Fact, {n: sizeText(packed.file.size), many: 'one file'})),
+        error && h('p', {role: 'alert', className: 'box-words'}, error),
+        h('div', {style: {display: 'grid', gap: 10}},
+          h('button', {type: 'button', className: 'main-button', disabled: working || !packed || !packed.books, onClick: save}, step === 'packing' ? 'Packing' : step === 'checking' ? 'Checking' : 'Save a backup'),
+          h('button', {type: 'button', className: 'main-button quiet well', disabled: working, onClick: () => input.current.click()}, 'Load a backup')),
+        (saved || isAmount(lastSaved, 1, 8e15)) && h('p', {role: 'status', className: 'field-label', style: {margin: 0}}, saved || `Last saved ${dayText(new Date(lastSaved))}`)));
+};
 
 // ============================================================================
 // PAGES — the normal reading view. A chapter is poured into columns and each column is one
@@ -3521,7 +3866,7 @@ const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picke
     L && room && h(PageRoom, {sky, theme, L: R, disc, lit, onLight, pixelLamp, quiet, place, catSize: L.framed ? 3 : 2}));
 };
 
-function App() {
+function App({hello = ''}) {
   const initialSettings = useMemo(() => loadSettings(), []);
   const [books, setBooks] = useState([]);
   const [activeBook, setActiveBook] = useState(null);
@@ -3798,7 +4143,8 @@ function App() {
   const tapRadio = () => { triggerHaptic('light'); if (tuner) { setSoundOn(v => !v); if (soundOn) setTuner(false); } else { setSoundOn(true); setTuner(true); } };
   Radio.asked = what => { if (what === 'on' || what === 'off') setSoundOn(what === 'on'); else pickStation(STATIONS[(STATIONS.findIndex(s => s.id === station) + what + STATIONS.length) % STATIONS.length].id); };     // the buttons on your lock screen
   useEffect(() => { if (soundOn) Radio.sleepTimer(sleepTimerMinutes ? Date.now() + sleepTimerMinutes * 60000 : 0); }, [soundOn, sleepTimerMinutes]);
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState(hello);
+  const [showBackup, setShowBackup] = useState(false), backupBusy = useRef(false);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(''), 7000);
@@ -5032,8 +5378,12 @@ function App() {
     !fullCoverView && h(Slide, {label: 'Book width', value: Math.round(bookWidthScale * 100), min: 80, max: 350, onChange: v => setBookWidthScale(v / 100)}),
     h(Seg, {label: 'Order', value: sortMode, onChange: setSortMode, options: SORT_MODES.map(m => [m.id, m.label])}),
     otherFiles && h(Field, {label: 'Show'}, h('div', {className: 'choices'}, [['all', 'Everything'], ['epub', 'EPUB'], ['documents', 'Documents'], ['pdf', 'PDF'], ['txt', 'Text'], ['docx', 'Word']].map(([id, text]) => h('button', {key: id, type: 'button', 'aria-pressed': fileTypeFilter === id, onClick: () => { setFileTypeFilter(id); setActiveSpineId(null); }}, text)))),
+    h('button', {type: 'button', className: 'toggle', disabled: isLoadingBooks, onClick: () => { triggerHaptic('light'); setShowShelfControls(false); setShowBackup(true); }}, h('span', null, 'Backup'), h('span', {className: 'round small'}, h(PixelIcon, {name: 'box'}))),
     h('div', {className: 'links'}, h('button', {type: 'button', onClick: () => { restoreSampleBooks(); setShowShelfControls(false); }, disabled: isLoadingBooks}, 'Restore sample books'), h('button', {type: 'button', onClick: () => { addStarterShelf(); setShowShelfControls(false); }, disabled: isLoadingBooks}, 'Add starter shelf'), h('button', {type: 'button', onClick: () => { setShowShelfControls(false); setIntroStep(0); setShowIntro(true); }}, 'Replay intro')));
   const statsSheet = h(Sheet, {open: !activeBook && showStatsPanel, onClose: () => setShowStatsPanel(false), title: 'Your reading'}, h(StatsBody, {stats: readingStats, streak: readingStreak, finished: booksFinished, theme: readerTheme}));
+  // Closing waits until every book is out of the box. Then the shelf starts afresh, with the books in it.
+  const backupSheet = h(Sheet, {open: !activeBook && showBackup, onClose: () => { if (!backupBusy.current) setShowBackup(false); }, title: 'Backup'},
+    h(Backup, {books, theme: readerTheme, who: catHere, colorOf: bookColor, busy: backupBusy, onBack: startApp, onClose: () => setShowBackup(false)}));
   const editing = books.find(b => b.id === shelfEditor?.id);
   if (editing) editedRef.current = {book: editing, mode: shelfEditor.mode};
   const edited = editedRef.current;
@@ -5941,6 +6291,7 @@ function App() {
                         },
                         'Add starter shelf',
                       ),
+                      h('button', {type: 'button', onClick: () => setShowBackup(true), className: 'main-button quiet'}, 'Load a backup'),
                       h(ShelfCat, {who: CAT_FOR_LIGHT[skyMode] || 'cali', theme: readerTheme, awake: lightsOut, wide: true}),
                     ),
                     h(Plank, {color: KNOBS.shelfWood[skyMode] || '#8a5a35'}),
@@ -5950,6 +6301,7 @@ function App() {
         ),
     lookSheet,
     statsSheet,
+    backupSheet,
     bookSheet,
     editSheet,
     contentsSheet,
@@ -5989,7 +6341,10 @@ function App() {
   );
 }
 const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(/*#__PURE__*/React.createElement(App, null));
+// Starts the app, and starts it again after a backup so everything is read fresh. `hello` is a line to say first.
+let starts = 0;
+const startApp = hello => root.render(React.createElement(App, {key: starts++, hello}));
+startApp();
 </script>
 </body>
 </html>
