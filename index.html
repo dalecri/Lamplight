@@ -592,6 +592,26 @@
     .finis { text-align:center; } .finis .ascii { font-size:min(13px, calc(var(--t) * .04)); margin-top:var(--line); }
     .flow .mark { background:var(--mark); } .flow .picked { background:var(--picked); }
 
+    /* search inside a book */
+    .stick:has(.find-box) { display:flex; flex-direction:column; gap:14px; top:-6px; margin:-6px -10px 0; padding:6px 10px 10px; }
+    .stick .seg button { white-space:nowrap; } @media (max-width:359px) { .stick .seg button { font-size:14px; } }
+    .find-box { position:relative; } .find-box > svg { position:absolute; left:17px; top:17px; color:var(--soft); pointer-events:none; } .find-box .text-box { padding:0 54px 0 50px; } .find-box .text-box::placeholder { color:var(--soft); opacity:1; } .find-box .round { position:absolute; right:8px; top:8px; background:none; }
+    .find-map { padding:4px 0 2px; cursor:pointer; touch-action:none; } .find-map rect { shape-rendering:crispEdges; }
+    .find-count { font-size:15px; color:var(--soft); }
+    .sheet-body:has(.find-list) { overflow-anchor:none; } .find-list { margin:0 -10px; } .find-list h3 { padding:14px 12px 4px; font-size:14px; font-weight:600; color:var(--soft); } .find-list h3:first-child { padding-top:0; }
+    .find-list button { display:block; width:100%; padding:10px 12px; border-radius:16px; text-align:left; font-family:'Fraunces',serif; font-size:17px; line-height:1.45; overflow-wrap:anywhere; transition:background .2s; } .find-list button.here { background:var(--well); }
+    @media (hover:hover) { .find-list button:hover { background:var(--well); } }
+    .find-list mark { background:color-mix(in srgb, var(--accent) 26%, transparent); color:inherit; border-radius:5px; padding:1px 3px; margin:0 -3px; }
+    .find-none { display:flex; flex-direction:column; align-items:center; gap:14px; padding:34px 12px 20px; text-align:center; font-size:17px; overflow-wrap:anywhere; }
+    .sheet:has(.find-list) { height:min(74dvh,680px); } @media (min-width:700px) { .sheet:has(.find-list) { height:min(calc(100dvh - 48px),760px); } } @media (max-height:480px) { .sheet:has(.find-list) { height:calc(100dvh - 16px); } }
+    .keys .sheet.on { bottom:calc(var(--keys) + 8px); height:auto; max-height:calc(var(--seen) - max(16px, env(safe-area-inset-top)) - 8px); } .keys .sheet.on:has(.find-list) { height:680px; }
+    .flow .found { background:color-mix(in srgb, var(--accent) 26%, transparent); } .flow .found.now { background:var(--accent); color:var(--on-accent); }
+    .found-bar { position:fixed; z-index:24; left:50%; bottom:max(10px, env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; align-items:center; max-width:calc(100% - 16px); height:52px; padding:0 4px; border-radius:26px; background:var(--card); color:var(--ink); box-shadow:var(--lift); white-space:nowrap; animation:found-in .4s var(--glide); }
+    .found-bar.flat { bottom:auto; top:max(8px, env(safe-area-inset-top)); } .found-bar .round { width:44px; height:44px; } .found-bar .flip { transform:scaleX(-1); }
+    .found-at { min-height:44px; padding:0 2px; font-size:15px; font-variant-numeric:tabular-nums; } .found-home { min-height:40px; margin-left:8px; padding:0 15px; border-radius:20px; background:var(--accent); color:var(--on-accent); font-size:15px; font-weight:600; }
+    @keyframes found-in { from { opacity:0; transform:translate(-50%, 14px); } } @media (prefers-reduced-motion:reduce) { .found-bar { animation:none; } }
+    @media (max-width:359px) { .found-bar .round { width:36px; } .found-home { margin-left:2px; padding:0 11px; font-size:14px; } .found-at { font-size:14px; } }
+
     /* scrolling instead of pages */
     .scrolling { touch-action:auto; } .scrolling::before, .scrolling::after { content:''; position:absolute; z-index:2; left:0; right:0; pointer-events:none; } .scrolling::before { top:0; height:calc(env(safe-area-inset-top) + 92px); background:linear-gradient(var(--bg) 58%, transparent); } .scrolling::after { bottom:0; height:calc(env(safe-area-inset-bottom) + 96px); background:linear-gradient(to top, var(--bg) 62%, transparent); }
     .page-foot.over { left:auto; right:24px; bottom:calc(env(safe-area-inset-bottom) + 30px); } .page-foot.over span { padding:0; background:none; box-shadow:none; }
@@ -663,6 +683,8 @@ const KNOBS = {
   pageTurn: 420,        // how long a page takes to turn, in thousandths of a second
   backupName: 'Lamplight backup', // what a backup file is called (the day is added to it)
   boxBooks: 14,         // most books you see dropping into the backup box
+  findColumns: 52,      // how many stacks the little map of search results has (30 = chunky, 80 = fine)
+  peekWords: 1000,      // read this far on from a search result and the way back to your old page goes away
   maxShelves: 3,        // when you have a lot of books, up to this many shelves
   darkness: 0.94,      // how dark the room gets when you tap the light (0 to 1)
   shelfWood: {stars: '#dcc9a0', lamp: '#8a5a35', clouds: '#6d7bb8', campfire: '#6b4426'} // shelf colour for each light
@@ -1835,10 +1857,10 @@ const SelectionHandles = ({start, end, onDragStart, color}) => {
     handle(rects.start, 'start', rects.start.left),
     handle(rects.end, 'end', rects.end.right));
 };
-const WordSelectionBar = ({previewText, kept, onHighlight, onCopy, onRsvp, onDismiss}) => h('div', {className: 'fixed inset-x-0 flex justify-center px-3', style: {zIndex: 70, bottom: 'max(16px, env(safe-area-inset-bottom))'}, onClick: e => e.stopPropagation()},
+const WordSelectionBar = ({previewText, kept, onHighlight, onCopy, onFind, onRsvp, onDismiss}) => h('div', {className: 'fixed inset-x-0 flex justify-center px-3', style: {zIndex: 70, bottom: 'max(16px, env(safe-area-inset-bottom))'}, onClick: e => e.stopPropagation()},
   h('div', {className: 'w-full', style: {maxWidth: 430, padding: 10, borderRadius: 30, background: 'var(--card)', color: 'var(--ink)', boxShadow: 'var(--shadow)'}},
     h('div', {className: 'flex items-center gap-2', style: {padding: '0 4px 8px 12px'}}, h('p', {className: 'flex-1 truncate', style: {fontFamily: 'var(--font-display)', fontSize: 17}}, previewText), h('button', {type: 'button', className: 'round small', 'aria-label': 'Cancel selection', onClick: onDismiss}, h(PixelIcon, {name: 'close'}))),
-    h('div', {style: {display: 'grid', gridTemplateColumns: '1.2fr 1fr 1.3fr', gap: 8}}, [[kept ? 'Remove' : 'Highlight', onHighlight, true], ['Copy', onCopy], ['Speed read', onRsvp]].map(([text, go, main]) => h('button', {key: text, type: 'button', onClick: go, style: {minHeight: 50, borderRadius: 22, fontSize: 16, fontWeight: 600, background: main ? 'var(--accent)' : 'var(--well)', color: main ? 'var(--on-accent)' : 'var(--ink)'}}, text)))));
+    h('div', {style: {display: 'grid', gridTemplateColumns: '1.25fr .8fr .8fr 1.35fr', gap: 6}}, [[kept ? 'Remove' : 'Highlight', onHighlight, true], ['Copy', onCopy], ['Find', onFind], ['Speed read', onRsvp]].map(([text, go, main]) => h('button', {key: text, type: 'button', onClick: go, style: {minHeight: 50, borderRadius: 22, fontSize: 'min(16px, 4.2vw)', whiteSpace: 'nowrap', fontWeight: 600, background: main ? 'var(--accent)' : 'var(--well)', color: main ? 'var(--on-accent)' : 'var(--ink)'}}, text)))));
 // Spotlight walkthrough overlay: dims the real (already-rendered) app behind it, cuts a
 // rounded-rect "hole" around a live target element (found by its data-coach attribute) so it
 // stays lit and clickable-looking, and draws a dashed line + arrowhead from a text callout to
@@ -2179,6 +2201,7 @@ const ICONS = {
   campfire: ['.....#.....', '....##.....', '....###....', '...####.#..', '..#####.##.', '..#########', '.####.####.', '.###...###.', '.###...###.', '..###.###..', '...#####...'],
   radio: ['.........#.', '.......##..', '.....##....', '###########', '#.........#', '#.###.#.#.#', '#.###.....#', '#.###.###.#', '#.........#', '###########', '...........'],
   box: ['...........', '.#.......#.', '###########', '#....#....#', '#....#....#', '###########', '#.........#', '#..##.....#', '#.........#', '###########', '...........'],
+  find: ['...........', '...####....', '..#....#...', '.#......#..', '.#......#..', '.#......#..', '.#......#..', '..#....#...', '...######..', '........##.', '.........#.'],
   power: ['.....#.....', '.....#.....', '..##.#.##..', '.##..#..##.', '.#...#...#.', '##...#...##', '##.......##', '.#.......#.', '.##.....##.', '..#######..', '...........'],
   sound: ['...........', '....#......', '...##...#..', '####..#..#.', '####...#.#.', '####...#.#.', '####...#.#.', '####..#..#.', '...##...#..', '....#......', '...........'],
   quiet: ['...........', '....#......', '...##......', '####..#...#', '####...#.#.', '####....#..', '####...#.#.', '####..#...#', '...##......', '....#......', '...........'],
@@ -2945,6 +2968,126 @@ const Backup = ({books, theme, who, colorOf, busy, onBack, onClose}) => {
 };
 
 // ============================================================================
+// FIND — search inside the book you have open.
+// Words are compared without capitals, accents or punctuation, so "elephant", "Elephant!" and "éléphant" are
+// all the same. What you type has to begin a word: "cat" finds "cats", but not "education".
+// ============================================================================
+const plainWord = t => {
+  t = t.toLowerCase();
+  if (/[^\x00-\x7f]/.test(t)) t = t.replace(/[\u2018\u2019\u02bc]/g, "'").replace(/\u0153/g, 'oe').replace(/\u00e6/g, 'ae').replace(/\u00df/g, 'ss').replace(/\u00f8/g, 'o').replace(/\u0142/g, 'l').normalize('NFD').replace(/[\u0300-\u036f\u00ad\u200b-\u200d]/g, '');
+  t = t.replace(/'(?=(?:s|t|d|m|ll|re|ve)(?![a-z]))/g, '');        // "don't" is also found as "dont"
+  return t.replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
+};
+// The whole book as one long line, with a note of where each word starts. Made once for each book.
+const findLines = new WeakMap();
+const findLine = words => {
+  let line = findLines.get(words); if (line) return line;
+  const starts = new Uint32Array(words.length), out = [], known = new Map(); let at = 0;
+  words.forEach((w, i) => {
+    starts[i] = at; let t;
+    if (w === PARA_BREAK) t = '\n'; else { t = known.get(w); if (t === undefined) { t = plainWord(w); if (t) t = ' ' + t; known.set(w, t); } }
+    out.push(t); at += t.length;
+  });
+  line = {text: out.join(''), starts}; findLines.set(words, line); return line;
+};
+const NO_SPACES = /^[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/;   // languages that don't put spaces between words
+const canFind = q => q.length > 1 || NO_SPACES.test(q);
+// Every place it is said, in the order of the book: [{start, end}, ...], counted in words.
+const findInBook = (words, typed) => {
+  const q = plainWord(typed), hits = []; if (!canFind(q)) return hits;
+  const {text, starts} = findLine(words), look = NO_SPACES.test(q) ? q : ' ' + q, skip = look.length - q.length;
+  const wordAt = pos => { let lo = 0, hi = starts.length; while (lo < hi) { const m = (lo + hi) >> 1; if (starts[m] > pos) hi = m; else lo = m + 1; } return lo - 1; };
+  for (let p = text.indexOf(look); p >= 0; p = text.indexOf(look, p + look.length)) {
+    const start = wordAt(p + skip), end = wordAt(p + look.length - 1);
+    if (hits.length && hits[hits.length - 1].end >= start) continue;
+    hits.push({start, end});
+  }
+  return hits;
+};
+// A few words on either side, but never past the end of a paragraph.
+const aroundHit = (words, {start, end}) => {
+  let a = start, b = end; while (a > 0 && start - a < 7 && words[a - 1] !== PARA_BREAK) a--; while (b < words.length - 1 && b - end < 16 && words[b + 1] !== PARA_BREAK) b++;
+  const say = (from, to) => { let t = ''; for (let i = from; i < to; i++) t += words[i] + (joinsNext(words, i) || i === words.length - 1 ? '' : ' '); return t; };
+  const [, open, it, close] = say(start, end + 1).trimEnd().match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}\p{M}]*)$/su);     // quote marks and commas stay outside the colour
+  return [(a > 0 && words[a - 1] !== PARA_BREAK ? '\u2026\u00a0' : '') + say(a, start) + open, it, close + (joinsNext(words, end) ? '' : ' ') + say(end + 1, b + 1).trimEnd() + (b < words.length - 1 && words[b + 1] !== PARA_BREAK ? '\u00a0\u2026' : '')];
+};
+// Colours the words on the page that match, and the one you picked a little louder.
+const paintFound = (root, found) => {
+  root.querySelectorAll('.found').forEach(el => el.classList.remove('found', 'now'));
+  if (found) root.querySelectorAll('[data-word-idx]').forEach(el => { const i = +el.dataset.wordIdx; if (found.all.has(i)) { el.classList.add('found'); if (i >= found.start && i <= found.end) el.classList.add('now'); } });
+};
+// The book from first page to last, with a stack of pixels wherever it is said. Tap a stack to go to those lines.
+const FindMap = ({hits, total, place, onGo}) => {
+  const n = KNOBS.findColumns, tall = 6, last = Math.max(1, total - 1), colOf = i => Math.min(n - 1, Math.floor(i / last * n)), held = useRef(false);
+  const cols = useMemo(() => { const c = Array(n).fill(0); hits.forEach(x => c[colOf(x.start)]++); return c; }, [hits, total]), most = Math.max(tall, ...cols), here = colOf(place);
+  const go = e => { const r = e.currentTarget.getBoundingClientRect(), want = (e.clientX - r.left) / r.width * n; let best = -1; cols.forEach((c, i) => { if (c && (best < 0 || Math.abs(i + .5 - want) < Math.abs(best + .5 - want))) best = i; }); if (best >= 0) onGo(hits.findIndex(x => colOf(x.start) === best)); };
+  return h('div', {className: 'find-map', 'aria-hidden': true, onPointerDown: e => { held.current = true; e.currentTarget.setPointerCapture(e.pointerId); go(e); }, onPointerMove: e => held.current && go(e), onPointerUp: () => { held.current = false; }, onPointerCancel: () => { held.current = false; }},
+    h('svg', {viewBox: `0 0 ${n * 5} ${tall * 5 + 7}`, style: {display: 'block', width: '100%'}},
+      cols.flatMap((c, x) => Array.from({length: c && Math.max(1, Math.round(c / most * tall))}, (_, y) => h('rect', {key: x + '-' + y, x: x * 5, y: (tall - 1 - y) * 5, width: 4, height: 4, fill: 'var(--accent)', opacity: x <= here ? 1 : .42}))),
+      Array.from({length: n}, (_, x) => h('rect', {key: 'r' + x, x: x * 5, y: tall * 5 + 1, width: x === here ? 4 : 5, height: x === here ? 5 : 2, fill: x === here ? 'var(--ink)' : 'var(--well)'}))));
+};
+// The search box at the top of Contents. While it is empty you see the usual lists (`tabs` and `children`).
+const FindInBook = ({book, query, onQuery, place, now, wantsKeys, who, theme, tabs, onPick, children}) => {
+  const words = book.words, box = useRef(null), list = useRef(null), grew = useRef(0), aim = useRef(null);
+  const [asked, setAsked] = useState(query), [only, setOnly] = useState('all'), [part, setPart] = useState({a: 0, b: 40});
+  useEffect(() => { if (query === asked) return; const t = setTimeout(() => setAsked(query), 160); return () => clearTimeout(t); }, [query]);
+  const every = useMemo(() => findInBook(words, asked), [words, asked]), ready = canFind(plainWord(asked)), searching = !!query.trim();
+  const read = useMemo(() => every.filter(x => x.start <= place), [every, place]), split = read.length > 0 && read.length < every.length, hits = split && only === 'read' ? read : every;
+  const scroller = () => list.current?.closest('.sheet-body');
+  // Only the lines near where you are looking are drawn, because a common word can be in a book ten thousand times.
+  const showFrom = i => { aim.current = i; setPart({a: Math.max(0, i - 15), b: i + 40}); };
+  useLayoutEffect(() => { const i = now ? hits.findIndex(x => x.start === now.start) : 0; if (i > 0) showFrom(i); else { setPart({a: 0, b: 40}); const el = scroller(); if (el) el.scrollTop = 0; } }, [hits]);
+  useLayoutEffect(() => {
+    const el = scroller(); if (!el) return;
+    if (aim.current !== null) { const row = list.current.querySelector(`[data-hit="${aim.current}"]`); aim.current = null; grew.current = 0; if (row) { const above = row.previousElementSibling?.tagName === 'H3' ? row.previousElementSibling : row; el.scrollTop += above.getBoundingClientRect().top - el.getBoundingClientRect().top - el.querySelector('.stick').offsetHeight - 6; } }
+    else if (grew.current) { el.scrollTop += el.scrollHeight - grew.current; grew.current = 0; }
+  }, [part]);
+  useEffect(() => {
+    const el = scroller(); if (!el || !searching) return;
+    const more = () => {
+      const top = el.scrollTop, left = el.scrollHeight - top - el.clientHeight;
+      if (left < 500 && part.b < hits.length) setPart(p => ({...p, b: p.b + 40}));
+      else if (top < 300 && part.a > 0) { grew.current = el.scrollHeight; setPart(p => ({...p, a: Math.max(0, p.a - 40)})); }
+    };
+    const away = () => box.current?.blur();         // moving the list puts the keyboard away
+    more(); el.addEventListener('scroll', more, {passive: true}); el.addEventListener('touchmove', away, {passive: true});
+    return () => { el.removeEventListener('scroll', more); el.removeEventListener('touchmove', away); };
+  }, [part, hits, searching]);
+  useEffect(() => { if (wantsKeys) { box.current.focus({preventScroll: true}); box.current.select(); } }, [wantsKeys]);
+  // On a phone the keyboard covers the bottom of the screen, so the card moves up above it.
+  useEffect(() => {
+    const v = window.visualViewport, page = document.documentElement; if (!v) return;
+    const see = () => { const keys = document.activeElement === box.current ? Math.round(Math.max(window.innerHeight, page.clientHeight) - v.height - v.offsetTop) : 0; page.classList.toggle('keys', keys > 120); page.style.setProperty('--keys', keys + 'px'); page.style.setProperty('--seen', Math.round(v.height) + 'px'); };
+    const el = box.current; v.addEventListener('resize', see); v.addEventListener('scroll', see); el.addEventListener('blur', see);
+    return () => { v.removeEventListener('resize', see); v.removeEventListener('scroll', see); el.removeEventListener('blur', see); page.classList.remove('keys'); };
+  }, []);
+  const chapterOf = i => { const c = book.chapters || []; let k = c.length - 1; while (k > 0 && c[k].index > i) k--; return k; };
+  const rows = []; let chapter = null;
+  if (searching) hits.slice(part.a, part.b).forEach((x, k) => {
+    const i = part.a + k, c = chapterOf(x.start), [before, it, after] = aroundHit(words, x);
+    if (c !== chapter) { chapter = c; const title = niceTitle(book.chapters?.[c]?.title); if (title) rows.push(h('h3', {key: 'c' + x.start}, title)); }
+    rows.push(h('button', {key: x.start, type: 'button', 'data-hit': i, className: now?.start === x.start ? 'here' : '', onClick: () => onPick(hits, i)}, before, h('mark', null, it), after));
+  });
+  return h(React.Fragment, null,
+    h('div', {className: 'stick'},
+      h('div', {className: 'find-box'}, h(PixelIcon, {name: 'find'}),
+        h('input', {ref: box, type: 'text', className: 'text-box', value: query, placeholder: 'Find in this book', 'aria-label': 'Find in this book', enterKeyHint: 'search', autoComplete: 'off', autoCorrect: 'off', autoCapitalize: 'off', spellCheck: false,
+          onFocus: () => setTimeout(() => findLine(words), 60), onChange: e => onQuery(e.target.value),
+          onKeyDown: e => { if (e.key === 'Escape' && query) { e.stopPropagation(); onQuery(''); } else if (e.key === 'Enter') { if (onAppleTouch() || !window.matchMedia('(hover: hover)').matches) e.target.blur(); else if (query === asked && hits.length) onPick(hits, 0); } }}),
+        query && h('button', {type: 'button', className: 'round small', 'aria-label': 'Clear', onClick: () => { onQuery(''); box.current.focus(); }}, h(PixelIcon, {name: 'close'}))),
+      !searching ? tabs : every.length > 0 && h(React.Fragment, null, h(FindMap, {hits, total: words.length, place, onGo: showFrom}),
+        split ? h(Seg, {value: only, onChange: setOnly, options: [['all', `All (${every.length.toLocaleString()})`], ['read', `Read so far (${read.length.toLocaleString()})`]]}) : h('p', {className: 'find-count', role: 'status'}, `${every.length.toLocaleString()} found`))),
+    searching ? h('div', {ref: list, className: 'find-list'}, rows.length ? rows : ready && query === asked && h('div', {className: 'find-none'}, h(ShelfCat, {who, theme, sleepTime: true, size: 4}), h('p', {role: 'status'}, `No \u201c${asked.trim()}\u201d in this book`))) : children);
+};
+// After you pick a line: step to the next one, or go back to the page you were reading.
+const FoundBar = ({n, of, flat, onStep, onList, onBack, onStay}) => h('div', {className: 'found-bar' + (flat ? ' flat' : ''), role: 'group', 'aria-label': 'Search results', onClick: e => e.stopPropagation()},
+  h('button', {type: 'button', className: 'round plain', 'aria-label': 'Previous result', disabled: n < 1, onClick: () => onStep(-1)}, h(PixelIcon, {name: 'back'})),
+  h('button', {type: 'button', className: 'found-at', 'aria-label': `Result ${n + 1} of ${of}, show all`, onClick: onList}, `${(n + 1).toLocaleString()} of ${of.toLocaleString()}`),
+  h('button', {type: 'button', className: 'round plain flip', 'aria-label': 'Next result', disabled: n >= of - 1, onClick: () => onStep(1)}, h(PixelIcon, {name: 'back'})),
+  h('button', {type: 'button', className: 'found-home', onClick: onBack}, 'Back to my page'),
+  h('button', {type: 'button', className: 'round plain', 'aria-label': 'Stay on this page', onClick: onStay}, h(PixelIcon, {name: 'close'})));
+
+// ============================================================================
 // PAGES — the normal reading view. A chapter is poured into columns and each column is one
 // page, so the browser itself decides where a page ends and no line can be cut or skipped.
 //   bookSections   splits a book into chapters
@@ -3489,13 +3632,13 @@ const makePager = (root, on) => {
   const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let B = null, L = null, style = 'slide', showNumbers = false;
   let pos = {sec: 0, col: 0}, shown = pos, word = -1, shift = 0, running = null, leaf = null, timers = [], job = 0;
-  const flows = new Map(), light = new Map(); let counts = null;
+  const flows = new Map(), light = new Map(); let counts = null, found = null;
 
   const measure = el => { const end = el.querySelector('.end'); return end ? Math.max(1, Math.floor((end.getBoundingClientRect().left - el.getBoundingClientRect().left + L.gap / 2) / L.P) + 1) : 1; };
   const flowAt = i => {
     if (!B.sections[i]) return null;
     let f = flows.get(i);
-    if (!f) { f = {i, el: add('flow', track)}; f.el.innerHTML = sectionHTML(B.words, B.sections[i], B); f.spans = f.el.querySelectorAll('[data-word-idx]'); flows.set(i, f); if (B.marks.length) paintWords(f.el, 'mark', B.marks); }
+    if (!f) { f = {i, el: add('flow', track)}; f.el.innerHTML = sectionHTML(B.words, B.sections[i], B); f.spans = f.el.querySelectorAll('[data-word-idx]'); flows.set(i, f); if (B.marks.length) paintWords(f.el, 'mark', B.marks); if (found) paintFound(f.el, found); }
     if (f.key !== L.key) { f.el.style.display = ''; f.cols = measure(f.el); f.key = L.key; }
     return f;
   };
@@ -3633,6 +3776,7 @@ const makePager = (root, on) => {
     setBook(b) { finish(); drop(); flows.forEach(f => f.el.remove()); flows.clear(); light.clear(); B = b; word = -1; if (L) count(); },
     setMarks(marks) { B.marks = marks; light.clear(); flows.forEach(f => paintWords(f.el, 'mark', marks)); },
     setPicked(range) { flows.forEach(f => paintWords(f.el, 'picked', range ? [range] : [])); },
+    setFound(now) { found = now; flows.forEach(f => paintFound(f.el, now)); },
     setLayout(l, key) {
       finish(); drop(); L = {...l, key};
       sheets.replaceChildren(); face(sheets, 'left'); if (L.V === 2) face(sheets, 'right');
@@ -3753,7 +3897,7 @@ const useBeam = ({L, room, lit, sky, theme}) => useMemo(() => {
     color: {lamp: blendColors(theme.pivot, '#ffd45e', 0.72), stars: '#d6d2c4', clouds: '#fff4d6', campfire: '#f7a238'}[sky] || '#ffd45e', strength: KNOBS.pageLight * (dark ? 0.55 : sky === 'clouds' ? 1.8 : 1)});
 }, [L, room, lit, sky, theme.pivot, theme.bg]);
 const BookPages = props => {
-  const {book, at, theme, sky, font, size, align, lang, turnStyle, numbers, two, marks, picked, quiet, room, lit, onLight, disc, pixelLamp, arrows, api, onTurn, onTap, onHold, onWhere, onFits} = props;
+  const {book, at, theme, sky, font, size, align, lang, turnStyle, numbers, two, marks, picked, found, quiet, room, lit, onLight, disc, pixelLamp, arrows, api, onTurn, onTap, onHold, onWhere, onFits} = props;
   const box = useRef(null), root = useRef(null), pager = useRef(null), touch = useRef(null), live = useRef(props); live.current = props;
   const screen = useRoomSize(box), {look, sections, ownLetters, fonts, style, text} = useBookText({book, theme, font, size, align, lang});
   const L = useMemo(() => screen.w ? pageLayout({...screen, size, arrows, two, room}) : null, [screen, size, arrows, two, room]);
@@ -3770,6 +3914,7 @@ const BookPages = props => {
   useLayoutEffect(() => { if (L) pager.current.show(at); }, [at, key, sections, look, ownLetters]);
   useLayoutEffect(() => { pager.current.setMarks(marks); }, [marks]);
   useLayoutEffect(() => { pager.current.setPicked(picked); }, [picked]);
+  useLayoutEffect(() => { pager.current.setFound(found); }, [found]);
   // A trackpad or a mouse wheel turns pages too, one at a time.
   useEffect(() => {
     let sum = 0, rest = 0; const el = box.current;
@@ -3807,18 +3952,19 @@ const BookPages = props => {
     h('div', {ref: root, className: 'book', style: L ? {left: L.left, top: L.top, width: L.P * L.V, height: L.PH} : undefined}));
 };
 // The same text without pages.
-const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picked, quiet, room, lit, onLight, disc, pixelLamp, onTurn, onTap, onHold, onScrollWay}) => {
+const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picked, found, quiet, room, lit, onLight, disc, pixelLamp, onTurn, onTap, onHold, onScrollWay}) => {
   const box = useRef(null), body = useRef(null), own = useRef(-1), mute = useRef(-1), hold = useRef(null), seen = useRef(0), frame = useRef(0), busy = useRef(0);
   const screen = useRoomSize(box), {look, sections, ownLetters, fonts, style, text} = useBookText({book, theme, font, size, align, lang});
   const L = useMemo(() => screen.w ? pageLayout({...screen, size, two: false, room}) : null, [screen, size, room]);
   const R = useMemo(() => L && {...L, framed: false, left: 0, V: 1, P: L.w, ground: screen.safe.bottom + 4}, [L]), beam = useBeam({L: R, room, lit, sky, theme});
   // The chapter you are in comes first. The others follow one by one, so a long book opens as fast as a short one.
-  const latest = useRef({}); latest.current = {marks, picked};
+  const latest = useRef({}); latest.current = {marks, picked, found};
   const fill = i => {
     const part = body.current.children[i]; if (!part || part.firstChild) return false;
     const el = box.current, above = part.getBoundingClientRect().top < el.getBoundingClientRect().top + 1 && i < sectionAt(sections, own.current), tall = el.scrollHeight, y = el.scrollTop;
     part.innerHTML = sectionHTML(book.words, sections[i], {look, ownLetters}); part.className = '';
     if (latest.current.marks.length) paintWords(part, 'mark', latest.current.marks);
+    if (latest.current.found) paintFound(part, latest.current.found);
     if (above) { el.scrollTop = y + el.scrollHeight - tall; mute.current = seen.current = el.scrollTop; }
     return true;
   };
@@ -3843,6 +3989,7 @@ const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picke
   useLayoutEffect(() => { if (L && own.current >= 0) goTo(own.current); }, [L, size, font.id, fonts, vars['--align']]);
   useLayoutEffect(() => { paintWords(body.current, 'mark', marks); }, [marks, filled]);
   useLayoutEffect(() => { paintWords(body.current, 'picked', picked ? [picked] : []); }, [picked, filled]);
+  useLayoutEffect(() => { paintFound(body.current, found); }, [found, filled]);
   const scrolled = () => {
     if (Math.abs(box.current.scrollTop - mute.current) >= 2) busy.current = Date.now();
     if (frame.current) return;
@@ -4118,6 +4265,8 @@ function App({hello = ''}) {
   const [pageControls, setPageControls] = useState(true);   // reader buttons on a page; they step aside when you turn it
   const [showTimer, setShowTimer] = useState(false);
   const [contentsTab, setContentsTab] = useState('chapters');
+  const [query, setQuery] = useState(''), [findKeys, setFindKeys] = useState(0);   // what you search for in the open book
+  const [peek, setPeek] = useState(null);   // looking at a search result: {from: your page, mode, hits, n, at}. Your place is only moved if you stay.
   const [opening, setOpening] = useState(null);             // the book on its way from the shelf to the page
   const shelfSeen = useRef(false), heldRef = useRef(null), editedRef = useRef(null);   // so a card keeps its words while it slides away
   const [soundOn, setSoundOn] = useState(initialSettings.soundOn ?? false);
@@ -4873,7 +5022,7 @@ function App({hello = ''}) {
     setRsvpTransitionActive(true);
     setTimeout(() => {
       setIsPlaying(false);
-      setReadMode('rsvp');
+      setReadMode('rsvp'); setPeek(null);
       setWordIndex(start);
       requestAnimationFrame(() => setRsvpTransitionActive(false));
     }, 380);
@@ -4934,11 +5083,11 @@ function App({hello = ''}) {
       window.removeEventListener('touchend', up);
     };
   }, [wordSelection]);
-  useEffect(() => { if (activeBook) setLastModes(m => m[activeBook.id] === readMode ? m : {...m, [activeBook.id]: readMode}); }, [activeBook?.id, readMode]);
+  useEffect(() => { if (activeBook && !peek) setLastModes(m => m[activeBook.id] === readMode ? m : {...m, [activeBook.id]: readMode}); }, [activeBook?.id, readMode, peek]);
   const openBook = (book, mode) => {
     const open = mode || lastModes[book.id] || 'rsvp';
     shelfSeen.current = true; setPageControls(true); setShowTimer(false); setShowThemePicker(false);
-    setActiveBook(book);
+    setActiveBook(book); setPeek(null); setQuery('');
     setWordIndex(book.progress || 0);
     setIsPlaying(false);
     setShowChapters(false);
@@ -4985,16 +5134,16 @@ function App({hello = ''}) {
     if (!activeBook) return;
     const timeout = setTimeout(() => {
       setBooks(prev => {
-        const next = prev.map(b => b.id === activeBook.id ? {...b, progress: wordIndex} : b);
+        const next = prev.map(b => b.id === activeBook.id ? {...b, progress: peek ? peek.from : wordIndex} : b);
         const updated = next.find(b => b.id === activeBook.id);
         if (updated) idbPutBook(updated).catch(console.error);
         return next;
       });
     }, 1500);
     return () => clearTimeout(timeout);
-  }, [wordIndex, activeBook]);
+  }, [wordIndex, activeBook, peek]);
   activeBookRef.current = activeBook;
-  wordIndexRef.current = wordIndex;
+  wordIndexRef.current = peek ? peek.from : wordIndex;
   useEffect(() => {
     const flush = () => {
       if (!activeBookRef.current) return;
@@ -5022,7 +5171,7 @@ function App({hello = ''}) {
   };
   const closeBook = async () => {
     if (activeBook) {
-      const finalIndex = wordIndex;
+      const finalIndex = peek ? peek.from : wordIndex;
       setBooks(prev => {
         const next = prev.map(b => b.id === activeBook.id ? {...b, progress: finalIndex} : b);
         const updated = next.find(b => b.id === activeBook.id);
@@ -5030,7 +5179,7 @@ function App({hello = ''}) {
         return next;
       });
     }
-    setActiveBook(null);
+    setActiveBook(null); setPeek(null); setQuery('');
     setIsPlaying(false);
   };
   const [pendingDeleteId, setPendingDeleteId] = useState(null);
@@ -5411,8 +5560,30 @@ function App({hello = ''}) {
   const speedOn = readMode === 'rsvp';
   const quietNow = speedOn ? isPlaying : !pageControls;
   const jumpTo = index => {
+    readSince.current = null; setPeek(null);      // the words you jump over don't count as read
     setWordIndex(index); setShowChapters(false); setIsPlaying(false);
   };
+  // Search: open a result on its page, step to the next one, go back to where you were, or stay.
+  const openHit = (hits, n) => {
+    const back = peek || {from: wordIndex, mode: readMode};
+    triggerHaptic('light'); jumpTo(hits[n].start); setPeek({from: back.from, mode: back.mode, hits, n, at: hits[n].start}); setReadMode('normal'); setPageControls(false);
+  };
+  const leavePeek = () => { const {from, mode} = peek; triggerHaptic('light'); jumpTo(from); setReadMode(mode); setPageControls(true); };
+  const openFind = text => { setIsPlaying(false); setShowThemePicker(false); if (text !== undefined) setQuery(text); setShowChapters(true); };
+  const everyHit = useMemo(() => { const all = new Set(); peek?.hits.forEach(x => { for (let i = x.start; i <= x.end; i++) all.add(i); }); return all; }, [peek?.hits]);
+  const found = useMemo(() => peek && {all: everyHit, ...peek.hits[peek.n]}, [peek]);
+  // Reading on from a result means you moved there, so the way back goes away by itself.
+  useEffect(() => { if (peek && Math.abs(wordIndex - peek.at) > KNOBS.peekWords) setPeek(null); }, [wordIndex, peek]);
+  useEffect(() => { if (!showChapters) setFindKeys(0); }, [showChapters]);
+  // Ctrl+F or Cmd+F searches the book. Press it again for the browser's own search.
+  useEffect(() => {
+    if (!activeBook) return;
+    const key = e => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'f' && !(showChapters && document.activeElement.closest?.('.find-box'))) { e.preventDefault(); openFind(); setFindKeys(k => k + 1); }
+      else if (e.key === 'Escape' && peek && !showChapters && !showThemePicker && !wordSelection) leavePeek();
+    };
+    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
+  });
   // A tap on a page: the edges turn it, the middle shows or hides the buttons, a highlight opens its little menu.
   const tapPage = (e, rect) => {
     if (wordSelection) { setWordSelection(null); return; }
@@ -5453,7 +5624,8 @@ function App({hello = ''}) {
       h('button', {type: 'button', className: 'round', 'aria-label': 'Contents', onClick: () => { setIsPlaying(false); setContentsTab('chapters'); setShowChapters(true); }}, h(PixelIcon, {name: 'list'})),
       h('button', {type: 'button', className: 'round letters', 'aria-label': 'Customize', 'data-coach': 'rsvp-customize', onClick: () => { setIsPlaying(false); setShowThemePicker(true); }}, 'Aa')),
     speedOn && h('div', {className: 'reader-fade hides' + (quietNow ? ' away' : ''), style: {zIndex: 9, bottom: 0, height: isSmallLandscape ? 170 : 340, background: `linear-gradient(to top, ${readerTheme.bg} 74%, ${readerTheme.bg}00)`}}),
-    h('div', {className: `controls hides down${speedOn ? '' : ' pages-card'}` + (quietNow ? ' away' : ''), style: isSmallLandscape && speedOn ? {width: 'min(760px, 100%)'} : undefined, onClick: e => e.stopPropagation()},
+    peek && !speedOn && !wordSelection && !showChapters && h(FoundBar, {n: peek.n, of: peek.hits.length, flat: viewportHeight < 500, onStep: d => openHit(peek.hits, peek.n + d), onList: () => openFind(), onBack: leavePeek, onStay: () => { setPeek(null); setPageControls(true); }}),
+    h('div', {className: `controls hides down${speedOn ? '' : ' pages-card'}` + (quietNow || (peek && !speedOn) ? ' away' : ''), style: isSmallLandscape && speedOn ? {width: 'min(760px, 100%)'} : undefined, onClick: e => e.stopPropagation()},
       speedOn && h('div', {className: 'controls-in'}, progressLine, isSmallLandscape ? null : whereRow,
         (isSmallLandscape ? h('div', {className: 'wide-row'}, speedRow, transport) : h(React.Fragment, null, speedRow, transport)), timerRow),
       !speedOn && h('div', {className: 'page-bar'}, h('div', {className: 'min-w-0 flex-1'}, progressLine, whereRow),
@@ -5462,10 +5634,11 @@ function App({hello = ''}) {
 
   const marks = activeBook?.highlights || [];
   const contentsSheet = h(Sheet, {open: !!activeBook && showChapters, onClose: () => setShowChapters(false), title: activeBook ? activeBook.title.split(/[;:]/)[0] : 'Contents'}, activeBook && h(React.Fragment, null,
-    h('div', {className: 'stick'}, h(Seg, {value: contentsTab, onChange: setContentsTab, options: [['chapters', 'Chapters'], ['marks', marks.length ? `Highlights (${marks.length})` : 'Highlights']]})),
+    h(FindInBook, {key: activeBook.id, book: activeBook, query, onQuery: setQuery, place: peek ? peek.from : wordIndex, now: peek?.hits[peek.n], wantsKeys: findKeys, who: catHere, theme: readerTheme, onPick: openHit,
+      tabs: h(Seg, {value: contentsTab, onChange: setContentsTab, options: [['chapters', 'Chapters'], ['marks', marks.length ? `Highlights (${marks.length})` : 'Highlights']]})},
     contentsTab === 'chapters' ? h('div', {className: 'chapters', ref: el => { if (el && !el.dataset.ready) { el.dataset.ready = '1'; el.querySelector('.here')?.scrollIntoView({block: 'center'}); } }}, (activeBook.chapters || []).map((c, i) => h('button', {key: i, type: 'button', className: i === Math.max(0, currentChapterIdx) ? 'here' : '', onClick: () => jumpTo(c.index)}, h('span', null, niceTitle(c.title)), h('small', null, minutesText(((activeBook.chapters[i + 1]?.index ?? words.length) - c.index) / wpm)))))
       : marks.length ? marks.map(m => h('div', {key: m.start, className: 'quote-row'}, h('button', {type: 'button', className: 'quote', onClick: () => { setReadMode('normal'); jumpTo(m.start); }}, joinWords(words.slice(m.start, Math.min(m.end + 1, m.start + 60)))), h('button', {type: 'button', className: 'round small', 'aria-label': 'Remove highlight', onClick: () => removeHighlightAt(m.start)}, h(PixelIcon, {name: 'close'}))))
-        : h('p', {style: {color: 'var(--soft)', fontSize: 16, lineHeight: 1.5}}, 'Hold a word on a page to highlight it.')));
+        : h('p', {style: {color: 'var(--soft)', fontSize: 16, lineHeight: 1.5}}, 'Hold a word on a page to highlight it.'))));
   const readerSheet = h(Sheet, {open: !!activeBook && showThemePicker, onClose: () => setShowThemePicker(false), title: 'Look'},
     lightPicker, radioField,
     h(Field, {label: 'Letters'}, h('div', {className: 'fonts'}, THEMES.map((t, i) => h('button', {key: t.id, type: 'button', 'aria-pressed': i === themeIdx, onClick: () => setThemeIdx(i), style: {fontFamily: t.display}}, t.label)))),
@@ -5507,6 +5680,7 @@ function App({hello = ''}) {
                 onHighlight: wordSelection.kept ? () => { removeHighlightAt(wordSelection.start); setWordSelection(null); } : highlightWordSelection,
                 kept: wordSelection.kept,
                 onCopy: copyWordSelection,
+                onFind: () => { openFind(wordSelectionText().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')); setWordSelection(null); },
                 onRsvp: rsvpFromWordSelection,
                 onDismiss: () => setWordSelection(null),
                 theme: readerTheme,
@@ -5810,7 +5984,7 @@ function App({hello = ''}) {
               )
             : h(pageMode === 'scroll' ? BookScroll : BookPages, {
                 key: activeBook.id + pageMode, book: activeBook, at: wordIndex, theme: readerTheme, sky: skyMode, font: theme, size: Math.round(FONT_SIZES[fontSizeIdx] * 16 * 2) / 2,
-                align: textAlign, lang: bookLanguage, turnStyle: pageAnimStyle, numbers: progressDisplay === 'page', two: twoPages, marks: activeBook.highlights || NO_MARKS, picked: wordSelection,
+                align: textAlign, lang: bookLanguage, turnStyle: pageAnimStyle, numbers: progressDisplay === 'page', two: twoPages, marks: activeBook.highlights || NO_MARKS, picked: wordSelection, found,
                 quiet: quietNow, room: showRoom, lit: pageLit, onLight: e => { e.stopPropagation(); setPageLit(v => !v); triggerHaptic('medium'); }, disc: !hideMoonSun, pixelLamp, arrows: supportsHover, api: pagerRef,
                 onTurn: setWordIndex, onWhere: setPageInfo, onFits: setTwoFit, onQuiet: () => setPageControls(false), onHold: holdWord, onScrollWay: setPageControls,
                 onTap: tapPage,
