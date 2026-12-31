@@ -5495,19 +5495,19 @@ function App({hello = ''}) {
     setIsParsing(true);
     const failed = [];
     const duplicates = [];
-    const plateNotes = [];
+    let added = 0;
     for (const file of files) {
       const result = /\.epub$/i.test(file.name) ? await parseEpubFile(file) : await parseDocumentFile(file);
       if (!result.ok) failed.push(result.name);
       else if (result.duplicate) duplicates.push(result.title);
-      else if (result.plates) plateNotes.push(`${result.title}: ${result.plates} illustration plates`);
+      else added++;
     }
     setIsParsing(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
     const messages = [];
-    if (plateNotes.length > 0) messages.push(plateNotes.join('. ') + '.');
-    if (duplicates.length > 0) messages.push(`Already on your shelf, skipped: ${duplicates.join(', ')}.`);
-    if (failed.length > 0) messages.push(`Couldn't read ${failed.length === 1 ? 'this file' : 'these files'}: ${failed.join(', ')}. `);
+    if (files.length > 1 && added > 0) messages.push(`Added ${added} ${added === 1 ? 'book' : 'books'}.`);
+    if (duplicates.length > 0) messages.push(duplicates.length === 1 ? `Already on your shelf, skipped: ${duplicates[0]}.` : `${duplicates.length} already on your shelf, skipped.`);
+    if (failed.length > 0) messages.push(failed.length === 1 ? `Couldn't read this file: ${failed[0]}.` : `Couldn't read ${failed.length} files.`);
     if (messages.length > 0) setToast(messages.join(' '));
   };
   const rsvpTapRef = useRef({time: 0, side: null});
