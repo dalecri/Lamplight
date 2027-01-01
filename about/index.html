@@ -37,7 +37,13 @@ const KNOBS = {
   headlineSpeed: 260,      // how long each word of the headline shows (1000 = one second)
   headlineRest: 2600,      // how long a finished headline stays before the next one
   readingSpeed: 300,       // words a minute when the reading demo starts (100 to 800)
-  soundVolume: 0.5,        // 0 is silent, 1 is loud
+  soundVolume: 0.5,        // how loud the radio is. 0 is silent, 1 is loud
+  radioStatic: 0.05,       // the static between two stations. 0 is none
+  lofiDrums: 1,            // how loud the drums are in the lofi. 0 is none
+  quoteBook: ['Anne of Green Gables', 'L. M. Montgomery'],   // the book the lines on the quote card come from. The lines are under "THE PAGE"
+  highlights: [            // the highlighter colours: name, colour, and the line under the words (solid, dotted, dashed or double)
+    ['Honey', '#f2bd2c', 'solid'], ['Leaf', '#5fb56b', 'dotted'], ['Sky', '#3fa3e3', 'dashed'], ['Rose', '#ef6592', 'double']
+  ],
   catNapSeconds: 14,       // how long a cat stays up after you wake it
   shelf: [                 // the books on the big shelf, all old enough to be free to use
     ['Dracula', 'Bram Stoker'], ['Anne of Green Gables', 'L. M. Montgomery'], ['Frankenstein', 'Mary Shelley'], ['Moby-Dick', 'Herman Melville'],
@@ -51,10 +57,10 @@ const KNOBS = {
 };
 // The four lights: page colour, lettering, highlight, raised parts, sunken parts, quiet text, shelf wood
 const LIGHTS = {
-  lamp:     {name: 'Lamplight', sound: 'Rain',     cat: 'cali',   bg: '#f3ede0', ink: '#3a3128', accent: '#c9793a', on: '#ffffff', card: '#fbf8f3', well: '#ece8e3', soft: '#6d665e', wood: '#8a5a35'},
-  stars:    {name: 'Night',     sound: 'Crickets', cat: 'neo',    bg: '#2a2136', ink: '#eee6f5', accent: '#b98fd9', on: '#1c1522', card: '#3e3549', well: '#50475a', soft: '#b6adbd', wood: '#dcc9a0'},
-  clouds:   {name: 'Day',       sound: 'Sea',      cat: 'diego',  bg: '#cbd8f5', ink: '#2c3560', accent: '#5b6fd6', on: '#ffffff', card: '#ebf0fb', well: '#dde2f0', soft: '#525a80', wood: '#6d7bb8'},
-  campfire: {name: 'Campfire',  sound: 'Fire',     cat: 'ramses', bg: '#16202f', ink: '#f2ebe0', accent: '#f79728', on: '#1c1522', card: '#2c3441', well: '#404651', soft: '#aeaba7', wood: '#6b4426'}
+  lamp:     {name: 'Lamplight', cat: 'cali',   bg: '#f3ede0', ink: '#3a3128', accent: '#c9793a', on: '#ffffff', card: '#fbf8f3', well: '#ece8e3', soft: '#6d665e', wood: '#8a5a35'},
+  stars:    {name: 'Night',     cat: 'neo',    bg: '#2a2136', ink: '#eee6f5', accent: '#b98fd9', on: '#1c1522', card: '#3e3549', well: '#50475a', soft: '#b6adbd', wood: '#dcc9a0'},
+  clouds:   {name: 'Day',       cat: 'diego',  bg: '#cbd8f5', ink: '#2c3560', accent: '#5b6fd6', on: '#ffffff', card: '#ebf0fb', well: '#dde2f0', soft: '#525a80', wood: '#6d7bb8'},
+  campfire: {name: 'Campfire',  cat: 'ramses', bg: '#16202f', ink: '#f2ebe0', accent: '#f79728', on: '#1c1522', card: '#2c3441', well: '#404651', soft: '#aeaba7', wood: '#6b4426'}
 };
 </script>
 
@@ -142,6 +148,8 @@ const LIGHTS = {
     .fixture.fire { bottom:12px; }
   }
   .cat { position:relative; flex:none; cursor:pointer; }
+  .shelf .pile { flex:none; display:flex; flex-direction:column; align-items:center; }
+  .pile .cat, .set .cat { z-index:1; }
 
   /* one word at a time */
   .reader { text-align:center; }
@@ -174,15 +182,46 @@ const LIGHTS = {
   .paper p + p { margin-top:1.1em; }
   .paper p:first-of-type::first-letter { float:left; font-size:3.5em; line-height:.82; padding:.06em .1em 0 0; font-weight:700; }
 
+  /* a line you love, and the card it turns into */
+  .keep .wrap { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(40px,7vw,110px); align-items:center; }
+  .passage { margin-top:26px; font-size:clamp(19px,1.8vw,24px); line-height:1.7; }
+  .passage p + p { text-indent:1.4em; }
+  .line { cursor:pointer; border-radius:3px; -webkit-box-decoration-break:clone; box-decoration-break:clone; transition:background-color .25s; }
+  .line.kept { background:color-mix(in srgb, var(--pen) 36%, transparent); text-decoration:var(--dash) max(1.5px,.08em) var(--pen); -webkit-text-decoration:var(--dash) var(--pen); text-underline-offset:.2em; text-decoration-skip-ink:none; }
+  @media (hover:hover) { .line:not(.kept):hover { background:color-mix(in srgb, var(--ink) 9%, transparent); } }
+  .pens { display:flex; gap:14px; margin-top:26px; }
+  .pens button { width:52px; height:52px; border-radius:50%; background:var(--pen); box-shadow:0 0 0 3px var(--bg), 0 0 0 3px var(--bg); transition:box-shadow .25s, transform .3s var(--spring); }
+  .pens button[aria-pressed="true"] { box-shadow:0 0 0 4px var(--bg), 0 0 0 7px var(--ink); }
+  .pens button:active { transform:scale(.92); }
+  .card { display:block; width:min(100%,460px); aspect-ratio:4/5; margin:0 auto; border-radius:18px; overflow:hidden; box-shadow:var(--shadow), 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent); transition:transform .35s var(--spring); }
+  .card:active { transform:scale(.985); }
+  .card canvas { width:100%; height:auto; }
+
+  /* the radio */
+  .radio .wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(40px,7vw,110px); align-items:end; }
+  .tune { display:flex; align-items:center; gap:14px; margin-top:34px; max-width:500px; }
+  .power { flex:none; width:60px; height:60px; border-radius:50%; display:grid; place-items:center; background:var(--card); box-shadow:var(--shadow); transition:background-color .4s, color .4s, transform .3s var(--spring); }
+  .power[aria-pressed="true"] { background:var(--accent); color:var(--on); }
+  .power:active { transform:scale(.92); }
+  .dial { position:relative; flex:1; height:64px; display:grid; grid-template-columns:repeat(5,1fr); align-items:end; border-radius:16px; overflow:hidden; cursor:pointer; touch-action:pan-y; user-select:none; -webkit-user-select:none; background:#3d2a33; color:#d9c3b4; transition:background-color .4s, color .4s; }
+  .dial::before { content:''; position:absolute; left:0; right:0; top:10px; height:11px; opacity:.55; background:repeating-linear-gradient(to right, currentColor 0 2px, transparent 2px calc(100% / 30)); background-position-x:calc(100% / 60); }
+  .dial span { position:relative; padding-bottom:10px; text-align:center; font-size:15px; font-weight:500; line-height:1.2; pointer-events:none; }
+  .dial .here { font-weight:700; }
+  .dial i { position:absolute; top:5px; height:26px; width:4px; margin-left:-2px; background:#f08a66; pointer-events:none; transition:left .45s var(--spring); }
+  .dial.on { background:#ffcf5a; color:#5a3414; box-shadow:0 0 22px -4px #ffb347; } .dial.on i { background:#c8402b; }
+  .set { position:relative; display:flex; flex-direction:column; align-items:center; }
+  .set canvas { max-width:none; }
+  .wireless { position:relative; flex:none; cursor:pointer; }
+  .wireless canvas { position:absolute; left:0; bottom:0; pointer-events:none; }
+  .set .plank { width:100%; }
+
   /* four lights */
   .lights { padding-left:0; padding-right:0; padding-bottom:0; }
   .lights .wrap { padding:0 var(--edge); display:flex; justify-content:space-between; align-items:flex-end; gap:30px; }
-  .sound { flex:none; display:flex; align-items:center; gap:12px; height:60px; padding:0 26px 0 18px; border-radius:30px; background:var(--card); font-weight:600; font-size:17px; box-shadow:var(--shadow); transition:background-color .6s; }
   .panels { display:grid; grid-template-columns:repeat(4,1fr); margin-top:clamp(40px,6vw,80px); }
   .panel { position:relative; height:min(76vh,680px); min-height:440px; overflow:hidden; text-align:left; isolation:isolate; }
   .panel:focus-visible { outline-offset:-8px; }
   .panel .name { position:absolute; left:22px; bottom:20px; font-family:'Fraunces',serif; font-weight:600; font-size:clamp(22px,2.3vw,32px); letter-spacing:-.02em; line-height:1.1; }
-  .panel .name small { display:block; margin-top:5px; font:500 15px/1.3 'Lexend',sans-serif; letter-spacing:0; }
   .panel .plank { position:absolute; left:14%; right:14%; bottom:190px; } .panel .plank::after { display:none; }
   .panel .cat { position:absolute; left:50%; bottom:210px; transform:translateX(-50%); }
   .panel .ground { height:104px; z-index:-1; }
@@ -231,7 +270,8 @@ const LIGHTS = {
   footer { width:100%; display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; padding:70px var(--edge) max(26px,env(safe-area-inset-bottom)); font-size:15px; } footer a { text-underline-offset:4px; display:inline-block; padding:8px 0; } footer span { padding:8px 0; }
 
   @media (max-width:860px) {
-    .pages .wrap, .maker .wrap { grid-template-columns:minmax(0,1fr); }
+    .pages .wrap, .maker .wrap, .keep .wrap, .radio .wrap { grid-template-columns:minmax(0,1fr); }
+    .tune { max-width:none; }
     .fonts { max-width:none; }
     .panels { grid-template-columns:1fr 1fr; } .panel { height:400px; min-height:0; }
     .panel .plank { bottom:140px; } .panel .cat { bottom:160px; } .panel .ground { height:84px; }
@@ -239,7 +279,7 @@ const LIGHTS = {
   }
   @media (max-width:560px) {
     h2 { font-size:clamp(30px,8.8vw,46px); }
-    .lights .wrap { flex-direction:column; align-items:flex-start; } .end h2 { font-size:clamp(44px,13vw,60px); }
+    .dial span { font-size:13px; } .tune { gap:10px; } .end h2 { font-size:clamp(44px,13vw,60px); }
     .shelf { margin-bottom:158px; } .hero-words { padding-top:160px; }
     .flat span { padding:0 8px; }
     .pace { flex-direction:column-reverse; gap:12px; } .ruler { width:min(340px,86vw); }
@@ -297,12 +337,38 @@ const LIGHTS = {
   </div>
 </section>
 
+<section class="keep" id="keep">
+  <div class="wrap">
+    <div>
+      <h2>Love a line? Keep it as a picture.</h2>
+      <!-- Every line somebody can tap sits in its own <span class="line">. The first one is highlighted already -->
+      <div class="passage" id="passage">
+        <p>“<span class="line">I’m so glad I live in a world where there are Octobers.</span> <span class="line">It would be terrible if we just skipped from September to November, wouldn’t it?</span> <span class="line">Look at these maple branches.</span> <span class="line">Don’t they give you a thrill—several thrills?</span> <span class="line">I’m going to decorate my room with them.</span>”</p>
+      </div>
+      <div class="pens" id="pens" role="group" aria-label="Highlighter"></div>
+    </div>
+    <button class="card" id="card" type="button"></button>
+  </div>
+</section>
+
 <section class="lights" id="lights">
   <div class="wrap">
     <h2>Pick your theme.</h2>
-    <button class="sound" id="sound" aria-pressed="false"></button>
   </div>
   <div class="panels" id="panels"></div>
+</section>
+
+<section class="radio" id="radio">
+  <div class="wrap">
+    <div>
+      <h2>Turn on the radio.</h2>
+      <div class="tune">
+        <button class="power" id="power" type="button"></button>
+        <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Station" aria-valuemin="1"></div>
+      </div>
+    </div>
+    <div class="set" id="set"><div class="plank"></div></div>
+  </div>
 </section>
 
 <section class="maker" id="spines">
@@ -320,18 +386,20 @@ const LIGHTS = {
 
 <section class="try" id="try">
   <h2>This one is the real app.</h2>
-  <p class="say">Tap the screen, then tap a book.</p>
+  <p class="say">Tap the screen to start.</p>
   <div class="tablet"><div class="screen" id="screen"></div></div>
 </section>
 
 <section class="facts">
   <ul class="wrap">
-    <li><i data-icon="add" data-size="44"></i>Opens EPUB, PDF, Word and plain text.</li>
+    <li><i data-icon="add" data-size="44"></i>Opens EPUB, PDF, Word and plain text. EPUB pictures too.</li>
     <li><i data-icon="home" data-size="44"></i>No account. Your books stay on your device.</li>
+    <li><i data-icon="quote" data-size="44"></i>One notebook for every highlight and note.</li>
+    <li><i data-icon="find" data-size="44"></i>Search inside a book.</li>
+    <li><i data-icon="box" data-size="44"></i>Back up your whole shelf to one file.</li>
     <li><i data-icon="stars" data-size="44"></i>A sleep timer, from 15 minutes to an hour.</li>
     <li><i data-icon="campfire" data-size="44"></i>Counts the days you read in a row.</li>
-    <li><i data-icon="mark" data-size="44"></i>Hold a word to highlight it.</li>
-    <li><i data-icon="page" data-size="44"></i>Three classics are waiting on the shelf.</li>
+    <li><i data-icon="page" data-size="44"></i>Three classics on the shelf, and 11 more to add.</li>
   </ul>
 </section>
 
@@ -377,8 +445,10 @@ const ICONS = {
   stars: ['....####...', '..###......', '.###.......', '.##........', '###........', '###........', '.##........', '.###.....#.', '..#######..', '....####...', '...........'],
   clouds: ['.....#.....', '.#.......#.', '....###....', '...#####...', '..#######..', '#.#######.#', '..#######..', '...#####...', '....###....', '.#.......#.', '.....#.....'],
   campfire: ['.....#.....', '....##.....', '....###....', '...####.#..', '..#####.##.', '..#########', '.####.####.', '.###...###.', '.###...###.', '..###.###..', '...#####...'],
-  sound: ['...........', '....#......', '...##...#..', '####..#..#.', '####...#.#.', '####...#.#.', '####...#.#.', '####..#..#.', '...##...#..', '....#......', '...........'],
-  quiet: ['...........', '....#......', '...##......', '####..#...#', '####...#.#.', '####....#..', '####...#.#.', '####..#...#', '...##......', '....#......', '...........']
+  quote: ['...........', '...........', '.####.####.', '.####.####.', '.####.####.', '...##...##.', '...##...##.', '..##...##..', '.##...##...', '...........', '...........'],
+  find: ['...........', '...####....', '..#....#...', '.#......#..', '.#......#..', '.#......#..', '.#......#..', '..#....#...', '...######..', '........##.', '.........#.'],
+  box: ['...........', '.#.......#.', '###########', '#....#....#', '#....#....#', '###########', '#.........#', '#..##.....#', '#.........#', '###########', '...........'],
+  power: ['.....#.....', '.....#.....', '..##.#.##..', '.##..#..##.', '.#...#...#.', '##...#...##', '##.......##', '.#.......#.', '.##.....##.', '..#######..', '...........']
 };
 const icon = (name, size) => `<svg class="px" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 11 11" fill="currentColor">${ICONS[name].map((row, y) => [...row.matchAll(/#+/g)].map(r => `<rect x="${r.index}" y="${y}" width="${r[0].length}" height="1.02"/>`).join('')).join('')}</svg>`;
 document.querySelectorAll('[data-icon]').forEach(e => { e.innerHTML = icon(e.dataset.icon, e.dataset.size); });
@@ -798,7 +868,7 @@ const paintShelf = () => {
   const row = $('shelf'), wide = innerWidth - 24, unit = small() ? .74 : Math.min(1.06, Math.max(.84, innerHeight / 900)), catSize = small() ? 3 : 4, gap = small() ? 15 : matchMedia('(min-width:1000px) and (orientation:landscape)').matches ? 120 : 36, room = (wide - 27 * catSize) / 2 - gap, sides = [[], []], used = [0, 0]; let n = 0;
   for (const [title, author] of KNOBS.shelf) { const L = lookFor(title, author), w = Math.round(L.w * unit) + 2, side = n % 2; if (used[side] + w > room) { if (used[1 - side] + w > room) break; } const s = used[side] + w > room ? 1 - side : side; used[s] += w; sides[s].push(makeSpine(title, L, unit)); n++; }
   const cat = makeCat(LIGHTS[light].cat, catSize, inkNow);
-  row.replaceChildren(...sides[0].reverse(), make('div', {style: {width: gap + 'px'}}), cat, make('div', {style: {width: gap + 'px'}}), ...sides[1]);
+  row.replaceChildren(...sides[0].reverse(), make('div', {style: {width: gap + 'px'}}), make('div', {className: 'pile'}, cat, makeRadio(catSize)), make('div', {style: {width: gap + 'px'}}), ...sides[1]);
 };
 
 // ---------- the headline that reads itself ----------
@@ -842,7 +912,7 @@ const startReader = () => {
 
 // ---------- the six kinds of lettering ----------
 const LETTERS = [['Serif', "'Fraunces',serif"], ['Mono', "'IBM Plex Mono',monospace"], ['Sans', "'Inter',sans-serif"], ['Lexend', "'Lexend',sans-serif"], ['Atkinson', "'Atkinson Hyperlegible',sans-serif"], ['Dyslexic', "'OpenDyslexic',sans-serif"]];
-const startLetters = () => LETTERS.forEach(([name, family], i) => { const b = make('button', {type: 'button', textContent: name, style: {fontFamily: family, fontSize: name === 'Dyslexic' ? '14px' : ''}}); b.setAttribute('aria-pressed', !i); b.onclick = () => { $('paper').style.fontFamily = $('paper').firstElementChild.style.fontFamily = family; [...$('fonts').children].forEach(o => o.setAttribute('aria-pressed', o === b)); }; if (!i) $('paper').style.fontFamily = family; $('fonts').append(b); });
+const startLetters = () => LETTERS.forEach(([name, family], i) => { const b = make('button', {type: 'button', textContent: name, style: {fontFamily: family, fontSize: name === 'Dyslexic' ? '14px' : ''}}); b.setAttribute('aria-pressed', !i); b.onclick = () => { $('paper').style.fontFamily = $('paper').firstElementChild.style.fontFamily = $('passage').style.fontFamily = face = family; paintCard(); document.fonts.load('500 44px ' + family).then(paintCard).catch(() => {}); [...$('fonts').children].forEach(o => o.setAttribute('aria-pressed', o === b)); }; if (!i) $('paper').style.fontFamily = family; $('fonts').append(b); });
 
 // ---------- the four lights ----------
 const startPanels = () => Object.entries(LIGHTS).forEach(([kind, L]) => {
@@ -850,7 +920,7 @@ const startPanels = () => Object.entries(LIGHTS).forEach(([kind, L]) => {
   wood(p, L.wood); p.setAttribute('aria-pressed', kind === light); p.dataset.kind = kind;
   const f = make('div', {className: 'fixture'}, fixture(kind, size, narrow ? 40 : 90)); if (kind === 'campfire') Object.assign(f.style, {top: 'auto', bottom: narrow ? '56px' : '84px'}); else if (kind !== 'lamp') f.style.top = narrow ? '-16px' : '6px';
   const [c, power] = BEAM[kind], top = kind === 'lamp' ? ((narrow ? 40 : 90) + 54) * .8 : (narrow ? 0 : 20) + size * .5, tall = narrow ? 400 : Math.max(440, Math.min(innerHeight * .76, 680)), b = kind === 'campfire' ? beam(40, 230, tall - 160, c, power, true) : beam(kind === 'lamp' ? 84 : 66, 260, tall - top - 60, c, power); b.style[kind === 'campfire' ? 'bottom' : 'top'] = (kind === 'campfire' ? narrow ? 110 : 150 : top) + 'px';
-  const cat = makeCat(L.cat, narrow ? 3 : 4, () => L.ink, 'span'), name = make('span', {className: 'name'}); name.textContent = L.name; const s = make('small'); s.textContent = L.sound; name.append(s);
+  const cat = makeCat(L.cat, narrow ? 3 : 4, () => L.ink, 'span'), name = make('span', {className: 'name'}); name.textContent = L.name;
   p.append(sky(kind, 14), ...(GROUND[kind] ? [make('div', {className: 'ground', style: {background: GROUND[kind]}})] : []), b, f, make('div', {className: 'plank'}), cat, name); if (kind === 'clouds') name.style.color = '#fff'; if (kind === 'campfire') f.style.zIndex = -1;
   p.onclick = () => { setLight(kind); cat.wake(5000); }; $('panels').append(p);
 });
@@ -861,54 +931,465 @@ const setLight = kind => {
   root.style.setProperty('--shadow', isLight(L.bg) ? `0 1px 2px ${mix(L.bg, '#000000', .6)}26, 0 14px 38px -10px ${mix(L.bg, '#000000', .65)}59` : '0 1px 2px #00000055, 0 16px 44px -8px #000000a6'); root.style.colorScheme = isLight(L.bg) ? 'light' : 'dark';
   wood(root, L.wood); document.querySelector('meta[name=theme-color]').content = L.bg;
   document.querySelectorAll('#dock button, .panel').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === kind));
-  paintRoom(); const old = $('shelf').querySelector('.cat'); if (old) { const cat = makeCat(L.cat, small() ? 3 : 4, inkNow); old.replaceWith(cat); cat.wake(5000); } paintEnd(); soundLabel(); if (Sound.on) Sound.play(kind);
+  paintRoom(); const old = $('shelf').querySelector('.cat'); if (old) { const cat = makeCat(L.cat, small() ? 3 : 4, inkNow); old.replaceWith(cat); cat.wake(5000); } paintEnd(); paintSet(); paintCard(); if (!tuned) { station = LIGHT_STATION[kind]; showRadio(); if (radioOn) Radio.play(station); }
 };
 const startDock = () => ['lamp', 'stars', 'clouds', 'campfire'].forEach(kind => { const b = make('button', {type: 'button', innerHTML: icon(kind, 28), onclick: () => setLight(kind)}); b.dataset.kind = kind; b.setAttribute('aria-label', LIGHTS[kind].name); $('dock').append(b); });
 
-// ---------- sound, made on the spot like in the app ----------
-const makeNoise = ctx => {
-  const buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), d = buf.getChannelData(0);
-  let a = 0, b = 0, c = 0;
-  for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; a = 0.997 * a + w * 0.029; b = 0.985 * b + w * 0.032; c = 0.95 * c + w * 0.048; d[i] = (a + b + c + w * 0.05) * 1.6; }
-  for (let i = 0; i < 2000; i++) { const k = i / 2000; d[i] = d[i] * k + d[d.length - 2000 + i] * (1 - k); }   // no click where it loops
-  return buf;
+// ============================================================================
+// THE RADIO, copied from the app. Five stations, all made on the spot, so there are no sound files.
+// ============================================================================
+const STATIONS = [
+  {id: 'rain', name: 'Rain'},
+  {id: 'fire', name: 'Fire'},
+  {id: 'sea', name: 'Sea'},
+  {id: 'crickets', name: 'Crickets'},
+  {id: 'lofi', name: 'Lofi'}
+];
+const LIGHT_STATION = {lamp: 'rain', stars: 'crickets', clouds: 'sea', campfire: 'fire'};       // what you hear before you ever touch the dial
+const STATION_LEVEL = {rain: 0.8, fire: 1.25, sea: 0.82, crickets: 5, lofi: 1.7};                              // evens them out, so turning the dial never makes you jump
+const RADIO_RATE = 32000;     // sound quality (samples in a second)
+const some = (from, to) => from + Math.random() * (to - from);
+
+// ---- a small workbench for making sound ----
+// Hands the page back every few milliseconds, so nothing stutters while a station is being made.
+// If you turned the dial on in the meantime (`wanted` says no), it drops the work.
+const CHANGED = 'changed station';
+const breather = wanted => { const ch = new MessageChannel(), waiting = []; ch.port1.onmessage = () => waiting.shift()?.(); let since = performance.now(); return () => performance.now() - since < 9 ? null : new Promise((go, drop) => { waiting.push(() => { since = performance.now(); if (wanted()) go(); else drop(CHANGED); }); ch.port2.postMessage(0); }); };
+// One filter: lowpass, highpass or bandpass. Returns a function that takes a sample and gives it back filtered.
+const filter = (type, freq, q = 0.7) => {
+  const w = 2 * Math.PI * Math.min(freq, RADIO_RATE * 0.45) / RADIO_RATE, c = Math.cos(w), k = Math.sin(w) / (2 * q), a0 = 1 + k, a1 = -2 * c / a0, a2 = (1 - k) / a0;
+  const [b0, b1, b2] = (type === 'lowpass' ? [(1 - c) / 2, 1 - c, (1 - c) / 2] : type === 'highpass' ? [(1 + c) / 2, -1 - c, (1 + c) / 2] : [k, 0, -k]).map(b => b / a0);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0; return x => { const y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; };
 };
-// Builds one sound into `out`. Returns a function that adds the small random sounds up to a given time.
-const buildSound = (ctx, out, kind) => {
-  const noise = makeNoise(ctx), t0 = ctx.currentTime;
-  const bed = (type, freq, gain) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = type; f.frequency.value = freq; g.gain.value = gain; s.connect(f).connect(g).connect(out); s.start(); return {f, g}; };
-  const grain = (at, len, freq, q, gain) => { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.setValueAtTime(gain, at); g.gain.exponentialRampToValueAtTime(0.0001, at + len); s.connect(f).connect(g).connect(out); s.start(at, Math.random() * 3); s.stop(at + len); };
-  let next = t0 + 0.2;
-  if (kind === 'lamp') { bed('highpass', 1100, 0.42); bed('lowpass', 380, 0.12); return until => { while (next < until) { grain(next, 0.03 + Math.random() * 0.05, 1600 + Math.random() * 3800, 9, 0.5 + Math.random() * 0.9); next += 0.03 + Math.random() * 0.16; } }; }
-  if (kind === 'clouds') { const low = bed('lowpass', 520, 0.3), high = bed('highpass', 1500, 0.05); [[low.g.gain, 0.22], [high.g.gain, 0.045]].forEach(([p, amount]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 0.09; g.gain.value = amount; o.connect(g).connect(p); o.start(); }); return () => {}; }
-  if (kind === 'campfire') { bed('lowpass', 260, 0.4); bed('bandpass', 700, 0.05); return until => { while (next < until) { const big = Math.random() < 0.12; grain(next, big ? 0.07 : 0.012 + Math.random() * 0.02, big ? 900 : 1800 + Math.random() * 3600, 2.5, big ? 2.2 : 0.7 + Math.random() * 1.2); next += Math.random() < 0.3 ? 0.03 : 0.08 + Math.random() * 0.5; } }; }
-  bed('lowpass', 420, 0.09);
-  return until => { while (next < until) { const pitch = 4100 + Math.random() * 500, loud = 0.012 + Math.random() * 0.02; for (let i = 0; i < 3; i++) { const o = ctx.createOscillator(), g = ctx.createGain(), at = next + i * 0.055; o.frequency.value = pitch; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(loud, at + 0.012); g.gain.linearRampToValueAtTime(0, at + 0.04); o.connect(g).connect(out); o.start(at); o.stop(at + 0.05); } next += 0.35 + Math.random() * 0.75; } };
+// Noise that is even to the ear (pink), with the deep rumble taken out.
+const softNoise = n => {
+  const d = new Float32Array(n), w = new Float32Array(n), thin = filter('highpass', 70); for (let i = 0; i < n; i++) w[i] = Math.random() * 2 - 1;
+  let a = 0, b = 0, c = 0; for (let i = -6000; i < n; i++) { const x = w[(i + n) % n]; a = 0.99765 * a + x * 0.099; b = 0.963 * b + x * 0.2965; c = 0.57 * c + x * 1.0527; const y = thin((a + b + c + x * 0.1848) * 0.2); if (i >= 0) d[i] = y; }
+  return d;
 };
-const SOUND_LEVEL = {lamp: 1, stars: 1.7, clouds: 0.5, campfire: 0.6};   // evens them out, so changing the light never makes you jump
-const Sound = {
-  on: false,
-  ctx: null, now: null,
-  play(kind) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    this.ctx = this.ctx || new AC();
-    this.ctx.resume?.();
-    if (this.now?.kind === kind) return;
-    this.stop();
-    const out = this.ctx.createGain(), t = this.ctx.currentTime;
-    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(KNOBS.soundVolume * (SOUND_LEVEL[kind] || 1), t + 1.5); out.connect(this.ctx.destination);
-    const more = buildSound(this.ctx, out, kind);
-    more(t + 1); this.now = {kind, out, timer: setInterval(() => more(this.ctx.currentTime + 1), 400)};
+// A piece of tape, `seconds` long. Whatever runs off the end lands back at the beginning, so it loops without a seam.
+const makeTape = (seconds, wanted) => {
+  const n = Math.round(seconds * RADIO_RATE), left = new Float32Array(n), right = new Float32Array(n), breathe = breather(wanted), ears = [softNoise(n), softNoise(n)];
+  const sides = side => [Math.cos((side + 1) * Math.PI / 4) * 1.41, Math.sin((side + 1) * Math.PI / 4) * 1.41];
+  return {
+    n, left, right, breathe,
+    // A steady bed of filtered noise. `swells` make it come and go: [times over the whole tape, how much, how many seconds late].
+    async bed(type, freq, gain, q, swells = []) {
+      for (let ear = 0; ear < 2; ear++) {
+        const from = ears[ear], to = ear ? right : left, f = filter(type, freq, q); let g = gain;
+        for (let i = -6000; i < n; i++) {
+          if (i % 64 === 0) { g = gain; for (const [times, amount, late = 0] of swells) g += amount * Math.sin(2 * Math.PI * times * (i / RADIO_RATE - late) / seconds); g = Math.max(0, g); if (i % 16384 === 0) { const rest = breathe(); if (rest) await rest; } }
+          const y = f(from[i < 0 ? i + n : i]); if (i >= 0) to[i] += y * g;
+        }
+      }
+    },
+    // One small burst of noise at one moment: a drop, a crackle, a drum. `side` is where it is, from -1 (left) to 1 (right).
+    bit(at, len, freq, q, gain, side = 0, type = 'bandpass') {
+      const [l, r] = sides(side), f = filter(type, freq, q), from = ears[0], start = Math.round(at * RADIO_RATE), k0 = Math.floor(Math.random() * n), m = Math.round(len * RADIO_RATE), fall = Math.pow(0.0002, 1 / m); let e = gain;
+      for (let i = 0; i < m; i++) { const y = f(from[(k0 + i) % n]) * e * Math.min(1, i / 30), to = (start + i) % n; left[to] += y * l; right[to] += y * r; e *= fall; }
+    },
+    // One soft tone. `slide` is the pitch it ends on, `edge` makes it a little brighter.
+    note(at, len, freq, gain, side = 0, {attack = 0.004, slide = freq, slideTime = len, edge = 0} = {}) {
+      const [l, r] = sides(side), start = Math.round(at * RADIO_RATE), m = Math.round(len * RADIO_RATE), up = Math.max(1, attack * RADIO_RATE), fall = Math.pow(0.0002, 1 / m), bend = Math.pow(slide / freq, 1 / (slideTime * RADIO_RATE)), bent = slideTime * RADIO_RATE;
+      let e = gain, step = 2 * Math.PI * freq / RADIO_RATE, turn = 0;
+      for (let i = 0; i < m; i++) { let y = Math.sin(turn); if (edge) y += edge * y * y * y; y *= e * Math.min(1, i / up); const to = (start + i) % n; left[to] += y * l; right[to] += y * r; e *= fall; turn += step; if (turn > 6.2831853) turn -= 6.2831853; if (i < bent) step *= bend; }
+    }
+  };
+};
+
+// How each station sounds.
+const RECIPES = {
+  rain: {seconds: 44, async make({bed, bit, note, breathe}, end) {
+    await bed('bandpass', 850, 0.5, 0.3, [[2, 0.09, 5]]); await bed('highpass', 2500, 0.16, 0.5, [[3, 0.04]]); await bed('lowpass', 260, 0.22);         // it comes and goes a little
+    for (let t = 0; t < end; t += some(0.02, 0.11)) { bit(t, some(0.012, 0.045), some(1500, 5200), 5, some(0.25, 1.2), some(-0.9, 0.9)); await breathe(); }      // drops on the roof
+    for (let t = 0.6; t < end; t += some(0.35, 1.5)) { const f = some(620, 1250); note(t, some(0.05, 0.1), f, some(0.012, 0.035), some(-0.6, 0.6), {slide: f * 1.5}); }      // and off the gutter
+  }},
+  fire: {seconds: 52, async make({bed, bit, breathe}, end) {
+    await bed('lowpass', 210, 0.5, 0.7, [[7, 0.11], [11, 0.07, 2]]); await bed('bandpass', 520, 0.17, 0.5, [[5, 0.07, 3]]);
+    for (let t = 0; t < end; ) {                                                                                      // crackles come in little runs, with rests
+      for (let k = Math.floor(some(2, 11)); k > 0 && t < end; k--) { bit(t, some(0.006, 0.03), some(1300, 5200), 1.6, some(0.3, 1.9), some(-0.55, 0.55)); t += some(0.015, 0.16); }
+      t += some(0.15, 1.1); await breathe();
+    }
+    for (let t = 2; t < end; t += some(2.5, 7)) { const side = some(-0.35, 0.35); bit(t, 0.11, some(420, 800), 1.4, 1.5, side); bit(t + 0.012, 0.05, some(1800, 2800), 1.5, 1.3, side); }      // a log pops
+  }},
+  sea: {seconds: 60, async make({bed, bit, breathe}, end) {
+    await bed('lowpass', 180, 0.28);
+    await bed('lowpass', 560, 0.4, 0.6, [[6, 0.27], [5, 0.09, 4]]); await bed('bandpass', 1200, 0.22, 0.4, [[6, 0.18, 1.1]]); await bed('highpass', 2800, 0.07, 0.5, [[6, 0.06, 2.1], [4, 0.014, 7]]);      // the foam follows the wave, and no two are alike
+    for (let t = 0; t < end; t += some(0.05, 0.3)) { bit(t, some(0.02, 0.06), some(3000, 6000), 6, some(0.01, 0.05), some(-0.9, 0.9)); await breathe(); }
+  }},
+  crickets: {seconds: 46, async make({bed, note, breathe}, end) {
+    await bed('lowpass', 380, 0.075, 0.7, [[3, 0.02]]); await bed('bandpass', 1400, 0.022, 0.4, [[2, 0.012, 6]]);
+    for (const [pitch, side, loud, every, chirps] of [[4180, -0.55, 0.12, 0.62, 3], [4490, 0.5, 0.08, 0.83, 4], [3920, 0.1, 0.045, 1.27, 3]]) {      // three of them, each with its own pitch, place and pace
+      let resting = 0;
+      for (let t = some(0, 1); t < end - 0.3; t += every * some(0.96, 1.05)) { if (t < resting) continue; for (let k = 0; k < chirps; k++) note(t + k * 0.047, 0.045, pitch * some(0.997, 1.003), loud, side, {attack: 0.009}); if (Math.random() < 0.05) resting = t + some(1.5, 5); await breathe(); }
+    }
+  }}
+};
+const toBuffer = (ctx, left, right) => { const buffer = ctx.createBuffer(2, left.length, RADIO_RATE); buffer.getChannelData(0).set(left); buffer.getChannelData(1).set(right); return buffer; };
+const makeLoop = async (ctx, id, wanted = () => true) => { const {seconds, make} = RECIPES[id], tape = makeTape(seconds, wanted); await make(tape, seconds); return {buffer: toBuffer(ctx, tape.left, tape.right), length: seconds}; };
+
+// ---- the lofi band, borrowed from Lofi Rooms ----
+// Chords as piano keys (60 is middle C), four to a line. Moods: speed, which chord lines, how muffled, and the drums over 16 steps.
+const LOFI_CHORDS = [
+  [[50, 53, 57, 60, 64], [55, 59, 62, 65, 69], [48, 52, 55, 59, 62], [45, 48, 52, 55, 59]],
+  [[53, 57, 60, 64, 67], [52, 55, 59, 62, 66], [50, 53, 57, 60, 64], [48, 52, 55, 59, 62]],
+  [[49, 53, 56, 60, 63], [51, 54, 58, 61, 65], [46, 49, 53, 56, 60], [44, 48, 51, 55, 58]],
+  [[52, 55, 59, 62, 66], [57, 60, 64, 67, 71], [50, 53, 57, 60, 64], [55, 59, 62, 65, 69]]
+];
+const LOFI_MOODS = [
+  {bpm: 74, lines: [0, 1, 2], tape: 3600, up: 0, kick: 'x......x..x.....', snare: '....x.......x...', hat: 'x.x.x.xxx.x.x.xx'},      // late night
+  {bpm: 66, lines: [1, 3], tape: 3000, up: -3, kick: 'x.........x.....', snare: '....x.......x..x', hat: 'x..xx..xx..xx..x'},           // rainy day
+  {bpm: 62, lines: [3, 0], tape: 2500, up: -5, kick: 'x...............', snare: '................', hat: '....x.......x...'}            // half asleep
+];
+const LOFI_BARS = 16;
+const LOFI_TAIL = 4;      // seconds the last notes get to ring out over the start of the next tune
+// One tune, 16 bars long. Every tune is a little different, so it never turns into a loop you know by heart.
+const makeTune = async (ctx, count, wanted = () => true) => {
+  const mood = LOFI_MOODS[Math.floor(count / 2) % LOFI_MOODS.length], line = LOFI_CHORDS[mood.lines[count % mood.lines.length]], beat = 60 / mood.bpm, length = LOFI_BARS * 4 * beat, fresh = count % 2 === 0;
+  const band = makeTape(length + LOFI_TAIL, wanted), {n, left, right, bit, note, breathe} = band, hz = key => 440 * Math.pow(2, (key + mood.up - 69) / 12), step = beat / 4, loud = KNOBS.lofiDrums;
+  const keys = (chord, at, level, spread) => chord.forEach((key, k) => {      // a soft electric piano: the note, and a little bell on top that fades first
+    note(at + k * spread, beat * 5.5, hz(key), 0.07 * level, (k - 2) * 0.16, {attack: 0.02, edge: 0.5}); note(at + k * spread, beat * 1.6, hz(key) * 2, 0.034 * level, (k - 2) * 0.2, {attack: 0.012, edge: 0.8}); note(at + k * spread, beat * 0.5, hz(key) * 4, 0.008 * level, (k - 2) * 0.2, {attack: 0.006});
+  });
+  // first the keys, then an echo of the room around them, then the rest of the band
+  for (let bar = 0; bar < LOFI_BARS; bar++) {
+    const chord = line[bar % 4], t0 = bar * beat * 4; keys(chord, t0 + 0.02, 1, 0.022); await breathe();
+    if (Math.random() < 0.6) keys(chord.slice(1, 4).map(k => k + 12), t0 + beat * 2.5, 0.4, 0.03);
+    if (bar % 2 && Math.random() < 0.65) { let at = t0 + beat * some(1, 1.6); for (let k = 0; k < 3; k++) { note(at, beat * 1.6, hz(chord[Math.floor(some(2, 5))] + 12), 0.03, some(-0.3, 0.3), {attack: 0.012}); at += beat * (Math.random() < 0.5 ? 0.5 : 0.75); } }      // a few loose notes on top
+    await breathe();
+  }
+  for (const [side, times] of [[left, [0.0297, 0.0371, 0.0411]], [right, [0.0313, 0.0353, 0.0437]]]) {
+    const wet = new Float32Array(n);
+    for (const time of times) { const d = Math.round(time * RADIO_RATE), loop = new Float32Array(d); let low = 0, k = 0; for (let i = 0; i < n; i++) { const y = loop[k]; low += (y - low) * 0.35; loop[k] = side[i] + low * 0.72; wet[i] += y; if (++k === d) k = 0; if (i % 32768 === 0) await breathe(); } }
+    for (let i = 0; i < n; i++) side[i] += wet[i] * 0.1;
+  }
+  for (let bar = 0; bar < LOFI_BARS; bar++) {
+    const chord = line[bar % 4], t0 = bar * beat * 4, drums = loud && !(fresh && bar < 2) && bar < LOFI_BARS - 1;
+    const root = chord[0] - (chord[0] > 52 ? 24 : 12); [[0, root], [8, root], ...(Math.random() < 0.4 ? [[14, root + 7]] : [])].forEach(([s, key]) => note(t0 + s * step, beat * 1.7, hz(key), 0.12, 0, {attack: 0.03, edge: 0.7}));
+    for (let s = 0; s < 16 && drums; s++) {
+      const at = t0 + (s + (s % 2 ? 0.16 : 0)) * step + some(0, 0.012);                   // the in-between beats come a touch late
+      if (mood.kick[s] === 'x') note(at, 0.3, 115, 0.4 * loud, 0, {attack: 0.003, slide: 43, slideTime: 0.13});
+      if (mood.snare[s] === 'x') { bit(at + 0.01, 0.17, 1500, 0.7, 0.5 * loud, 0.05); note(at + 0.01, 0.09, 185, 0.06 * loud); }
+      if (mood.hat[s] === 'x' && Math.random() < 0.92) bit(at, 0.045, 7000, 0.7, (s % 4 === 2 ? 0.24 : 0.14) * loud, 0.25, 'highpass');
+    }
+    await breathe();
+  }
+  // Then it all goes onto an old cassette: a bit muffled, and never quite steady.
+  const sway = 0.0013 * RADIO_RATE, out = [new Float32Array(n), new Float32Array(n)];
+  for (let ear = 0; ear < 2; ear++) { const from = ear ? right : left, f = filter('lowpass', mood.tape, 0.5); for (let i = 0; i < n; i++) { const p = i - sway * (1 + Math.sin(i / RADIO_RATE * 2.2)), k = Math.floor(p); out[ear][i] = k < 0 ? 0 : f(from[k] + (from[Math.min(n - 1, k + 1)] - from[k]) * (p - k)); if (i % 32768 === 0) await breathe(); } }
+  left.set(out[0]); right.set(out[1]);
+  for (let t = 0; t < length; t += some(0.08, 0.9)) bit(t, 0.004, some(900, 2600), 1, some(0.02, 0.11), some(-0.7, 0.7));      // dust on the record
+  return {buffer: toBuffer(ctx, left, right), length};
+};
+
+const Radio = {
+  ctx: null, out: null, ears: null, now: null, want: null, made: new Map(), turn: Math.floor(Math.random() * 6), sleepAt: 0, quiet: null, asked: null,
+  // Has to be called from a tap the first time, or the browser stays silent.
+  play(id) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const already = this.want === id && this.job; this.want = id; clearTimeout(this.rest);
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) { /* older iPhones */ }      // so an iPhone on silent still plays it
+    if (!this.ctx) {
+      this.ctx = new AC(); this.out = this.ctx.createGain(); this.ears = this.ctx.createAnalyser(); this.ears.fftSize = 256; this.ears.smoothingTimeConstant = 0.6;
+      this.out.connect(this.ears); this.out.connect(this.ctx.destination);
+    }
+    this.wake(); this.holdOpen(id);
+    if (already) return;
+    this.fade(this.now, 0.7); this.now = null; this.sleepTimer(this.sleepAt); this.tuning();
+    const job = this.job = {}, wanted = () => this.job === job;
+    Promise.resolve(id === 'lofi' ? makeTune(this.ctx, this.turn++, wanted) : this.made.get(id) || makeLoop(this.ctx, id, wanted)).then(sound => {
+      if (id !== 'lofi') { this.made.delete(id); this.made.set(id, sound); if (this.made.size > 2) this.made.delete(this.made.keys().next().value); }      // keeps the last two, so it stays light on a phone
+      if (!wanted()) return;      // you had already turned the dial again
+      const gain = this.ctx.createGain(), t = this.ctx.currentTime;
+      gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(KNOBS.soundVolume * STATION_LEVEL[id], t + 1.4); gain.connect(this.out);
+      this.now = {id, gain, parts: []}; this.tuned(); this.put(this.now, sound, t + 0.02);
+    }).catch(e => { if (e === CHANGED) return; console.error(e); this.tuned(); this.job = null; });
+  },
+  // Puts one loop on. For lofi, the next tune gets made while this one plays, and goes on where this one ends.
+  put(now, sound, at, before) {
+    const s = this.ctx.createBufferSource(); s.buffer = sound.buffer; s.connect(now.gain); s.loop = true; s.loopEnd = sound.length; s.start(at); now.parts = [...now.parts.slice(-1), s];
+    if (now.id !== 'lofi') return;
+    const makeNext = () => this.now === now && makeTune(this.ctx, this.turn++, () => this.now === now).then(next => {
+      if (this.now !== now) return;
+      const round = Math.floor((this.ctx.currentTime - at) / sound.length), last = Math.floor((this.ctx.currentTime + 0.3 - at) / sound.length), end = at + (last + 1) * sound.length;      // not ready in time? then this one goes round again
+      if (round === last) s.loop = false; else s.stop(end + 0.05);
+      this.put(now, next, end, s);
+    }).catch(e => { if (e !== CHANGED) console.error(e); });
+    if (before) before.onended = makeNext; else makeNext();
+  },
+  fade(now, seconds) {
+    if (!now) return; const t = this.ctx.currentTime, g = now.gain.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + seconds);
+    now.parts.forEach(s => { s.onended = null; try { s.stop(t + seconds + 0.05); } catch (_) { /* never started */ } }); setTimeout(() => now.gain.disconnect(), seconds * 1000 + 300);
   },
   stop() {
-    if (!this.now) return;
-    const {out, timer} = this.now, t = this.ctx.currentTime; this.now = null;
-    clearInterval(timer); out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 0.8);
-    setTimeout(() => { out.disconnect(); if (!this.now) this.ctx.suspend?.(); }, 900);
+    this.want = this.job = null; if (!this.ctx) return;
+    this.tuned(); this.fade(this.now, 0.8); this.now = null; this.quiet?.pause();
+    this.rest = setTimeout(() => { if (this.want) return; this.ctx.suspend?.(); this.sleepAt = 0; try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (_) { /* fine */ } }, 1200);
+  },
+  // Start it up, or make sure it is still going when you come back to the page.
+  wake() { if (!this.want || !this.ctx) return; if (this.ctx.state !== 'running') this.ctx.resume?.()?.catch?.(() => {}); if (this.quiet?.paused) this.quiet.play().catch(() => {}); },
+  // Fades out over the last minute. It is set on the sound's own clock, so it also works on a sleeping phone.
+  sleepTimer(when) {
+    if (this.sleepAt && this.sleepAt - Date.now() < 1500) when = 0; this.sleepAt = when; if (!this.ctx || !this.want) return;
+    const g = this.out.gain, t = this.ctx.currentTime, left = (when - Date.now()) / 1000; g.cancelScheduledValues(t); g.setValueAtTime(1, t);
+    if (when && left > 0) { const from = t + Math.max(0, left - 60); g.setValueAtTime(1, from); g.linearRampToValueAtTime(0, t + left); }
+  },
+  // How loud it is right now, low to high, in four numbers from 0 to 1. Moves the lights on the radio.
+  levels() {
+    if (!this.now) return null;
+    const d = new Uint8Array(this.ears.frequencyBinCount); this.ears.getByteFrequencyData(d);
+    return [[1, 3], [3, 8], [8, 24], [24, 64]].map(([a, b]) => { let top = 0; for (let i = a; i < b; i++) top = Math.max(top, d[i]); return top / 255; });
+  },
+  // The static between two stations. It lasts until the new one comes in.
+  tuning() {
+    this.tuned(); if (!KNOBS.radioStatic) return;
+    const ctx = this.ctx, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + 0.02, loud = KNOBS.radioStatic;
+    if (!this.hiss) { const d = softNoise(RADIO_RATE * 2); this.hiss = toBuffer(ctx, d, d); } s.buffer = this.hiss; s.loop = true; f.type = 'bandpass'; f.Q.value = 2.5; f.frequency.setValueAtTime(some(500, 900), t);
+    for (let k = 1; k < 24; k++) f.frequency.linearRampToValueAtTime(k % 2 ? some(2200, 3800) : some(700, 1600), t + k * 0.3);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + 0.03); g.gain.linearRampToValueAtTime(loud * 0.4, t + 0.5); s.connect(f).connect(g).connect(this.out); s.start(t, Math.random()); s.stop(t + 7);
+    this.noise = {s, g, from: t};
+  },
+  tuned() { if (!this.noise) return; const {s, g, from} = this.noise, t = Math.max(this.ctx.currentTime, from + 0.35); this.noise = null; try { g.gain.setTargetAtTime(0, t, 0.12); s.stop(t + 0.8); } catch (_) { /* already over */ } },
+  // A silent track that runs alongside. It tells the phone that this page is playing something, which gives
+  // you a pause button on the lock screen and keeps the sound going there.
+  holdOpen(id) {
+    if (!this.quiet) {
+      const n = 8000 * 12, b = new Uint8Array(44 + n), v = new DataView(b.buffer), text = (at, s) => [...s].forEach((c, i) => b[at + i] = c.charCodeAt(0));
+      text(0, 'RIFF'); v.setUint32(4, 36 + n, true); text(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); text(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+      this.quiet = new Audio(URL.createObjectURL(new Blob([b], {type: 'audio/wav'}))); this.quiet.loop = true;
+    }
+    this.quiet.play().catch(() => { /* it can do without */ });
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({title: STATIONS.find(s => s.id === id).name, artist: 'Lamplight'});
+      [['play', 'on'], ['pause', 'off'], ['nexttrack', 1], ['previoustrack', -1]].forEach(([button, what]) => navigator.mediaSession.setActionHandler(button, () => this.asked?.(what)));
+    } catch (_) { /* no lock screen buttons here */ }
   }
 };
-const soundLabel = () => { const b = $('sound'); b.setAttribute('aria-pressed', Sound.on); b.setAttribute('aria-label', Sound.on ? 'Turn the sound off' : 'Play the sound of this light'); b.innerHTML = icon(Sound.on ? 'sound' : 'quiet', 30) + `<span>${LIGHTS[light].sound}</span>`; };
+
+// ---- how it looks and what you touch ----
+const RADIO_ART = [
+  '.ooooooooooooooooooooooo.',
+  'olllllllllllllllllllllllo',
+  'orrrrrrrrrrrrrrrrrrrrrrro',
+  'orgggggggggroooooooooooro',
+  'orghghghghgrowwwwwwwwworo',
+  'orgggggggggrowwwwwwwwworo',
+  'orghghghghgrotwtwtwtwtoro',
+  'orgggggggggroooooooooooro',
+  'orghghghghgrrrrrrrrrrrrro',
+  'orgggggggggrrrkkrrrkkrrro',
+  'orghghghghgrrkmkkrkkmkrro',
+  'orgggggggggrrkkkkrkkkkrro',
+  'orghghghghgrrrkkrrrkkrrro',
+  'odddddddddddddddddddddddo',
+  '.ooooooooooooooooooooooo.',
+  '...oo...............oo...'];
+const RADIO_COLORS = {o: '#54201f', r: '#d3503a', l: '#f08a66', d: '#a5382b', g: '#f4e2bd', h: '#8a5a45', w: '#3d2a33', t: '#6d5058', k: '#f4e2bd', m: '#54201f'};
+const RADIO_W = 27, RADIO_TALL = 27;     // the stage it is drawn on, with room for the antenna
+let station = LIGHT_STATION[light], radioOn = false, tuned = false; const radios = [];
+// A radio you can tap. Its lights dance to the real sound
+const makeRadio = size => {
+  const canvas = make('canvas', {width: RADIO_W, height: RADIO_TALL, className: 'px', style: {width: RADIO_W * size + 'px', height: RADIO_TALL * size + 'px'}});
+  const box = make('button', {type: 'button', className: 'wireless', style: {width: 25 * size + 'px', height: RADIO_ART.length * size + 'px'}}, canvas), x = canvas.getContext('2d'), top = RADIO_TALL - RADIO_ART.length; let tick = 0, timer, seen = false;
+  const dot = (px, y, c, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(px, y, w, h); };
+  const draw = () => {
+    tick++; const colors = {...RADIO_COLORS, ...(radioOn && {w: '#ffcf5a', t: '#a8662a'})}, heard = radioOn && !still && Radio.levels(), place = Math.max(0, STATIONS.findIndex(s => s.id === station)) / Math.max(1, STATIONS.length - 1);
+    const loud = [0, 1, 2, 3].map(i => !radioOn ? 0 : still ? 2 : heard ? Math.round(heard[i] * 6) : Math.floor(Math.random() * 3)); x.clearRect(0, 0, RADIO_W, RADIO_TALL);
+    for (let i = 0; i < 10; i++) dot(21 + Math.floor(i / 2.6), top - 1 - i, i > 6 ? '#fff3d6' : '#b9a9a0');       // the antenna
+    dot(24, 0, radioOn && tick % 8 < 5 ? '#ff6b4a' : '#fff3d6', 2, 2);
+    RADIO_ART.forEach((row, y) => [...row].forEach((c, i) => { if (c !== '.') dot(i, top + y, radioOn && c === 'h' && Math.floor((13 - y) / 2) <= loud[(i - 3) / 2] ? '#e0762f' : colors[c]); }));
+    dot(13 + Math.round(place * 8), top + 4, radioOn ? '#d3503a' : '#c9a98c', 1, 3);          // the needle
+  };
+  box.show = () => { draw(); box.setAttribute('aria-pressed', radioOn); box.setAttribute('aria-label', 'Radio'); clearInterval(timer); if (seen && radioOn && !still) timer = setInterval(draw, 110); };
+  box.onclick = () => switchRadio(!radioOn); box.show(); radios.push(box);
+  onScreen(box, () => { seen = true; box.show(); }, () => { seen = false; clearInterval(timer); });
+  return box;
+};
+const showRadio = () => {
+  for (let i = radios.length - 1; i >= 0; i--) radios[i].isConnected ? radios[i].show() : radios.splice(i, 1);
+  const at = STATIONS.findIndex(s => s.id === station), dial = $('dial'); dial.classList.toggle('on', radioOn); dial.setAttribute('aria-valuenow', at + 1); dial.setAttribute('aria-valuetext', STATIONS[at].name);
+  [...dial.querySelectorAll('span')].forEach((e, i) => e.classList.toggle('here', i === at)); dial.querySelector('i').style.left = (at + .5) / STATIONS.length * 100 + '%';
+  $('power').setAttribute('aria-pressed', radioOn); $('power').setAttribute('aria-label', radioOn ? 'Switch the radio off' : 'Switch the radio on');
+};
+const switchRadio = on => { radioOn = on; on ? Radio.play(station) : Radio.stop(); showRadio(); };
+const pickStation = i => { const next = STATIONS[Math.max(0, Math.min(STATIONS.length - 1, i))].id; if (next === station && radioOn) return; station = next; tuned = true; switchRadio(true); };
+// The buttons on a phone's lock screen
+Radio.asked = what => what === 'on' || what === 'off' ? switchRadio(what === 'on') : pickStation((STATIONS.findIndex(s => s.id === station) + what + STATIONS.length) % STATIONS.length);
+const startRadio = () => {
+  const dial = $('dial'); STATIONS.forEach(s => dial.append(make('span', {textContent: s.name}))); dial.append(make('i')); dial.setAttribute('aria-valuemax', STATIONS.length);
+  $('power').innerHTML = icon('power', 26); $('power').onclick = () => switchRadio(!radioOn);
+  dial.onclick = e => { const r = dial.getBoundingClientRect(); pickStation(Math.floor((e.clientX - r.left) / r.width * STATIONS.length)); };
+  dial.onkeydown = e => { const way = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key]; if (way) { e.preventDefault(); pickStation(STATIONS.findIndex(s => s.id === station) + way); } };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) Radio.wake(); });
+};
+// The big radio, with the cat of this light asleep on it
+const paintSet = () => { const size = small() ? 7 : 10; $('set').replaceChildren(makeCat(LIGHTS[light].cat, size, inkNow), makeRadio(size), $('set').querySelector('.plank')); showRadio(); };
+
+// ============================================================================
+// THE QUOTE CARD, copied from the app: this is the picture it really makes.
+// ============================================================================
+const CARD_DOT = 10;            // how big one drawn pixel is on the card
+Object.assign(KNOBS, {cardName: 'Lamplight', cardMargin: 100, cardSmallest: 40, cardCentred: 7});      // as in the app
+const isLightColor = isLight, blendColors = mix, lightenColor = (c, t) => mix(c, '#ffffff', t), darkenColor = (c, t) => mix(c, '#000000', t), pixelCircleRows = d => discRows(d).map(([row, w]) => ({row, w}));
+// A highlight often starts or stops halfway through what someone says. This adds the quotation mark that got left behind.
+const closeQuotes = parts => {
+  const all = parts.join(' '), open = (all.match(/\u201c/g) || []).length, shut = (all.match(/\u201d/g) || []).length, last = parts.length - 1;
+  if (open === shut + 1 && all.lastIndexOf('\u201c') > all.lastIndexOf('\u201d')) return parts.map((t, i) => i === last ? t + '\u201d' : t);
+  if (shut === open + 1 && (open === 0 || all.indexOf('\u201d') < all.indexOf('\u201c'))) return parts.map((t, i) => i ? t : '\u201c' + t);
+  return parts;
+};
+// A line may end at a space, or after a dash inside a word like "night\u2014and". Chinese and Japanese can break after any letter, but a line never starts with a full stop.
+const cardPieces = text => text.split(/\s+/).filter(Boolean).flatMap(w => w.replace(/([\u2014\u2013/]|[\p{L}\p{N}]-)(?=[\p{L}\p{N}\u201c\u2018])/gu, '$1\n').replace(/([\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff])(?![\u3041\u3043\u3045\u3047\u3049\u3063\u3083\u3085\u3087\u30a1\u30a3\u30a5\u30a7\u30a9\u30c3\u30e3\u30e5\u30e7])(?=[\u3041-\u30fa\u3400-\u9fff\uf900-\ufaff\u300c\u300e])/g, '$1\n').replace(/([\u3001\u3002\u300d\u300f\uff01\uff1f])(?![\u3001\u3002\u300d\u300f\uff01\uff1f]|$)/g, '$1\n').split('\n').map((t, i) => ({t, glued: i > 0})));
+const letters = t => typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter().segment(t)].map(s => s.segment) : [...t];
+// Breaks paragraphs into lines. `split` says that one word was wider than the card, so it had to be cut: only for web addresses and languages without spaces.
+const cardLines = (ctx, paras, width) => {
+  const lines = []; let split = false;
+  paras.forEach((para, p) => {
+    let line = '';
+    cardPieces(para).forEach(({t, glued}) => {
+      const longer = line + (line && !glued ? ' ' : '') + t;
+      if (ctx.measureText(longer).width <= width) { line = longer; return; }
+      if (line) lines.push({t: line});
+      if (ctx.measureText(t).width <= width) { line = t; return; }
+      split = true; line = ''; const dash = /^[\p{L}\p{M}]+[^\p{L}/]*$/u.test(t) ? '-' : ''; letters(t).forEach(c => { if (line && ctx.measureText(line + c + dash).width > width) { lines.push({t: line + dash}); line = ''; } line += c; });
+    });
+    if (line) lines.push({t: line}); if (lines.length && p < paras.length - 1) lines[lines.length - 1].gap = true;
+  });
+  return {lines, split, wide: Math.max(0, ...lines.map(l => ctx.measureText(l.t).width))};
+};
+// Lines of about the same length, so no word is left alone on the last one.
+const evenLines = (ctx, paras, width) => {
+  const best = cardLines(ctx, paras, width); let low = width * 0.45, high = width, found = best;
+  for (let i = 0; i < 9; i++) { const w = (low + high) / 2, next = cardLines(ctx, paras, w); if (next.lines.length === best.lines.length && !next.split) { high = w; found = next; } else low = w; }
+  return found;
+};
+// Fonts like Fraunces get very thin lines in big sizes, and those disappear on a small screen. So big lettering is a small one, enlarged: `grow` says how much.
+// `font` turns a size into lettering. Returns {lines, size, grow, step, tall, wide, cut}
+const CARD_PEN = 44;
+const fitWords = (ctx, paras, {font, big, small, width, room, loose = 1.4}) => {
+  const lay = (text, size, make = cardLines) => { const real = Math.min(size, CARD_PEN), grow = size / real; ctx.font = font(real); const step = Math.round(size * (loose - Math.min(0.14, Math.max(0, size - small) / 300))), got = make(ctx, text, width / grow); return {...got, wide: got.wide * grow, size, grow, font: font(real), step, tall: got.lines.length * step + got.lines.filter(l => l.gap).length * step * 0.45}; };
+  for (let size = big; size >= small; size -= 2) { const got = lay(paras, size); if (got.tall > room || got.split) continue;
+    let best = got; for (let s = size - 2; s >= Math.max(small, size * 0.84); s -= 2) { const next = lay(paras, s); if (next.lines.length < best.lines.length) best = next; }      // a touch smaller, if that saves a line
+    return lay(paras, best.size, best.lines.length <= KNOBS.cardCentred ? evenLines : cardLines);
+  }
+  if (lay(paras, small).tall <= room) return lay(paras, small);
+  // Too long, even in the smallest lettering: keep as many whole words as fit, and end with a sentence if one ends nearby.
+  const words = paras.flatMap((p, i) => p.split(/\s+/).filter(Boolean).map(t => ({t, p: i}))), free = words.length < 12 ? words.flatMap(w => letters(w.t).map((t, i) => ({t, p: w.p, glued: i > 0}))) : words;
+  const upTo = n => { const out = []; free.slice(0, n).forEach(w => { out[w.p] = (out[w.p] || '') + (out[w.p] && !w.glued ? ' ' : '') + w.t; }); const list = out.filter(Boolean); list[list.length - 1] = list[list.length - 1].replace(/[\s,;:\u2014\u2013-]+$/, '') + '\u2026'; return closeQuotes(list); };
+  let low = 1, high = free.length; while (low < high) { const n = Math.ceil((low + high) / 2); if (lay(upTo(n), small).tall <= room) low = n; else high = n - 1; }
+  for (let n = low; n > low * 0.85; n--) if (/[.!?]["'\u201d\u2019)]*$/.test(free[n - 1].t)) { low = n; break; }
+  return {...lay(upTo(low), small), cut: true};
+};
+
+// ---- the picture ----
+const CARD_FIRE = ['...4...', '..44...', '..454..', '.45754.', '.45754.', '.86768.', '.23332.', '1111111'];
+const CARD_MOON = [[-10, -9, 5, 3], [-11, -6, 6, 3], [-10, -3, 5, 3], [-8, 0, 5, 3], [-6, 3, 4, 3], [-3, 5, 4, 2], [-12, -1, 3, 3], [-13, 2, 3, 3], [4, -8, 3, 3], [6, -5, 4, 3], [3, -2, 3, 2]];      // the dark spots: left, top, width, height from the middle
+const CARD_SHINE = [[-1, 7, 3, 2], [3, 8, 4, 2], [-5, 8, 3, 2], [1, 10, 2, 2], [2, -11, 3, 2], [-9, -10, 2, 2]];
+const CARD_SUN = [[26, '#e0913f'], [22, '#e8a352'], [18, '#efb666'], [14, '#f4c87e'], [10, '#f8daa0']];
+const CARD_STARS = [[7, 21, 2], [17, 9, 1], [90, 8, 2], [102, 24, 1], [5, 52, 1], [103, 47, 2], [102, 73, 1], [6, 79, 2], [103, 97, 1], [4, 103, 1]];      // across, down, size
+// Everything here is counted in pixels of CARD_DOT. Returns where the words can go, in real pixels.
+const drawScene = (ctx, {W, H, theme, sky, who, awake, book, tall}) => {
+  const D = CARD_DOT, pale = isLightColor(theme.bg), middle = W / 2, floor = H - (tall ? 26 : 12);
+  const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) * D, Math.round(y) * D, w * D, h * D); };
+  const paint = (rows, x, y, colors) => rows.forEach((row, r) => { for (let i = 0; i < row.length; i++) if (colors[row[i]]) px(x + i, y + r, 1, 1, colors[row[i]]); });
+  const disc = (cy, d, c, alpha = 1) => { ctx.globalAlpha = alpha; pixelCircleRows(d).forEach(({row, w}) => px(middle - w / 2, cy - d / 2 + row, w, 1, c)); ctx.globalAlpha = 1; };
+  // the same dotted light as on the shelf, starting at `from` and going down to `to` (or up, when `to` is higher)
+  const beam = (from, to, thin, wide, color, strength) => {
+    const long = Math.abs(to - from), way = to > from ? 1 : -1; ctx.fillStyle = color;
+    for (let n = 0; n < long; n++) {
+      const t = n / long, half = (thin + (wide - thin) * t) / 2, fade = Math.pow(1 - Math.min(1, t / 0.98), 1.05);
+      for (let x = Math.max(0, Math.floor(middle - half)); x < Math.min(W, middle + half); x++) {
+        const off = Math.abs(x + 0.5 - middle); if (off > half) continue;
+        const v = fade * Math.min(1, (half - off) / (half * 0.3) + 0.25) * 5, level = Math.floor(v) + (v % 1 > (DOTS[(n % 4) * 4 + x % 4] + 0.5) / 16 ? 1 : 0);
+        if (level) { ctx.globalAlpha = level / 5 * strength; ctx.fillRect(x * D, (from + n * way) * D, D, D); }
+      }
+    }
+    ctx.globalAlpha = 1;
+  };
+  px(0, 0, W, H, theme.bg);
+  let top;
+  if (sky === 'stars' || sky === 'campfire') CARD_STARS.forEach(([x, y, s]) => { ctx.globalAlpha = s > 1 ? 0.55 : 0.4; const at = Math.round(y * H / 135); if (s > 1) { px(x - 1, at, 3, 1, '#fff3c4'); px(x, at - 1, 1, 3, '#fff3c4'); } else px(x, at, 1, 1, '#fff3c4'); ctx.globalAlpha = 1; });
+  if (sky === 'lamp') {
+    const cord = tall ? 9 : 4, ink = theme.ink; top = cord + 19;
+    beam(cord + 15, floor, 27, 100, blendColors(theme.pivot, '#ffd45e', 0.72), pale ? 0.5 : 0.36);
+    [[1, cord, 0], [3, 4, cord], [11, 3, cord + 4], [19, 3, cord + 7], [29, 3, cord + 10]].forEach(([w, h, y]) => px(middle - (w - 1) / 2 - 0.5, y, w, h, ink)); px(middle - 5.5, cord + 13, 11, 2, '#ffcf5c');
+  } else if (sky === 'stars') {
+    const cy = tall ? 17 : 5, moon = '#dcd8c9'; top = cy + 19;
+    beam(cy + 8, floor, 27, 96, '#d6d2c4', 0.3);
+    [[46, 0.05], [40, 0.08], [34, 0.12], [30, 0.17]].forEach(([d, a]) => disc(cy, d, moon, a)); disc(cy, 26, moon);
+    ctx.save(); ctx.beginPath(); pixelCircleRows(26).forEach(({row, w}) => ctx.rect((middle - w / 2) * D, (cy - 13 + row) * D, w * D, D)); ctx.clip();
+    CARD_MOON.forEach(([x, y, w, h]) => px(middle + x, cy + y, w, h, darkenColor(moon, 0.32))); CARD_SHINE.forEach(([x, y, w, h]) => px(middle + x, cy + y, w, h, lightenColor(moon, 0.25))); ctx.restore();
+  } else if (sky === 'clouds') {
+    const cy = tall ? 17 : 5; top = cy + 19;
+    beam(cy + 8, floor, 27, 104, '#fff0c2', pale ? 0.62 : 0.34);
+    [[46, 0.06], [40, 0.09], [34, 0.13], [30, 0.2]].forEach(([d, a]) => disc(cy, d, '#eab567', a)); CARD_SUN.forEach(([d, c]) => disc(cy, d, c));
+    const cloud = (x, y) => { [[2, 1, 11, 3], [4, -1, 4, 2], [8, 0, 4, 1], [0, 3, 16, 2]].forEach(([a, b, w, h]) => px(x + a, y + b + 1, w, h, '#a9b8f2')); [[2, 1, 11, 2], [4, -1, 4, 2], [8, 0, 4, 1], [0, 3, 16, 1]].forEach(([a, b, w, h]) => px(x + a, y + b, w, h, '#ffffff')); };
+    cloud(8, cy + 9); cloud(85, cy + 1);
+    const bands = [['#65c8e9', 2], ['#43b4db', 1], ['#60c4e5', 2], ['#3bb1d8', 2], ['#258ba9', 1], ['#3bafd5', 3], ['#278daf', 6], ['#256781', 99]]; let y = floor + 4; bands.forEach(([c, h]) => { if (y < H) px(0, y, W, Math.min(h, H - y), c); y += h; });
+  } else {
+    top = tall ? 26 : 9;
+    beam(floor - 12, tall ? 6 : 2, 22, 84, '#f7a238', 0.3);
+    px(0, floor, W, H - floor, '#2c4a30'); px(0, floor + 6, W, H - floor - 6, '#1e3a24'); if (tall) px(0, floor + 16, W, H - floor - 16, '#152a1c');
+    for (let x = 0; x < W; x += 3) { const h = 1 + (x * 7) % 3; px(x + (x % 2), floor - h, 1, h, '#2c4a30'); }
+    CARD_FIRE.forEach((row, r) => [...row].forEach((c, i) => { if (c === '.') return; px(middle - 10.5 + i * 3, floor - 22 + r * 3, 3, 3, FIRE_INK[c]); ctx.globalAlpha = 0.15; px(middle - 10.5 + i * 3, floor - 21 + r * 3, 3, 2, '#000000'); ctx.globalAlpha = 1; }));
+  }
+  if (sky !== 'campfire') {                                 // the shelf
+    const wood = LIGHTS[light].wood, dark = darkenColor(wood, 0.28);
+    px(0, floor, W, 1, lightenColor(wood, 0.16)); px(0, floor + 1, W, 2, wood); px(0, floor + 3, W, 1, darkenColor(wood, 0.5));
+    for (let x = 3; x < W; x += 19) { px(x, floor + 1, 5, 1, dark); px(x + 11, floor + 2, 3, 1, dark); }
+  }
+  // the book, lying on its side in the colours of its spine, with the cat on top. By the fire they sit next to each other
+  const fire = sky === 'campfire', cat = CATS[who] || CATS.cali, rows = awake ? cat.sit : cat.sleep, long = 27, bx = fire ? 71 : Math.round(middle - long / 2), by = floor - 5;
+  px(bx, by, long, 5, darkenColor(book.bg, 0.45)); px(bx + 1, by, long - 1, 4, book.bg); px(bx + 1, by, long - 1, 1, lightenColor(book.bg, 0.18)); [3, 5, long - 5, long - 3].forEach(x => px(bx + x, by, 1, 4, book.acc)); px(bx + 8, by + 2, long - 16, 1, book.ink);
+  const cx = fire ? 13 : Math.round(middle - (awake ? 11 : 13)), cy = (fire ? floor + 1 : by) - rows.length; paint(rows, cx, cy, cat.colors);
+  if (!awake) { ctx.globalAlpha = 0.7; paint(ZED, cx + 10, cy - 5, {z: theme.ink}); ctx.globalAlpha = 1; }
+  return {top: (top + 4) * D, bottom: (fire ? floor - 24 : by - 22) * D - 40, floor: (floor + 4) * D};
+};
+// The whole card. `letters` is the font you read in.
+const drawCard = (ctx, {w, h, theme, sky, who, awake, book, words, letters: face}) => {
+  const W = Math.round(w / CARD_DOT), H = Math.round(h / CARD_DOT), tall = h / w > 1.5, middle = w / 2, width = w - 2 * KNOBS.cardMargin;
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'center';
+  const space = drawScene(ctx, {W, H, theme, sky, who, awake, book, tall}), {top, bottom} = space, room = bottom - top;
+  const soft = blendColors(theme.bg, theme.ink, 0.78), plain = size => `400 ${size}px Lexend, Inter, sans-serif`, strong = size => `600 ${size}px Lexend, Inter, sans-serif`;
+  const title = words.title ? fitWords(ctx, [words.title], {font: strong, big: 36, small: 32, width: width - 60, room: 92, loose: 1.3}) : {lines: [], tall: 0};
+  const author = words.author ? fitWords(ctx, [words.author], {font: plain, big: 32, small: 30, width: width - 60, room: 48, loose: 1.3}) : {lines: [], tall: 0};
+  const who1 = title.tall + author.tall, below = (who1 ? 44 + who1 : 0);
+  const all = words.quote.join(' '), count = Math.max(all.split(' ').length, all.length / 9), big = count <= 3 ? 150 : count <= 10 ? 104 : count <= 24 ? 78 : 64;
+  const quote = fitWords(ctx, words.quote, {font: size => `500 ${size}px ${face}`, big, small: KNOBS.cardSmallest, width, room: room - below});
+  // The words sit in the middle of the light. A long quote starts every line at the same side, which is easier to read.
+  let y = top + Math.max(0, (room - quote.tall - below) * 0.46);
+  const rtl = /[\u0590-\u08ff\ufb1d-\ufefc]/.test(words.quote.join('').slice(0, 40)), centred = quote.lines.length <= KNOBS.cardCentred, left = middle - quote.wide / 2;
+  const write = (got, color, align = 'center', x = middle) => {
+    ctx.font = got.font; ctx.fillStyle = color; ctx.textAlign = align;
+    got.lines.forEach(l => { ctx.save(); ctx.translate(x, y + got.step / 2 + got.size * 0.34); ctx.scale(got.grow, got.grow); ctx.fillText(l.t, 0, 0); ctx.restore(); y += got.step + (l.gap ? got.step * 0.45 : 0); });
+  };
+  if (rtl) ctx.direction = 'rtl';
+  write(quote, theme.ink, centred ? 'center' : rtl ? 'right' : 'left', centred ? middle : rtl ? middle + quote.wide / 2 : left);
+  if (rtl) ctx.direction = 'ltr';
+  y += 44; if (title.tall) write(title, theme.ink); if (author.tall) write(author, soft);
+  if (KNOBS.cardName) {
+    const on = sky === 'clouds' ? '#ffffff' : sky === 'campfire' ? '#dfe9d8' : theme.ink; ctx.globalAlpha = sky === 'clouds' ? 1 : 0.62; ctx.fillStyle = on; ctx.textAlign = 'center'; ctx.font = "600 30px Fraunces, serif"; ctx.fillText(KNOBS.cardName, middle, space.floor + (tall ? 64 : 52)); ctx.globalAlpha = 1;
+  }
+  return {cut: !!quote.cut, size: quote.size, lines: quote.lines.map(l => l.t), quote, bottom, end: y};
+};
+
+// ---- the sheet ----
+// The four lights to choose from. The one you're reading in keeps your own colours.
+
+let face = "'Fraunces',serif", catUp = true, hue = 0, kept = null;
+const paintCard = () => {
+  if (!kept) return; const L = LIGHTS[light], [title, author] = KNOBS.quoteBook, look = lookFor(title, author), canvas = make('canvas', {width: 1080, height: 1350}), words = {quote: closeQuotes([kept.textContent.trim()]), title, author};
+  drawCard(canvas.getContext('2d'), {w: 1080, h: 1350, theme: {bg: L.bg, ink: L.ink, pivot: L.accent}, sky: light, who: L.cat, awake: catUp, book: look, words, letters: face});
+  $('card').replaceChildren(canvas); $('card').setAttribute('aria-label', `A quote card: ${kept.textContent.trim()} ${title}, ${author}. Tap to ${catUp ? 'let the cat sleep' : 'wake the cat'}`);
+};
+const paintPens = () => [...$('pens').children].forEach((b, i) => b.setAttribute('aria-pressed', i === hue));
+const colour = (line, i) => { const [, color, dash] = KNOBS.highlights[i]; line.dataset.pen = i; line.classList.add('kept'); line.style.setProperty('--pen', color); line.style.setProperty('--dash', dash); };
+const keep = line => { kept = line; if (line.dataset.pen) hue = +line.dataset.pen; else colour(line, hue); paintPens(); [...document.querySelectorAll('.line')].forEach(l => l.setAttribute('aria-pressed', l === line)); paintCard(); };
+const startCard = () => {
+  KNOBS.highlights.forEach(([name, color], i) => { const b = make('button', {type: 'button', onclick: () => { hue = i; colour(kept, i); paintPens(); }}); b.style.setProperty('--pen', color); b.setAttribute('aria-label', name); $('pens').append(b); });
+  document.querySelectorAll('.line').forEach(l => { l.setAttribute('role', 'button'); l.tabIndex = 0; l.onclick = () => keep(l); l.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); keep(l); } }; });
+  $('card').onclick = () => { catUp = !catUp; paintCard(); }; $('passage').style.fontFamily = face; keep(document.querySelector('.line'));
+};
 
 // ---------- the spine maker ----------
 let shuffles = 0;
@@ -920,7 +1401,7 @@ const paintMade = drop => {
 const startMaker = () => { const i = $('book-title'); i.value = KNOBS.yourBook; i.oninput = () => { shuffles = 0; paintMade(); }; $('maker').onsubmit = e => { e.preventDefault(); shuffles++; paintMade(true); }; };
 
 // ---------- the real app, loaded only when somebody taps it ----------
-const startTry = () => { const b = make('button', {type: 'button', innerHTML: '<img src="app-screen.webp" alt="The Lamplight shelf with Frankenstein, A Christmas Carol, Dracula and a sleeping cat" width="820" height="1180" loading="lazy">'}); b.setAttribute('aria-label', 'Start the real app here'); b.onclick = () => $('screen').replaceChildren(make('iframe', {src: KNOBS.app + 'index.html', title: 'Lamplight'})); $('screen').append(b); };
+const startTry = () => { const b = make('button', {type: 'button', innerHTML: '<img src="app-screen.webp" alt="The Lamplight shelf with Frankenstein, A Christmas Carol, Dracula and a sleeping cat" width="820" height="1180" loading="lazy">'}); b.setAttribute('aria-label', 'Start the real app here'); b.onclick = () => { if (radioOn) switchRadio(false); $('screen').replaceChildren(make('iframe', {src: KNOBS.app + 'index.html', title: 'Lamplight'})); }; $('screen').append(b); };
 
 // ---------- lights out ----------
 let endParts = [];
@@ -935,11 +1416,11 @@ const paintEnd = () => {
 };
 
 // ---------- start ----------
-startDock(); startPanels(); startLetters(); startReader(); startMaker(); startTry();
-$('sound').onclick = () => { Sound.on = !Sound.on; Sound.on ? Sound.play(light) : Sound.stop(); soundLabel(); };
+startDock(); startPanels(); startLetters(); startReader(); startMaker(); startTry(); startRadio(); startCard();
 setLight(light); paintShelf(); paintMade(); readHeadline();
 // Titles are measured again once their lettering has arrived
 Promise.all(Object.values(SPINE_FONTS).map(f => document.fonts.load(`${f[2]} ${f[1]} 20px "${f[0]}"`))).then(() => { paintShelf(); paintMade(); }).catch(() => {});
+Promise.all(['500 44px Fraunces', '600 36px Lexend', '400 32px Lexend', '600 30px Fraunces'].map(f => document.fonts.load(f))).then(paintCard).catch(() => {});
 let lastWidth = innerWidth, later; addEventListener('resize', () => { if (innerWidth === lastWidth) return; lastWidth = innerWidth; clearTimeout(later); later = setTimeout(() => { $('panels').replaceChildren(); startPanels(); setLight(light); paintShelf(); paintMade(); showSpeed(); }, 150); });
 new IntersectionObserver(([e]) => document.querySelector('.top .open').classList.toggle('away', e.isIntersecting)).observe($('hero-open'));
 const hiders = new Set(), dockWatch = new IntersectionObserver(list => { list.forEach(e => e.isIntersecting ? hiders.add(e.target) : hiders.delete(e.target)); $('dock').classList.toggle('away', hiders.size > 0); document.querySelector('.top').style.visibility = hiders.has($('end')) ? 'hidden' : ''; }, {rootMargin: '-45% 0px -45% 0px'});
