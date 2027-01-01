@@ -1401,7 +1401,7 @@ const paintMade = drop => {
 const startMaker = () => { const i = $('book-title'); i.value = KNOBS.yourBook; i.oninput = () => { shuffles = 0; paintMade(); }; $('maker').onsubmit = e => { e.preventDefault(); shuffles++; paintMade(true); }; };
 
 // ---------- the real app, loaded only when somebody taps it ----------
-const startTry = () => { const b = make('button', {type: 'button', innerHTML: '<img src="app-screen.webp" alt="The Lamplight shelf with Frankenstein, A Christmas Carol, Dracula and a sleeping cat" width="820" height="1180" loading="lazy">'}); b.setAttribute('aria-label', 'Start the real app here'); b.onclick = () => { if (radioOn) switchRadio(false); $('screen').replaceChildren(make('iframe', {src: KNOBS.app + 'index.html', title: 'Lamplight'})); }; $('screen').append(b); };
+const startTry = () => { const b = make('button', {type: 'button', innerHTML: '<img src="app-screen.webp" alt="The Lamplight shelf with fourteen classics and a cat asleep on the radio" width="913" height="1315" loading="lazy">'}); b.setAttribute('aria-label', 'Start the real app here'); b.onclick = () => { if (radioOn) switchRadio(false); $('screen').replaceChildren(make('iframe', {src: KNOBS.app + 'index.html', title: 'Lamplight'})); }; $('screen').append(b); };
 
 // ---------- lights out ----------
 let endParts = [];
