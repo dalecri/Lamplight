@@ -568,18 +568,17 @@
     .flow p.gap { text-align:center; letter-spacing:.5em; padding:var(--line) 0; opacity:.5; line-height:var(--line); }
     .flow h3 { font-size:1.4em; line-height:calc(var(--line) * 1); font-weight:600; padding:var(--line) 0; text-align:left; break-after:avoid; break-inside:avoid; -webkit-hyphens:manual; hyphens:manual; } .flow h3:first-child { padding-top:0; }
     .flow .end { display:inline-block; width:0; height:0; }
-    .flow .inline-plate { margin:calc(var(--line) * .75) 0; break-inside:avoid; -webkit-column-break-inside:avoid; text-align:center; text-indent:0; animation:plate-inline-in .5s var(--glide) backwards; }
-    .flow .inline-plate button { display:block; width:100%; margin:0; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; transition:transform .3s var(--spring); -webkit-tap-highlight-color:transparent; }
-    .flow .inline-plate button:active { transform:scale(.985); }
-    .flow .inline-plate button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-    .flow .inline-plate img { display:block; width:auto; max-width:100%; height:auto; max-height:min(58dvh, calc(var(--text-h, 64vh) * .72)); margin:0 auto; object-fit:contain; }
-    .flow .inline-plate figcaption { padding:calc(var(--line) * .32) 0 0; font-family:'Lexend','Inter',sans-serif; font-size:.78em; line-height:1.45; text-align:center; color:var(--soft); overflow-wrap:break-word; }
-    .flow.long .inline-plate { animation:none; opacity:0; transform:translateY(26px); transition:opacity .55s var(--glide), transform .55s var(--glide); }
-    .flow.long .inline-plate.plate-seen { opacity:1; transform:none; }
-    .flow.long .inline-plate img { max-height:min(72dvh, 760px); }
-    @keyframes plate-inline-in { from { opacity:0; transform:translateY(26px); } }
-    @media (prefers-reduced-motion:reduce) { .flow .inline-plate { animation:none; } .flow.long .inline-plate { opacity:1; transform:none; transition:none; } }
-    .flow .inline-plate + p { text-indent:0; }
+    /* pictures on a page. Every picture has its full size from the start, so the lines under it never move */
+    .flow .inline-plate, .flow .ornament { margin:calc(var(--line) * .75) 0; break-inside:avoid; -webkit-column-break-inside:avoid; text-align:center; text-indent:0; }
+    .flow .inline-plate + p, .flow .ornament + p { text-indent:0; }
+    .flow .inline-plate button { display:block; width:100%; margin:0; padding:0; border:0; background:none; cursor:zoom-in; transition:transform .3s var(--spring); -webkit-tap-highlight-color:transparent; }
+    .flow .inline-plate button:active { transform:scale(.985); } .flow .inline-plate button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    .flow .inline-plate img { display:block; width:min(100%, calc(var(--pic-h) * var(--r)), var(--most)); height:auto; aspect-ratio:var(--r); margin:0 auto; object-fit:contain; border-radius:4px; image-rendering:auto; -webkit-touch-callout:none; }
+    .flow .clear img { background:var(--mat); box-shadow:0 0 0 8px var(--mat); }
+    .flow .inline-plate figcaption { padding:calc(var(--line) * .4) 0 0; font-family:'Lexend','Inter',sans-serif; font-size:max(14px, .78em); line-height:1.45; color:var(--soft); overflow-wrap:break-word; }
+    .flow .ornament > * { display:inline-block; vertical-align:top; width:min(70%, var(--most)); aspect-ratio:var(--r); height:auto; } .flow .ornament i { background:var(--ink); opacity:.7; -webkit-mask:var(--pic) center/100% 100% no-repeat; mask:var(--pic) center/100% 100% no-repeat; }
+    .flow.long .inline-plate { opacity:0; transform:translateY(26px); transition:opacity .55s var(--glide), transform .55s var(--glide); } .flow.long .inline-plate.plate-seen { opacity:1; transform:none; }
+    @media (prefers-reduced-motion:reduce) { .flow.long .inline-plate { opacity:1; transform:none; transition:none; } }
     .plate { height:var(--text-h); break-after:column; break-inside:avoid; -webkit-column-break-after:always; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding-bottom:calc(var(--line) * 2); color:var(--ink); }
     .ascii { display:inline-grid; flex:none; text-align:left; text-indent:0; white-space:pre; font:700 min(19px, calc(var(--t) * .046), calc(var(--text-h, 900px) * .036))/1.12 'Space Mono', monospace; letter-spacing:0; color:var(--accent); -webkit-user-select:none; user-select:none; } .ascii > span { grid-area:1/1; }
     .plate .ascii { margin-bottom:30px; } .ascii .wink { opacity:0; }
@@ -655,35 +654,24 @@
     .sheet:has(.find-list) { height:min(74dvh,680px); } @media (min-width:700px) { .sheet:has(.find-list) { height:min(calc(100dvh - 48px),760px); } } @media (max-height:480px) { .sheet:has(.find-list) { height:calc(100dvh - 16px); } }
     .keys .sheet.on { bottom:calc(var(--keys) + 8px); height:auto; max-height:calc(var(--seen) - max(16px, env(safe-area-inset-top)) - 8px); } .keys .sheet.on:has(.find-list) { height:680px; }
     .flow .found { background:color-mix(in srgb, var(--accent) 26%, transparent); } .flow .found.now { background:var(--accent); color:var(--on-accent); }
-    .plate-overlay { position:fixed; inset:0; z-index:120; display:grid; place-items:center; padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom)); background:radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%), color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); animation:plate-scrim-in .4s ease backwards; }
-    .plate-focus { width:min(480px,100%); max-height:calc(100dvh - 28px); overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:12px; animation:plate-card-in .5s var(--glide) backwards; }
-    .plate-card { position:relative; margin:0; padding:0 0 2px; overflow:hidden; border-radius:18px; background:var(--bg); color:var(--ink); box-shadow:var(--shadow), 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); text-align:center; }
-    .plate-scene { position:relative; height:70px; display:grid; place-items:start center; padding-top:13px; color:var(--accent); background:radial-gradient(circle at 10% 34%, color-mix(in srgb, var(--ink) 42%, transparent) 0 1.5px, transparent 2.5px), radial-gradient(circle at 88% 22%, color-mix(in srgb, var(--ink) 42%, transparent) 0 1.5px, transparent 2.5px), radial-gradient(circle at 79% 58%, color-mix(in srgb, var(--ink) 30%, transparent) 0 1.5px, transparent 2.5px), radial-gradient(circle at 18% 66%, color-mix(in srgb, var(--ink) 30%, transparent) 0 1.5px, transparent 2.5px), radial-gradient(62% 96% at 50% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%); }
-    .plate-scene svg { position:relative; z-index:1; }
-    .plate-scene::after { content:''; position:absolute; z-index:2; top:40px; left:50%; width:82%; height:118px; transform:translateX(-50%); clip-path:polygon(43% 0, 57% 0, 100% 100%, 0 100%); background-image:radial-gradient(circle, color-mix(in srgb, var(--accent) 58%, transparent) 1.2px, transparent 1.7px); background-size:9px 9px; opacity:.32; -webkit-mask-image:linear-gradient(to bottom, black, transparent 92%); mask-image:linear-gradient(to bottom, black, transparent 92%); pointer-events:none; }
-    .plate-card img { position:relative; display:block; width:calc(100% - 52px); max-height:44dvh; margin:0 auto; object-fit:contain; border-radius:10px; box-shadow:0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent); animation:plate-img-in .65s var(--glide) backwards; }
-    .plate-kicker { display:flex; align-items:center; justify-content:center; gap:8px; padding:16px 26px 0; font-size:12px; font-weight:600; letter-spacing:.09em; text-transform:uppercase; color:var(--soft); }
-    .plate-card figcaption { padding:7px 30px 0; font-family:'Fraunces',serif; font-size:20px; font-weight:600; letter-spacing:-.01em; line-height:1.38; text-wrap:balance; overflow-wrap:break-word; }
-    .plate-from { padding:12px 30px 0; font-family:'Lexend','Inter',sans-serif; line-height:1.35; }
-    .plate-from b { display:block; font-size:15px; font-weight:600; overflow-wrap:break-word; }
-    .plate-from span { display:block; padding-top:2px; font-size:14px; color:var(--soft); overflow-wrap:break-word; }
-    .plate-shelf { margin-top:10px; }
-    .plate-cat { display:flex; justify-content:center; margin-bottom:-7px; }
-    .plate-book { width:112px; height:11px; margin:0 auto; border-radius:2px; background:repeating-linear-gradient(to right, var(--accent) 0 12px, color-mix(in srgb, var(--accent) 62%, var(--ink)) 12px 15px, var(--accent) 15px 97px, color-mix(in srgb, var(--accent) 62%, var(--ink)) 97px 100px, var(--accent) 100px); box-shadow:inset 0 2px 0 color-mix(in srgb, #ffffff 24%, transparent), inset 0 -3px 0 color-mix(in srgb, #000000 28%, transparent); }
-    .plate-brand { padding:11px 0 14px; font-family:'Fraunces',serif; font-size:15px; font-weight:600; opacity:.62; }
-    .plate-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
-    .plate-actions button { min-height:48px; padding:0 22px; border-radius:24px; background:var(--well); color:var(--ink); font-size:16px; font-weight:600; transition:transform .3s var(--spring), background .2s; }
-    .plate-actions button:active { transform:scale(.95); }
-    .plate-actions button.main { min-height:54px; padding:0 30px; border-radius:27px; background:var(--accent); color:var(--on-accent); }
-    @keyframes plate-scrim-in { from { opacity:0; } }
-    @keyframes plate-card-in { from { opacity:0; transform:translateY(46px) scale(.985); } }
-    @keyframes plate-img-in { from { opacity:.4; transform:scale(1.025); } }
-    .plate-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:12px; padding:6px 0 18px; }
-    .plate-gallery button { padding:8px 8px 10px; border-radius:20px; background:var(--card); color:var(--ink); text-align:left; box-shadow:0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent); transition:transform .3s var(--spring); animation:grow-in .45s var(--glide) backwards; }
-    .plate-gallery button:active { transform:scale(.96); }
-    .plate-gallery img { display:block; width:100%; height:118px; object-fit:cover; border-radius:14px; background:var(--well); box-shadow:0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent); }
-    .plate-gallery span { display:block; padding:8px 4px 0; font-size:13px; font-weight:500; line-height:1.35; color:var(--soft); overflow-wrap:break-word; }
-    @media (prefers-reduced-motion:reduce) { .plate-overlay, .plate-focus, .plate-card img, .plate-gallery button { animation:none; } }
+    /* one picture on your shelf, under your light */
+    .picture-card { position:fixed; inset:0; z-index:120; overflow:hidden; background-color:var(--bg); background-repeat:no-repeat; image-rendering:pixelated; animation:picture-room .25s ease backwards; -webkit-user-select:none; user-select:none; }
+    .picture-frame { position:absolute; z-index:4; margin:0; padding:10px; border-radius:6px; background:var(--card); box-shadow:var(--lift), 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent); text-align:center; animation:picture-in .5s var(--spring) backwards; }
+    .picture-frame > button { display:block; margin:0 auto; cursor:zoom-in; } .picture-frame img { display:block; border-radius:2px; image-rendering:auto; } .picture-frame.clear img { background:var(--mat); }
+    .picture-card figcaption { max-height:min(26dvh, 180px); overflow-y:auto; overscroll-behavior:contain; padding:10px 6px 2px; font-family:'Fraunces',serif; font-size:18px; font-weight:600; line-height:1.35; text-wrap:balance; overflow-wrap:break-word; color:var(--ink); -webkit-user-select:text; user-select:text; }
+    .picture-cat { position:absolute; right:14px; bottom:calc(100% - 3px); line-height:0; }
+    .picture-buttons { position:absolute; z-index:5; left:0; right:0; bottom:calc(env(safe-area-inset-bottom) + 14px); display:flex; align-items:center; justify-content:center; gap:14px; } .picture-buttons .main-button { min-width:150px; box-shadow:var(--shadow); } .picture-buttons .round { width:54px; height:54px; }
+    @media (min-width:700px) and (min-height:560px) { .picture-buttons { bottom:calc(env(safe-area-inset-bottom) + 24px); } }
+    .picture-side { position:absolute; z-index:5; right:calc(env(safe-area-inset-right) + 16px); top:0; bottom:0; width:200px; display:flex; flex-direction:column; justify-content:center; gap:16px; text-align:center; } .picture-side .picture-buttons { position:static; flex-wrap:wrap; gap:12px; } .picture-side .main-button { order:-1; width:100%; } .picture-side figcaption { max-height:50dvh; font-size:16px; }
+    .picture-zoom { position:absolute; inset:0; z-index:10; overflow:hidden; background:var(--bg); touch-action:none; cursor:grab; animation:picture-room .2s ease backwards; } .picture-zoom:active { cursor:grabbing; }
+    .picture-zoom img { position:absolute; left:50%; top:50%; max-width:none; image-rendering:auto; will-change:transform; pointer-events:none; } .picture-zoom img.clear { background:var(--mat); }
+    .picture-zoom .round { position:absolute; top:max(14px,env(safe-area-inset-top)); right:16px; }
+    @keyframes picture-room { from { opacity:0; } } @keyframes picture-in { from { opacity:0; transform:translateY(-34px); } }
+    .plate-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:16px 12px; padding:6px 0 18px; align-items:start; }
+    .plate-gallery button { min-width:0; text-align:center; transition:transform .3s var(--spring); } .plate-gallery button:active { transform:scale(.96); } .plate-gallery button:focus-visible { outline:2px solid var(--accent); outline-offset:4px; border-radius:16px; }
+    .plate-gallery i { display:grid; place-items:center; height:132px; padding:8px; border-radius:16px; background:var(--well); } .plate-gallery img { display:block; max-width:100%; max-height:116px; border-radius:3px; } .plate-gallery .clear img { background:var(--mat); }
+    .plate-gallery span { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; padding:8px 2px 0; font-size:14px; font-weight:500; line-height:1.35; color:var(--soft); overflow-wrap:break-word; }
+    @media (prefers-reduced-motion:reduce) { .picture-card, .picture-frame, .picture-zoom { animation:none; } }
     .found-bar { position:fixed; z-index:24; left:50%; bottom:max(10px, env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; align-items:center; max-width:calc(100% - 16px); height:52px; padding:0 4px; border-radius:26px; background:var(--card); color:var(--ink); box-shadow:var(--lift); white-space:nowrap; animation:found-in .4s var(--glide); }
     .found-bar.flat { bottom:auto; top:max(8px, env(safe-area-inset-top)); } .found-bar .round { width:44px; height:44px; } .found-bar .flip { transform:scaleX(-1); }
     .found-at { min-height:44px; padding:0 2px; font-size:15px; font-variant-numeric:tabular-nums; } .found-home { min-height:40px; margin-left:8px; padding:0 15px; border-radius:20px; background:var(--accent); color:var(--on-accent); font-size:15px; font-weight:600; }
@@ -810,6 +798,9 @@ const KNOBS = {
   cardSmallest: 40,     // smallest lettering for the quote on a card. A quote that still doesn't fit is cut short after a whole word
   cardMargin: 100,      // space left and right of the words on a card
   cardCentred: 7,       // a quote of up to this many lines is centred. Longer ones start at the left
+  pictureTall: 0.72,    // the most of a page's height a picture in a book takes (0.5 = half, 1 = all of it)
+  pictureCat: true,     // the cat sits on top of a picture when you look at it
+  pictureZoom: 4,       // how far you can zoom into a picture
   maxShelves: 3,        // when you have a lot of books, up to this many shelves
   darkness: 0.94,      // how dark the room gets when you tap the light (0 to 1)
   shelfWood: {stars: '#dcc9a0', lamp: '#8a5a35', clouds: '#6d7bb8', campfire: '#6b4426'} // shelf colour for each light
@@ -2957,7 +2948,7 @@ const openBackup = async (file, {onBook, onReading, onStep = () => {}}) => {
 };
 
 // ---- what happens to each book ----
-const cardOf = book => ({id: book.id, mark: textMark(book.words), progress: book.progress || 0, last: Math.max(1, book.words.length - 1), marks: joinMarks(book.highlights || []), key: sampleBookKey(book), epub: (book.fileType || 'epub') === 'epub', sample: !!book.isSample});
+const cardOf = book => ({id: book.id, mark: textMark(book.words), progress: book.progress || 0, last: Math.max(1, book.words.length - 1), marks: joinMarks(book.highlights || []), key: sampleBookKey(book), epub: (book.fileType || 'epub') === 'epub', sample: !!book.isSample, pictures: !!book.plates?.length});
 const readCards = async () => { const cards = []; for (const id of await shelfKeys()) { const book = await shelfGet(id); if (book && Array.isArray(book.words)) cards.push(cardOf(book)); await breath(); } return cards; };
 // Same words: it is the same book, so the two are joined. Anything else gets a place of its own.
 // (The same EPUB can come out a little different when an older Lamplight read it. If that copy has nothing of yours in it, it stays out.)
@@ -2966,8 +2957,8 @@ const placeBook = (book, cards) => {
   if (twin) {
     const joined = layMarks(twin.marks, card.marks, book.words), more = JSON.stringify(joined) !== JSON.stringify(twin.marks);      // where they differ, the colour on this device stays and both notes are kept
    
-    const ahead = card.progress > twin.progress, extra = more ? Math.max(1, joined.length - twin.marks.length) : 0; twin.marks = joined; if (ahead) twin.progress = card.progress;
-    return {to: twin.id, ahead, marks: more ? joined : null, extra};
+    const ahead = card.progress > twin.progress, extra = more ? Math.max(1, joined.length - twin.marks.length) : 0; const pictures = card.pictures && !twin.pictures; twin.marks = joined; if (ahead) twin.progress = card.progress; if (pictures) twin.pictures = true;
+    return {to: twin.id, ahead, marks: more ? joined : null, extra, pictures};
   }
   const like = card.epub && cards.find(c => c.epub && c.key === card.key);
   if (like && !card.marks.length && card.progress / card.last <= like.progress / like.last) return {to: like.id, skip: true};
@@ -2984,9 +2975,9 @@ const joinStats = (mine, theirs) => {
 };
 // A look inside before anything changes. The whole file is checked here first.
 const lookInside = async (file, onStep) => {
-  const cards = await readCards(), stats = loadStats(), bare = !stats.totalWordsRead && cards.every(c => c.sample), found = {fresh: 0, ahead: 0, marks: 0, days: 0, books: 0, colors: [], bare};
+  const cards = await readCards(), stats = loadStats(), bare = !stats.totalWordsRead && cards.every(c => c.sample), found = {fresh: 0, ahead: 0, marks: 0, pictures: 0, days: 0, books: 0, colors: [], bare};
   const head = await openBackup(file, {onStep,
-    onBook: book => { const p = placeBook(book, cards); found.books++; if (p.fresh) found.fresh++; if (p.ahead) found.ahead++; found.marks += p.extra || 0; if (p.fresh && found.colors.length < 40) found.colors.push(lookOf(book)?.bg); },
+    onBook: book => { const p = placeBook(book, cards); found.books++; if (p.fresh) found.fresh++; if (p.ahead) found.ahead++; if (p.pictures) found.pictures++; found.marks += p.extra || 0; if (p.fresh && found.colors.length < 40) found.colors.push(lookOf(book)?.bg); },
     onReading: r => { found.days = joinStats(stats, r.stats).more; found.hasSettings = Object.keys(r.settings).length > 0; }});
   return {...found, made: head.made};
 };
@@ -3003,8 +2994,9 @@ const unpackBackup = async (file, {furthest, settings, onBook}) => {
           if (p.marks) next.highlights = p.marks;
           if (!mine.coverMode && book.coverMode) for (const k of ['coverMode', 'look', 'coverTemplateId']) if (book[k]) next[k] = book[k];
           if (!mine.cover && book.cover) next.cover = book.cover;
+          if (!mine.plates?.length && book.plates) next.plates = book.plates;
           if (!openedHere[p.to] && !mine.coverMode) next.title = book.title;      // a book you never opened here takes the name you gave it there
-          if (['title', 'progress', 'highlights', 'coverMode', 'cover'].some(k => next[k] !== mine[k])) { const {words, ...rest} = mine; changed.push(rest); await shelfPut(next); }
+          if (['title', 'progress', 'highlights', 'coverMode', 'cover', 'plates'].some(k => next[k] !== mine[k])) { const {words, ...rest} = mine; changed.push(rest); await shelfPut(next); }
         }
         onBook(book); await breath();
       },
@@ -3097,14 +3089,14 @@ const Backup = ({books, theme, who, colorOf, busy, onBack, onClose}) => {
     try { const inside = await lookInside(f, setDone); if (!here.current) return; setFile(f); setFound(inside); setPlace('furthest'); setSettings(inside.bare && !!inside.hasSettings); setStep('found'); }
     catch (err) { if (!err.trouble) console.error('Could not read the backup:', err); if (here.current) { setError(BACKUP_TROUBLE[err.trouble] || BACKUP_TROUBLE.damaged); setDone(1); setStep('ready'); } }
   };
-  const news = found && (found.fresh || found.ahead || found.marks || found.days);
+  const news = found && (found.fresh || found.ahead || found.marks || found.pictures || found.days);
   const unpack = async () => {
     if (!news && !settings) { onClose(); return; }
     let n = 0; busy.current = true; setStep('unpacking'); setDone(0);
     try {
       await unpackBackup(file, {furthest: place === 'furthest', settings, onBook: () => setDone(++n / found.books)});
       keepShelf(); if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) await new Promise(go => setTimeout(go, Math.min(KNOBS.boxBooks, found.fresh) * 110 + 400));
-      const moved = place === 'furthest' ? found.ahead : 0, said = [found.fresh && `${found.fresh} ${found.fresh === 1 ? 'book' : 'books'} added`, moved && `${moved} moved ahead`].filter(Boolean).join(', ');
+      const moved = place === 'furthest' ? found.ahead : 0, said = [found.fresh && `${found.fresh} ${found.fresh === 1 ? 'book' : 'books'} added`, moved && `${moved} moved ahead`, found.pictures && `pictures added to ${found.pictures} ${found.pictures === 1 ? 'book' : 'books'}`].filter(Boolean).join(', ');
       busy.current = false; onBack(said ? said[0].toUpperCase() + said.slice(1) + '.' : 'Your shelf is up to date.');
     } catch (err) { busy.current = false; if (!err.trouble) console.error('Could not unpack the backup:', err); setError(BACKUP_TROUBLE[err.trouble] || BACKUP_TROUBLE.unreadable); setDone(1); setStep('ready'); }
   };
@@ -3114,7 +3106,7 @@ const Backup = ({books, theme, who, colorOf, busy, onBack, onClose}) => {
     h('input', {ref: input, type: 'file', className: 'hidden', 'data-backup-input': true, accept: onAppleTouch() ? '.json,application/json' : undefined, onChange: pick}),
     inFile ? h(React.Fragment, null,
       h('div', {className: 'field'}, found.made && h('div', {className: 'field-label'}, `Saved ${dayText(found.made)}`),
-        news ? h('div', {className: 'facts box-facts'}, found.fresh > 0 && h(Fact, {n: found.fresh, one: 'new book', many: 'new books'}), found.ahead > 0 && h(Fact, {n: found.ahead, one: 'further along', many: 'further along'}), found.marks > 0 && h(Fact, {n: found.marks, one: 'highlight', many: 'highlights'}), found.days > 0 && h(Fact, {n: found.days, one: 'day read', many: 'days read'}))
+        news ? h('div', {className: 'facts box-facts'}, found.fresh > 0 && h(Fact, {n: found.fresh, one: 'new book', many: 'new books'}), found.ahead > 0 && h(Fact, {n: found.ahead, one: 'further along', many: 'further along'}), found.marks > 0 && h(Fact, {n: found.marks, one: 'highlight', many: 'highlights'}), found.pictures > 0 && h(Fact, {n: found.pictures, one: 'gets pictures', many: 'get pictures'}), found.days > 0 && h(Fact, {n: found.days, one: 'day read', many: 'days read'}))
           : h('p', {className: 'box-words'}, 'You already have everything in this backup.')),
       found.ahead > 0 && h(Seg, {label: found.ahead === 1 ? 'Your place in that book' : 'Your place in those books', value: place, onChange: setPlace, options: [['furthest', 'Furthest'], ['mine', 'Keep mine']]}),
       found.hasSettings && h(Toggle, {label: 'Use its light and letters', on: settings, onChange: setSettings}),
@@ -3236,8 +3228,8 @@ const FindInBook = ({book, query, onQuery, place, now, wantsKeys, who, theme, ta
     searching ? h('div', {ref: list, className: 'find-list'}, rows.length ? rows : ready && query === asked && h('div', {className: 'find-none'}, h(ShelfCat, {who, theme, sleepTime: true, size: 4}), h('p', {role: 'status'}, `No \u201c${asked.trim()}\u201d in this book`))) : children);
 };
 // After you tap a quote: go back to the notebook, or stay in the book.
-const QuoteBar = ({flat, onBack, onStay}) => h('div', {className: 'found-bar short' + (flat ? ' flat' : ''), role: 'group', 'aria-label': 'Quotes', onClick: e => e.stopPropagation()},
-  h('button', {type: 'button', className: 'found-home', onClick: onBack}, 'Back to quotes'),
+const QuoteBar = ({flat, onBack, onStay, name = 'Quotes', text = 'Back to quotes'}) => h('div', {className: 'found-bar short' + (flat ? ' flat' : ''), role: 'group', 'aria-label': name, onClick: e => e.stopPropagation()},
+  h('button', {type: 'button', className: 'found-home', onClick: onBack}, text),
   h('button', {type: 'button', className: 'round plain', 'aria-label': 'Stay on this page', onClick: onStay}, h(PixelIcon, {name: 'close'})));
 // After you pick a line: step to the next one, or go back to the page you were reading.
 const FoundBar = ({n, of, flat, onStep, onList, onBack, onStay}) => h('div', {className: 'found-bar' + (flat ? ' flat' : ''), role: 'group', 'aria-label': 'Search results', onClick: e => e.stopPropagation()},
@@ -4107,24 +4099,169 @@ const plateHTML = (title, look, ownLetters, over, drawing) => {
   const most = big.length > 70 ? 1.5 : big.length > 34 ? 2.1 : big.length > 16 ? 2.7 : 3.4;
   return `<div class="plate">${drawingHTML(drawing || DRAWINGS[0])}${small ? `<p class="plate-small">${escapeText(small)}</p>` : ''}<h2 style="font-size:min(${most}rem, calc(var(--t) / ${(longest * 0.66).toFixed(2)}));${ownLetters ? '' : `font-family:'${f[0]}',var(--font-display);font-weight:${f[1]};font-style:${f[2]}`}">${escapeText(big)}</h2></div>`;
 };
+// ============================================================================
+// PICTURES — the pictures inside a book. EPUB files can have them.
+// They are saved with the book as `plates`: [{index, src, caption}]. index is the word a picture stands in front of.
+//   picturesOf     works out what each one is: its size, its words, and whether it's only a decoration
+//   pictureHTML    a picture on a page
+//   PictureCard    one picture on your shelf, under your light (further down, above App)
+//   takePicture    gets a picture out of an EPUB file while it is being added
+// A decoration (a row of stars, a little line) stays on the page, but speed reading doesn't stop for it.
+// ============================================================================
+const PICTURES_SINCE = Date.UTC(2026, 11, 31, 21, 53);      // EPUBs added before this moment came in without their pictures
+const NO_PICTURES = [];
+const safeDecode = text => { try { return decodeURIComponent(text); } catch (_) { return text; } };      // a file name like "100%.jpg" isn't a mistake
+const pictureBytes = (src, most = Infinity) => {
+  const comma = src.indexOf(',');
+  if (!/;base64$/i.test(src.slice(0, comma))) return new TextEncoder().encode(safeDecode(src.slice(comma + 1)));
+  const text = atob(src.slice(comma + 1, most === Infinity ? undefined : comma + 1 + Math.ceil(most / 3) * 4)), out = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) out[i] = text.charCodeAt(i);
+  return out;
+};
+// Reads how big a picture is from the first bytes of its file, so a page can keep the right space free before the picture is there.
+// `clear` means it can be see-through, like most ink drawings.
+const readSize = b => {
+  const big = i => b[i] << 8 | b[i + 1], small = i => b[i] | b[i + 1] << 8, text = (i, n) => String.fromCharCode(...b.subarray(i, i + n));
+  if (b[0] === 0x89 && text(1, 3) === 'PNG') {
+    let clear = b[25] === 4 || b[25] === 6;
+    for (let i = 33; !clear && i + 8 < b.length;) { const kind = text(i + 4, 4); if (kind === 'tRNS') clear = true; if (kind === 'IDAT') break; i += big(i) * 65536 + big(i + 2) + 12; }
+    return {w: big(16) * 65536 + big(18), h: big(20) * 65536 + big(22), clear};
+  }
+  if (text(0, 3) === 'GIF') return {w: small(6), h: small(8)};
+  if (text(0, 4) === 'RIFF' && text(8, 4) === 'WEBP') {
+    const kind = text(12, 4);
+    if (kind === 'VP8X') return {w: 1 + small(24) + b[26] * 65536, h: 1 + small(27) + b[29] * 65536, clear: !!(b[20] & 16)};
+    if (kind === 'VP8 ') return {w: small(26) & 0x3fff, h: small(28) & 0x3fff};
+    if (kind === 'VP8L') return {w: 1 + (small(21) & 0x3fff), h: 1 + ((b[22] >> 6 | b[23] << 2 | b[24] << 10) & 0x3fff), clear: !!(b[24] & 16)};
+  }
+  if (b[0] === 0xff && b[1] === 0xd8) for (let i = 2; i + 9 < b.length;) {
+    if (b[i] !== 0xff) { i++; continue; }
+    const kind = b[i + 1]; if (kind >= 0xc0 && kind <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(kind)) return {w: big(i + 7), h: big(i + 5)};
+    i += kind === 0xff ? 1 : kind === 1 || (kind >= 0xd0 && kind <= 0xd9) ? 2 : 2 + big(i + 2);
+  }
+  const svg = new TextDecoder().decode(b.subarray(0, 6000)).match(/<svg[^>]*>/i)?.[0];
+  if (svg) {
+    const box = svg.match(/viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i), side = name => parseFloat(svg.match(new RegExp('\\s' + name + '\\s*=\\s*["\']([\\d.]+)(?:px)?["\']', 'i'))?.[1]);
+    return {w: +box?.[1] || side('width') || 400, h: +box?.[2] || side('height') || 300, clear: true, drawn: true};
+  }
+  return null;
+};
+const pictureSize = src => { try { return readSize(pictureBytes(src, 90000)) || readSize(pictureBytes(src)); } catch (_) { return null; } };
+// The words that belong to a picture. Many files only have "[Illustration]" or a file name there, and that helps nobody.
+const pictureWords = text => {
+  let t = (text || '').trim(); const boxed = t.match(/^\[\s*(?:illustration|image|picture|photo|figure|drawing|plate)s?\s*[:.]?\s*(.*?)\s*\]?$/i);
+  if (boxed) t = boxed[1];
+  return !/\p{L}{2}/u.test(t) || /\.(jpe?g|png|gif|webp|svg)$/i.test(t) || /^(illustration|image|img|picture|photo|figure|fig|drawing|plate|cover|untitled|decoration|ornament)[\s._-]*\d*$/i.test(t) ? '' : t;
+};
+const bareWords = list => list.map(w => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean);
+const pictureCache = new WeakMap();
+const picturesOf = book => {
+  const plates = book?.plates; if (!Array.isArray(plates) || !plates.length) return NO_PICTURES;
+  if (pictureCache.has(plates)) return pictureCache.get(plates);
+  const words = book.words, last = words.length - 1, times = new Map(); let no = 0;
+  plates.forEach(pl => times.set(pl.src, (times.get(pl.src) || 0) + 1));
+  const list = plates.map((pl, n) => {
+    const size = pictureSize(pl.src), w = size?.w || 4, h = size?.h || 3, index = Math.min(pl.index, last);
+    let at = index; while (at < last && words[at] === PARA_BREAK) at++;       // the first word after it
+    const said = pictureWords(pl.caption), want = bareWords(said.split(/\s+/)), next = want.length ? bareWords(words.slice(at, at + want.length + 4)) : [];
+    return {n, index, at, src: pl.src, w, h, r: w / h, clear: !!size?.clear, drawn: !size || !!size.drawn, words: said,
+      told: want.length > 0 && want.slice(0, 12).every((x, i) => x === next[i]),                      // the book says the caption itself, right under the picture
+      end: index === last && words[last] !== PARA_BREAK,                                             // the last thing in the book
+      small: !!size && ((!size.drawn && ((w < 120 && h < 120) || (h < 72 && w > h * 3))) || times.get(pl.src) > 2), gone: !!size && (w < 8 || h < 8)};
+  }).filter(p => !p.gone).sort((a, b) => a.index - b.index || a.n - b.n);
+  list.forEach(p => { if (!p.small) p.no = ++no; p.name = p.words || 'Picture ' + (p.no || ''); });
+  pictureCache.set(plates, list); return list;
+};
+// A short address for a picture, so its whole file isn't written into every page. Given back when you close the book.
+const pictureURL = p => p.url || (p.url = (() => { try { return URL.createObjectURL(new Blob([pictureBytes(p.src)], {type: p.src.slice(5, p.src.search(/[;,]/))})); } catch (_) { return p.src; } })());
+const letGoOfPictures = list => list.forEach(p => { if (p.url?.startsWith('blob:')) URL.revokeObjectURL(p.url); p.url = ''; });
+// On a page. `bare` leaves the picture itself out: enough to count pages with.
+const pictureHTML = (p, at, bare) => {
+  const box = `--r:${p.r.toFixed(4)};--most:${p.drawn ? '100%' : p.w + 'px'}`, src = bare ? '' : ` src="${escapeText(pictureURL(p))}"`;
+  if (p.small) return p.clear ? `<figure class="ornament" data-start="${at}"><i style="${box}${bare ? '' : `;--pic:url('${escapeText(pictureURL(p))}')`}"></i></figure>` : `<figure class="ornament" data-start="${at}"><img style="${box}"${src} alt="" draggable="false"></figure>`;
+  return `<figure class="inline-plate${p.clear ? ' clear' : ''}" data-start="${at}"><button type="button" data-plate-idx="${p.n}" aria-label="Look closer: ${escapeText(p.name)}"><img style="${box}"${src} alt="${escapeText(p.name)}" draggable="false"></button>${p.words && !p.told && p.words.length <= 160 ? `<figcaption>${escapeText(p.words)}</figcaption>` : ''}</figure>`;
+};
+
+// ---- getting them out of an EPUB ----
+const PICTURE_MOST = 1400000;         // longest a saved picture may be, in letters
+const PICTURE_TYPES = {jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml'};
+const fileToURL = blob => new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result); r.onerror = fail; r.readAsDataURL(blob); });
+// Big pictures are made smaller before they are saved: `side` is the longest side they keep.
+const shrinkPicture = async (blob, side) => {
+  const whole = async () => { const url = await fileToURL(blob).catch(() => null); return url && url.length < PICTURE_MOST ? url : null; };
+  if (blob.size < 320000 || blob.type === 'image/svg+xml' || typeof createImageBitmap !== 'function') return whole();
+  try {
+    const pic = await createImageBitmap(blob), scale = Math.min(1, side / Math.max(pic.width, pic.height)), c = document.createElement('canvas'), ctx = c.getContext('2d');
+    c.width = Math.max(1, Math.round(pic.width * scale)); c.height = Math.max(1, Math.round(pic.height * scale)); ctx.drawImage(pic, 0, 0, c.width, c.height);
+    if (readSize(new Uint8Array(await blob.slice(0, 90000).arrayBuffer()))?.clear) {
+      const kept = c.toDataURL('image/webp', 0.85), png = kept.startsWith('data:image/webp') ? kept : c.toDataURL('image/png');      // Safari can't make a webp, so it keeps a png
+      if (png.length < PICTURE_MOST / 2) return png;
+      ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);      // white paper behind it. Without this a see-through picture turns black
+    }
+    const jpg = c.toDataURL('image/jpeg', 0.82); if (jpg.length < PICTURE_MOST) return jpg;
+  } catch (_) { /* keep it as it is */ }
+  return whole();
+};
+// `img` is the picture's place in the chapter, `page` the chapter's own address inside the EPUB. Gives back {src, caption}, or nothing.
+const takePicture = async (img, {page, archive, coverName, coverSize, side}) => {
+  const from = img.getAttribute('src') || img.getAttribute('href') || img.getAttributeNS?.('http://www.w3.org/1999/xlink', 'href') || ''; if (!from) return null;
+  const clean = safeDecode(from.split('#')[0].split('?')[0]), name = clean.split('/').pop().toLowerCase(), wide = parseInt(img.getAttribute('width') || '', 10), high = parseInt(img.getAttribute('height') || '', 10);
+  if (/^(spacer|blank|pixel|tracking|cover|logo|titlepage)([-_.\d]|$)/.test(name) || (wide > 0 && wide < 8) || (high > 0 && high < 8) || (coverName && name === coverName)) return null;
+  let blob = null;
+  if (/^(blob:|data:)/.test(from)) blob = await (await fetch(from)).blob();
+  else {
+    const walk = (path, base) => { const out = [...base]; path.split('/').forEach(p => { if (p === '..') out.pop(); else if (p && p !== '.') out.push(p); }); return out.join('/'); };
+    const near = safeDecode((page || '').split('#')[0]).replace(/^\//, '').split('/').slice(0, -1), zip = archive?.zip, type = PICTURE_TYPES[name.split('.').pop()] || 'image/jpeg';
+    const same = zip ? Object.keys(zip.files).filter(f => f.toLowerCase().endsWith('/' + name) || f.toLowerCase() === name) : [];
+    const entry = zip && (zip.file(walk(clean, clean.startsWith('/') ? [] : near)) || zip.file(walk(clean, [])) || (same.length === 1 && zip.file(same[0])));
+    if (entry) blob = new Blob([await entry.async('uint8array')], {type});
+  }
+  if (!blob || !/^image\//.test(blob.type) || (coverSize && blob.size === coverSize)) return null;
+  const src = await shrinkPicture(blob, side); if (!src) return null;
+  const caption = (img.closest?.('figure')?.querySelector?.('figcaption')?.textContent || img.getAttribute('alt') || img.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 500);
+  return {src, caption};
+};
+// Puts pictures from one copy of a book into another. When the two don't have quite the same words (another edition),
+// it looks for the sentence each picture stood in front of, and otherwise goes by how far into the book it was.
+const movePictures = (plates, from, to) => {
+  if (from.length === to.length && plates.every(p => from[p.index + 1] === to[p.index + 1] && from[p.index - 1] === to[p.index - 1])) return plates;
+  const plain = bareWords(to.map(w => w === PARA_BREAK ? '' : w)), where = []; to.forEach((w, i) => { if (w !== PARA_BREAK && /[\p{L}\p{N}]/u.test(w)) where.push(i); });
+  const find = (want, guess) => {
+    for (let d = 0; d < plain.length; d++) for (const i of d ? [guess - d, guess + d] : [guess]) if (i >= 0 && i + want.length <= plain.length && want.every((w, k) => plain[i + k] === w)) return i;
+    return -1;
+  };
+  return plates.map(p => {
+    const after = bareWords(from.slice(p.index, p.index + 14)).slice(0, 7), before = bareWords(from.slice(Math.max(0, p.index - 14), p.index)).slice(-7), guess = Math.round(p.index / Math.max(1, from.length) * plain.length);
+    let i = after.length > 3 ? find(after, guess) : -1, at;
+    if (i >= 0) at = where[i]; else { i = before.length > 3 ? find(before, guess) : -1; at = i >= 0 ? where[i + before.length - 1] + 1 : where[Math.min(guess, where.length - 1)] ?? 0; }
+    while (at > 0 && at < to.length - 1 && to[at] !== PARA_BREAK && to[at - 1] !== PARA_BREAK) at++;       // between two paragraphs, never inside one
+    if (to[at - 1] === PARA_BREAK) at--;
+    return {...p, index: Math.max(0, Math.min(to.length - 1, at))};
+  }).sort((a, b) => a.index - b.index);
+};
+// Adding a batch of books again used to leave a second copy of some of them: one with your place, one with the pictures.
+// This gives the pictures to the copy you read, and takes the other one away. Only when the words are the same and nobody ever opened it.
+const joinDoubles = async stored => {
+  const opened = loadSettings().lastOpenedMap || {}, gone = new Set(), local = b => /^local-/.test(b.id) && (b.fileType || 'epub') === 'epub';
+  const groups = new Map(); stored.filter(local).forEach(b => { const k = sampleBookKey(b); groups.set(k, [...(groups.get(k) || []), b]); });
+  for (const group of groups.values()) for (const copy of group) {
+    if (!copy.plates?.length || copy.highlights?.length || opened[copy.id] || copy.coverMode || (copy.progress || 0) > (copy.chapters?.[0]?.index || 0)) continue;
+    const mine = group.find(b => b !== copy && !gone.has(b.id) && (b.createdAt || 0) < (copy.createdAt || 0) && b.words.length === copy.words.length && textMark(b.words) === textMark(copy.words)); if (!mine) continue;
+    try { if (!mine.plates?.length) { await shelfPut({...mine, plates: copy.plates}); mine.plates = copy.plates; } await shelfDrop(copy.id); gone.add(copy.id); } catch (e) { console.error('Could not join two copies:', e); }
+  }
+  return stored.filter(b => !gone.has(b.id));
+};
+
 // everyWord wraps each word so it can be found and highlighted. Without it only `marks` are wrapped, which is much lighter.
-const sectionHTML = (words, s, {look, ownLetters, marks = [], everyWord = true, plates = [], showPlates = true}) => {
+const sectionHTML = (words, s, {look, ownLetters, marks = [], everyWord = true, pictures = NO_PICTURES}) => {
   const out = [], plain = t => (t || '').toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]/g, '');
   const marked = marks.filter(m => m.end >= s.start && m.start < s.end), inMark = i => marked.some(m => i >= m.start && i <= m.end);
   const copies = t => { const nice = niceTitle(t); return [t, nice, nice.replace(/^((book|part)\s+)?([IVXLC]+|\d+)[.:]\s+/i, '')].map(plain).filter((x, i, all) => x && all.indexOf(x) === i); };
   let titles = s.opening ? [s.over, s.title].filter(Boolean).flatMap(copies) : [], first = s.opening, flat = true, from = -1;
   if (s.opening) out.push(plateHTML(s.title, look, ownLetters, s.over, s.drawing));
-  // Illustration plates sit between paragraphs in normal reading. Their word index is
-  // untouched, so progress and highlights still map to the same words.
-  const inlinePlates = showPlates ? (plates || []).map((pl, n) => ({...pl, n})).filter(pl => pl && pl.index >= s.start && pl.index < s.end && typeof pl.src === 'string').sort((a, b) => a.index - b.index || a.n - b.n) : [];
-  let plateAt = 0;
-  const emitPlates = upto => {
-    while (plateAt < inlinePlates.length && inlinePlates[plateAt].index <= upto) {
-      const pl = inlinePlates[plateAt++], label = pl.caption || 'Illustration ' + (pl.n + 1);
-      out.push(`<figure class="inline-plate" data-start="${pl.index}"><button type="button" data-plate-idx="${pl.n}" aria-label="Enlarge ${escapeText(label)}"><img src="${escapeText(pl.src)}" alt="${escapeText(label)}" loading="lazy" decoding="async">${pl.caption ? `<figcaption>${escapeText(pl.caption)}</figcaption>` : ''}</button></figure>`);
-      flat = true;
-    }
-  };
+  // Pictures stand between paragraphs. They don't change the word numbers, so places and highlights stay where they are.
+  const here = pictures.filter(p => p.index >= s.start && p.index < s.end); let nextPicture = 0;
+  const hang = upto => { while (nextPicture < here.length && here[nextPicture].index <= upto) { const p = here[nextPicture++]; out.push(pictureHTML(p, Math.max(p.index, Math.min(upto, s.end - 1)), !everyWord)); flat = true; } };
   const flush = to => {
     if (from < 0) return;
     let a = from; from = -1;
@@ -4144,11 +4281,11 @@ const sectionHTML = (words, s, {look, ownLetters, marks = [], everyWord = true, 
   const heads = new Map(s.heads.map(c => [c.index, c]));
   for (let i = s.start; i < s.end; i++) {
     const head = heads.get(i);
-    if (head) { flush(i); emitPlates(i); out.push(`<h3 data-start="${i}">${escapeText(niceTitle(head.title))}</h3>`); titles = copies(head.title); flat = true; }
-    if (words[i] === PARA_BREAK) { flush(i); emitPlates(i); }
-    else { if (from < 0) emitPlates(i); if (from < 0) from = i; }
+    if (head) { flush(i); hang(i); out.push(`<h3 data-start="${i}">${escapeText(niceTitle(head.title))}</h3>`); titles = copies(head.title); flat = true; }
+    if (words[i] === PARA_BREAK) { flush(i); hang(i); }
+    else if (from < 0) { hang(i); from = i; }
   }
-  flush(s.end); emitPlates(s.end - 1);
+  flush(s.end); hang(s.end - 1);
   if (s.last) out.push(`<p class="finis"><i class="end"></i>${drawingHTML(DRAWINGS[1])}</p>`);
   const html = out.join(''), tail = html.lastIndexOf('</');
   if (s.last) return html;
@@ -4186,22 +4323,23 @@ const makePager = (root, on) => {
   const flowAt = i => {
     if (!B.sections[i]) return null;
     let f = flows.get(i);
-    if (!f) { f = {i, el: add('flow', track)}; f.el.innerHTML = sectionHTML(B.words, B.sections[i], B); f.spans = f.el.querySelectorAll('[data-word-idx]'); flows.set(i, f); if (B.marks.length) paintMarks(f.el, B.marks); if (found) paintFound(f.el, found); }
+    if (!f) { f = {i, el: add('flow', track)}; f.el.innerHTML = sectionHTML(B.words, B.sections[i], B); f.spans = f.el.querySelectorAll('[data-word-idx], .inline-plate'); flows.set(i, f); if (B.marks.length) paintMarks(f.el, B.marks); if (found) paintFound(f.el, found); }
     if (f.key !== L.key) { f.el.style.display = ''; f.cols = measure(f.el); f.key = L.key; }
     return f;
   };
   const colOf = (f, span) => Math.floor(((span.getClientRects()[0] || span.getBoundingClientRect()).left - f.el.getBoundingClientRect().left + L.gap / 2) / L.P);
   const search = (n, test) => { let lo = 0, hi = n; while (lo < hi) { const mid = (lo + hi) >> 1; if (test(mid)) hi = mid; else lo = mid + 1; } return lo; };
   const turnsOf = f => Math.ceil(f.cols / L.V) * L.V;
+  const spotOf = el => +(el.dataset.wordIdx ?? el.dataset.start);
   const wordAt = (f, col) => {
     if (col <= 0) return B.sections[f.i].start;
     const k = search(f.spans.length, i => colOf(f, f.spans[i]) >= col), span = f.spans[Math.min(k, f.spans.length - 1)];
-    return span ? +span.dataset.wordIdx : B.sections[f.i].start;
+    return span ? spotOf(span) : B.sections[f.i].start;
   };
   const locate = w => {
     const sec = sectionAt(B.sections, w), f = flowAt(sec);
     if (w <= B.sections[sec].start || !f.spans.length) return {sec, col: 0};
-    const k = search(f.spans.length, i => +f.spans[i].dataset.wordIdx >= w), span = f.spans[Math.min(k, f.spans.length - 1)];
+    const k = search(f.spans.length, i => spotOf(f.spans[i]) >= w), span = f.spans[Math.min(k, f.spans.length - 1)];
     return {sec, col: Math.max(0, Math.floor(colOf(f, span) / L.V) * L.V)};
   };
   const place = () => {
@@ -4430,7 +4568,7 @@ const useBookText = ({book, theme, font, size, align, lang}) => {
   const [fonts, setFonts] = useState(0);
   useEffect(() => { const again = () => setFonts(n => n + 1); document.fonts?.addEventListener?.('loadingdone', again); return () => document.fonts?.removeEventListener?.('loadingdone', again); }, []);
   const light = isLightColor(theme.bg), page = light ? blendColors(theme.bg, '#ffffff', 0.42) : blendColors(theme.bg, theme.ink, 0.045);
-  const style = {'--page': page, '--edge': light ? blendColors(theme.bg, theme.ink, 0.22) : blendColors(theme.bg, '#000000', 0.45), '--leaf': light ? blendColors(theme.bg, theme.ink, 0.16) : blendColors(theme.bg, '#000000', 0.3), '--mark': `${theme.pivot}38`, '--picked': `${theme.pivot}66`, '--font-display': font.display};
+  const style = {'--page': page, '--edge': light ? blendColors(theme.bg, theme.ink, 0.22) : blendColors(theme.bg, '#000000', 0.45), '--leaf': light ? blendColors(theme.bg, theme.ink, 0.16) : blendColors(theme.bg, '#000000', 0.3), '--mark': `${theme.pivot}38`, '--picked': `${theme.pivot}66`, '--font-display': font.display, '--mat': light ? 'transparent' : '#f6f1e6', '--pic-h': `calc(var(--text-h) * ${KNOBS.pictureTall})`};
   const text = T => { const hyphens = align === 'justify' && hyphenates(lang); return {'--t': T + 'px', '--size': size + 'px', '--line': Math.round(size * KNOBS.lineHeight) + 'px', '--align': align === 'justify' && !hyphens && T < size * 30 ? 'left' : align, '--hyphens': hyphens ? 'auto' : 'manual'}; };
   return {look, sections, ownLetters, fonts, style, text};
 };
@@ -4445,7 +4583,7 @@ const useBeam = ({L, room, lit, sky, theme}) => useMemo(() => {
     color: {lamp: blendColors(theme.pivot, '#ffd45e', 0.72), stars: '#d6d2c4', clouds: '#fff4d6', campfire: '#f7a238'}[sky] || '#ffd45e', strength: KNOBS.pageLight * (dark ? 0.55 : sky === 'clouds' ? 1.8 : 1)});
 }, [L, room, lit, sky, theme.pivot, theme.bg]);
 const BookPages = props => {
-  const {book, at, theme, sky, font, size, align, lang, turnStyle, numbers, two, marks, picked, found, quiet, room, lit, onLight, disc, pixelLamp, arrows, api, onTurn, onTap, onHold, onWhere, onFits, showPlates} = props;
+  const {book, at, theme, sky, font, size, align, lang, turnStyle, numbers, two, marks, picked, found, quiet, room, lit, onLight, disc, pixelLamp, arrows, api, onTurn, onTap, onHold, onWhere, onFits, pictures} = props;
   const box = useRef(null), root = useRef(null), pager = useRef(null), touch = useRef(null), live = useRef(props); live.current = props;
   const screen = useRoomSize(box), {look, sections, ownLetters, fonts, style, text} = useBookText({book, theme, font, size, align, lang});
   const L = useMemo(() => screen.w ? pageLayout({...screen, size, arrows, two, room}) : null, [screen, size, arrows, two, room]);
@@ -4456,10 +4594,10 @@ const BookPages = props => {
     if (api) api.current = pager.current;
     return () => { pager.current.stop(); if (api) api.current = null; };
   }, []);
-  useLayoutEffect(() => { pager.current.setBook({words: book.words, chapters: book.chapters || [], title: book.title.split(/[;:]/)[0], sections, look, ownLetters, marks, plates: book.plates || [], showPlates}); }, [sections, look, ownLetters, book.plates, showPlates]);
+  useLayoutEffect(() => { pager.current.setBook({words: book.words, chapters: book.chapters || [], title: book.title.split(/[;:]/)[0], sections, look, ownLetters, marks, pictures}); }, [sections, look, ownLetters, pictures]);
   useLayoutEffect(() => { pager.current.setStyle(turnStyle, numbers); }, [turnStyle, numbers]);
   useLayoutEffect(() => { if (L) { pager.current.setLayout(L, key); onFits(L.fits); } }, [key]);
-  useLayoutEffect(() => { if (L) pager.current.show(at); }, [at, key, sections, look, ownLetters, showPlates]);
+  useLayoutEffect(() => { if (L) pager.current.show(at); }, [at, key, sections, look, ownLetters, pictures]);
   useLayoutEffect(() => { pager.current.setMarks(marks); }, [marks]);
   useLayoutEffect(() => { pager.current.setPicked(picked); }, [picked]);
   useLayoutEffect(() => { pager.current.setFound(found); }, [found]);
@@ -4500,7 +4638,7 @@ const BookPages = props => {
     h('div', {ref: root, className: 'book', style: L ? {left: L.left, top: L.top, width: L.P * L.V, height: L.PH} : undefined}));
 };
 // The same text without pages.
-const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picked, found, quiet, room, lit, onLight, disc, pixelLamp, onTurn, onTap, onHold, onScrollWay, showPlates}) => {
+const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picked, found, quiet, room, lit, onLight, disc, pixelLamp, onTurn, onTap, onHold, onScrollWay, pictures}) => {
   const box = useRef(null), body = useRef(null), own = useRef(-1), mute = useRef(-1), hold = useRef(null), seen = useRef(0), frame = useRef(0), busy = useRef(0);
   const screen = useRoomSize(box), {look, sections, ownLetters, fonts, style, text} = useBookText({book, theme, font, size, align, lang});
   const L = useMemo(() => screen.w ? pageLayout({...screen, size, two: false, room}) : null, [screen, size, room]);
@@ -4510,7 +4648,7 @@ const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picke
   const fill = i => {
     const part = body.current.children[i]; if (!part || part.firstChild) return false;
     const el = box.current, above = part.getBoundingClientRect().top < el.getBoundingClientRect().top + 1 && i < sectionAt(sections, own.current), tall = el.scrollHeight, y = el.scrollTop;
-    part.innerHTML = sectionHTML(book.words, sections[i], {look, ownLetters, plates: book.plates || [], showPlates}); part.className = '';
+    part.innerHTML = sectionHTML(book.words, sections[i], {look, ownLetters, pictures}); part.className = '';
     part.querySelectorAll('.inline-plate').forEach(el => {
       if (!('IntersectionObserver' in window)) { el.classList.add('plate-seen'); return; }
       const io = new IntersectionObserver(hits => hits.forEach(hit => { if (hit.isIntersecting) { el.classList.add('plate-seen'); io.disconnect(); } }), {root: box.current, rootMargin: '12% 0px', threshold: 0.08});
@@ -4521,7 +4659,7 @@ const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picke
     if (above) { el.scrollTop = y + el.scrollHeight - tall; mute.current = seen.current = el.scrollTop; }
     return true;
   };
-  const filled = useMemo(() => ({}), [sections, look, ownLetters, book.plates, showPlates]);
+  const filled = useMemo(() => ({}), [sections, look, ownLetters, pictures]);
   useLayoutEffect(() => {
     body.current.replaceChildren(...sections.map(() => { const s = document.createElement('section'); s.className = 'empty'; return s; }));
     let timer; const more = () => {
@@ -4558,12 +4696,87 @@ const BookScroll = ({book, at, theme, sky, font, size, align, lang, marks, picke
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const s = sections[sectionAt(sections, at)], place = s ? Math.min(1, (at - s.start) / Math.max(1, s.end - s.start)) : 0;
   const clear = () => { if (hold.current) { hold.current.over = true; hold.current.down = false; clearTimeout(hold.current.timer); } };
-  return h('div', {className: 'pages scrolling', lang: lang || undefined, 'data-coach': 'reader-flow-text', style: {...style, ...vars, '--gap': '0px', '--text-h': '64vh', '--beam': beam, '--w': (L?.w || 0) + 'px', '--h': (L?.h || 0) + 'px'}},
+  return h('div', {className: 'pages scrolling', lang: lang || undefined, 'data-coach': 'reader-flow-text', style: {...style, ...vars, '--gap': '0px', '--text-h': '64vh', '--pic-h': 'min(72dvh, 760px)', '--beam': beam, '--w': (L?.w || 0) + 'px', '--h': (L?.h || 0) + 'px'}},
     h('main', {ref: box, className: 'no-scrollbar', onScroll: scrolled,
       onPointerDown: e => { const {clientX: x, clientY: y} = e; const mine = hold.current = {x, y, down: true, timer: afterHold(() => { if (!mine.over) mine.held = onHold(x, y); })}; }, onPointerMove: e => { if (hold.current && Math.abs(e.clientX - hold.current.x) + Math.abs(e.clientY - hold.current.y) > 9) clear(); }, onPointerUp: clear, onPointerCancel: clear,
       onClick: e => { if (hold.current?.held) { hold.current.held = false; return; } onTap(e, null); }, onContextMenu: e => e.preventDefault()},
       h('div', {ref: body, className: 'flow long'})),
     L && room && h(PageRoom, {sky, theme, L: R, disc, lit, onLight, pixelLamp, quiet, place, catSize: L.framed ? 3 : 2}));
+};
+
+// One picture on your shelf, under your light. Speed reading stops here, and a tap on a picture in the book comes here too.
+//   main      the filled button: {text, go}
+//   onList    opens all the pictures of this book, onClose goes away without doing anything
+const PictureCard = ({pic, sky, theme, who, disc, pixelLamp, lit, onLight, main, onList, onClose}) => {
+  const box = useRef(null), go = useRef(null), says = useRef(null), screen = useRoomSize(box), [near, setNear] = useState(false), [saysH, setSaysH] = useState(0);
+  const L = useMemo(() => screen.w ? {...pageLayout({...screen, size: 18, arrows: false, two: false, room: true}), V: 1, left: 0, P: screen.w, ground: screen.safe.bottom + (screen.w >= 700 && screen.h >= 560 ? 104 : 80)} : null, [screen]);
+  const beam = useBeam({L, room: true, lit, sky, theme});
+  // As big as it fits: between the light and the shelf, or next to the buttons on a phone held sideways. Small ones aren't blown up into mush.
+  const flat = !!L?.flat, top = !L ? 0 : flat ? 12 + screen.safe.top : (L.framed ? 78 : 62 + screen.safe.top) + (KNOBS.pictureCat ? 44 : 10), edge = 10;
+  const roomW = L ? Math.min(flat ? L.w - 230 : L.w - 40, 900) - edge * 2 : 0, roomH = L ? L.h - top - (flat ? 12 + screen.safe.bottom : L.ground + 20) - edge * 2 - (flat ? 0 : saysH) : 0;
+  const most = pic.drawn ? 900 : Math.max(pic.w, Math.min(pic.w * 2, 420)), w = Math.max(40, Math.round(Math.min(roomW, most, roomH * pic.r))), h1 = Math.round(w / pic.r);
+  useLayoutEffect(() => { setSaysH(says.current?.offsetHeight || 0); }, [pic, L, w]);
+  useEffect(() => { go.current?.focus({preventScroll: true}); }, [pic]);
+  const live = useRef({}); live.current = {near, main, onClose};
+  useEffect(() => {
+    const key = e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Tab') { const all = [...box.current.querySelectorAll('button:not(:disabled)')], at = all.indexOf(document.activeElement); e.preventDefault(); all[(at + (e.shiftKey ? -1 : 1) + all.length) % all.length]?.focus(); return; }
+      const {near, main, onClose} = live.current, on = document.activeElement?.closest?.('.picture-card button');
+      if (e.key === 'Escape') { e.preventDefault(); if (near) setNear(false); else onClose(); }
+      else if ((e.code === 'Space' || e.key === 'Enter') && !(on && on !== go.current)) { e.preventDefault(); if (!e.repeat) { if (near) setNear(false); else main.go(); } }
+      else if (!/^Arrow|^Page|^Bracket/.test(e.code)) return;
+      e.stopPropagation();
+    };
+    window.addEventListener('keydown', key, true); return () => window.removeEventListener('keydown', key, true);
+  }, []);
+  const words = pic.words && !(pic.told && pic.words.length > 90) && h('figcaption', {ref: flat ? undefined : says}, pic.words);
+  const buttons = h('div', {className: 'picture-buttons'},
+    onList ? h('button', {type: 'button', className: 'round', 'aria-label': 'All pictures', onClick: onList}, h(PixelIcon, {name: 'picture'})) : h('button', {type: 'button', className: 'round', 'aria-label': 'Close', onClick: onClose}, h(PixelIcon, {name: 'close', size: 33})),
+    h('button', {ref: go, type: 'button', className: 'main-button', onClick: main.go}, main.text),
+    h('button', {type: 'button', className: 'round', 'aria-label': 'Look closer', onClick: () => setNear(true)}, h(PixelIcon, {name: 'find'})));
+  return h('div', {ref: box, className: 'picture-card' + (flat ? ' flat' : ''), role: 'dialog', 'aria-modal': true, 'aria-label': pic.name, onClick: e => { e.stopPropagation(); if (!e.target.closest('button, figure')) main.go(); }, style: L ? {backgroundImage: beam, backgroundSize: `${L.w}px ${L.h}px`} : undefined},
+    L && h(PageRoom, {sky, theme, L, disc, lit, onLight, pixelLamp, quiet: false, place: 1, catSize: 2}),
+    L && h('figure', {key: pic.n, className: 'picture-frame' + (pic.clear ? ' clear' : ''), style: flat ? {left: (L.w - 232 - w) / 2 - edge, top: '50%', width: w + edge * 2, marginTop: -(h1 / 2 + edge)} : {left: '50%', bottom: L.ground + 19, width: Math.max(w, words ? Math.min(240, roomW) : 0) + edge * 2, marginLeft: -(Math.max(w, words ? Math.min(240, roomW) : 0) / 2 + edge)}},
+      KNOBS.pictureCat && !flat && h('span', {className: 'picture-cat'}, h(ShelfCat, {who, theme, awake: true, size: 2})),
+      h('button', {type: 'button', 'aria-label': 'Look closer', onClick: () => setNear(true)}, h('img', {src: pictureURL(pic), alt: pic.name, draggable: false, style: {width: w, height: h1}})), !flat && words),
+    L && (flat ? h('div', {className: 'picture-side'}, words, buttons) : buttons),
+    near && h(PictureZoom, {pic, onClose: () => setNear(false)}));
+};
+// The whole screen for one picture. Drag to look around, pinch or scroll to zoom, tap to go in and out.
+const PictureZoom = ({pic, onClose}) => {
+  const box = useRef(null), img = useRef(null), view = useRef({s: 1, x: 0, y: 0}), hands = useRef(new Map()), start = useRef(null), fit = useRef({w: 1, h: 1});
+  const put = (v, soft) => {
+    const B = box.current.getBoundingClientRect(), s = Math.max(1, Math.min(KNOBS.pictureZoom * Math.max(1, B.width / fit.current.w, B.height / fit.current.h), v.s)), spare = (size, room) => Math.max(0, (size * s - room) / 2);
+    const mx = spare(fit.current.w, B.width), my = spare(fit.current.h, B.height);
+    view.current = {s, x: Math.max(-mx, Math.min(mx, v.x)), y: Math.max(-my, Math.min(my, v.y))};
+    img.current.style.transition = soft ? 'transform .35s var(--glide)' : 'none'; img.current.style.transform = `translate(${view.current.x}px,${view.current.y}px) scale(${view.current.s})`;
+  };
+  const size = () => { const B = box.current.getBoundingClientRect(), w = Math.min(B.width, B.height * pic.r); fit.current = {w, h: w / pic.r}; Object.assign(img.current.style, {width: w + 'px', height: w / pic.r + 'px', marginLeft: -w / 2 + 'px', marginTop: -w / pic.r / 2 + 'px'}); return B; };
+  const near = () => { const B = box.current.getBoundingClientRect(); return Math.max(1.6, Math.min(KNOBS.pictureZoom, Math.max(B.width / fit.current.w, B.height / fit.current.h))); };
+  // Zooms while the spot under your finger stays where it is.
+  const zoomAt = (s, px, py, soft) => { const B = box.current.getBoundingClientRect(), v = view.current, cx = px - B.left - B.width / 2, cy = py - B.top - B.height / 2, k = s / v.s; put({s, x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k}, soft); };
+  useLayoutEffect(() => {
+    size(); put({s: 1, x: 0, y: 0}); const again = () => { size(); put(view.current); };
+    const t = setTimeout(() => put({s: near(), x: 0, y: 0}, !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), 60);
+    const wheel = e => { e.preventDefault(); zoomAt(view.current.s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), e.clientX, e.clientY); };
+    window.addEventListener('resize', again); box.current.addEventListener('wheel', wheel, {passive: false});
+    return () => { clearTimeout(t); window.removeEventListener('resize', again); };
+  }, []);
+  const grip = () => { const p = [...hands.current.values()], x = p.reduce((a, b) => a + b.x, 0) / p.length, y = p.reduce((a, b) => a + b.y, 0) / p.length; return {x, y, d: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0}; };
+  const hold = moved => { start.current = {...grip(), v: {...view.current}, moved}; };
+  return h('div', {ref: box, className: 'picture-zoom', onContextMenu: e => e.preventDefault(), onClick: e => e.stopPropagation(),
+    onPointerDown: e => { if (e.target.closest('button')) return; e.currentTarget.setPointerCapture(e.pointerId); hands.current.set(e.pointerId, {x: e.clientX, y: e.clientY}); hold(hands.current.size > 1); },
+    onPointerMove: e => {
+      if (!hands.current.has(e.pointerId)) return; hands.current.set(e.pointerId, {x: e.clientX, y: e.clientY});
+      const s = start.current, g = grip(); if (Math.abs(g.x - s.x) + Math.abs(g.y - s.y) > 8) s.moved = true; if (!s.moved) return;
+      const B = box.current.getBoundingClientRect(), k = s.d && g.d ? g.d / s.d : 1, cx = s.x - B.left - B.width / 2, cy = s.y - B.top - B.height / 2;
+      put({s: s.v.s * k, x: cx - (cx - s.v.x) * k + g.x - s.x, y: cy - (cy - s.v.y) * k + g.y - s.y});
+    },
+    onPointerUp: e => { const s = start.current; if (!hands.current.delete(e.pointerId)) return; if (hands.current.size) { hold(true); return; } if (!s.moved) { if (view.current.s > 1.05) put({s: 1, x: 0, y: 0}, true); else zoomAt(near(), e.clientX, e.clientY, true); } },
+    onPointerCancel: e => { hands.current.delete(e.pointerId); if (hands.current.size) hold(true); }},
+    h('img', {ref: img, className: pic.clear ? 'clear' : '', src: pictureURL(pic), alt: pic.name, draggable: false}),
+    h('button', {type: 'button', className: 'round', 'aria-label': 'Close', onClick: onClose}, h(PixelIcon, {name: 'close', size: 33})));
 };
 
 function App({hello = ''}) {
@@ -4722,7 +4935,11 @@ function App({hello = ''}) {
   const [hideMoonSun, setHideMoonSun] = useState(initialSettings.hideMoonSun ?? false);
   const [pauseAtChapters, setPauseAtChapters] = useState(initialSettings.pauseAtChapters ?? false);
   const [showPlates, setShowPlates] = useState(initialSettings.showPlates ?? true);
-  const [plateCard, setPlateCard] = useState(null); // {plate, n, resume} illustration plate overlay
+  // The picture you are looking at: {list, k, from}. `from` is where you came from: 'speed' reading, a 'page', or the 'list' in Contents.
+  const [plateCard, setPlateCard] = useState(null), pictureSeen = useRef(-1), justDone = useRef(false);      // pictureSeen: the word whose picture speed reading has just shown you
+  const everyPicture = useMemo(() => picturesOf(activeBook), [activeBook?.plates]), pictures = showPlates ? everyPicture : NO_PICTURES;
+  useEffect(() => { setPlateCard(null); pictureSeen.current = -1; justDone.current = false; }, [activeBook?.id]);
+  useEffect(() => () => letGoOfPictures(everyPicture), [everyPicture]);
   const [chunkSize, setChunkSize] = useState(initialSettings.chunkSize ?? 1);
   const [orpMarkerStyle, setOrpMarkerStyle] = useState(initialSettings.orpMarkerStyle ?? 'highlight');
   // How progress shows in the RSVP footer: a raw percentage, or an estimated "page" number
@@ -5010,8 +5227,8 @@ function App({hello = ''}) {
 
   useEffect(() => {
     setIsLoadingBooks(true);
-    idbGetAllBooks().then(async stored => {
-      let loaded = stored;
+    idbGetAllBooks().then(async all => {
+      const stored = await joinDoubles(all); let loaded = stored;
       if (isWebPreview() && !samplesWereOffered()) {
         // Never insert books into an existing personal library automatically.
         if (stored.length === 0) {
@@ -5042,12 +5259,15 @@ function App({hello = ''}) {
     setBooks(prev => [...samples.filter(b => !prev.some(p => p.id === b.id || sampleBookKey(p) === sampleBookKey(b))), ...prev]);
     setIsLoadingBooks(false);
     setShowStatsPanel(false);
+    saySamples(samples.length);
   };
+  const saySamples = n => setToast(n ? `Added ${n} ${n === 1 ? 'book' : 'books'}.` : 'They are all on your shelf already.');
 
   // Starter shelf: 11 more free classics, loaded on demand so first paint stays light.
   // Frankenstein (already a sample) completes the 12-book starter shelf.
   // Standard Ebooks editions are CC0; Carmilla and The Yellow Wallpaper retain
   // their Project Gutenberg notices in the text.
+  const STARTER_TITLES = ['The Time Machine', 'The War of the Worlds', 'The Island of Doctor Moreau', 'The Strange Case of Dr. Jekyll and Mr. Hyde', 'The Picture of Dorian Gray', 'The Turn of the Screw', 'The Great Gatsby', 'Anne of Green Gables', 'The Wind in the Willows', 'Carmilla', 'The Yellow Wallpaper'];
   const loadStarterBooks = () => new Promise((resolve, reject) => {
     if (window.STARTER_BOOKS) return resolve(window.STARTER_BOOKS);
     const script = document.createElement('script');
@@ -5067,7 +5287,8 @@ function App({hello = ''}) {
         markSamplesOffered();
       } catch (err) { console.error('Starter shelf available for this session only:', err); }
       setBooks(prev => [...samples.filter(b => !prev.some(p => p.id === b.id || sampleBookKey(p) === sampleBookKey(b))), ...prev]);
-    } catch (err) { console.error('Starter shelf failed to load:', err); }
+      saySamples(samples.length);
+    } catch (err) { console.error('Starter shelf failed to load:', err); setToast("The starter shelf couldn't load. Check your connection and try again."); }
     setIsLoadingBooks(false);
     setShowStatsPanel(false);
   };
@@ -5181,8 +5402,14 @@ function App({hello = ''}) {
     };
   }, [activeBook, readMode]);
 
+  const wordAfter = i => { const w = activeBook.words; while (i < w.length - 1 && w[i] === PARA_BREAK) i++; return i; };
   useEffect(() => {
     let timeout;
+    if (isPlaying && readMode === 'rsvp' && activeBook && pictures.length) {      // is there a picture in front of this word?
+      const at = wordAfter(wordIndex), list = pictures.filter(p => p.at === at && !p.small && !p.end);
+      if (list.length && pictureSeen.current !== at) { pictureSeen.current = at; setIsPlaying(false); setPlateCard({list, k: 0, from: 'speed'}); triggerHaptic('medium'); return; }
+      if (pictureSeen.current !== at) pictureSeen.current = -1;
+    }
     if (isPlaying && readMode === 'rsvp' && activeBook && wordIndex < activeBook.words.length - 1) {
       const baseMs = 60000 / wpm;
       const {chunk, nextIndex} = getRsvpChunk(activeBook.words, wordIndex, chunkSize);
@@ -5192,7 +5419,7 @@ function App({hello = ''}) {
         setWordIndex(prev => {
           const {nextIndex: next} = getRsvpChunk(activeBook.words, prev, chunkSize);
           if (next >= activeBook.words.length - 1) {
-            setIsPlaying(false);
+            setIsPlaying(false); justDone.current = true;
             return activeBook.words.length - 1;
           }
           const crossedChapter = activeBook.chapters?.some(c => c.index > prev && c.index <= next);
@@ -5200,21 +5427,19 @@ function App({hello = ''}) {
             if (pauseAtChapters) setIsPlaying(false);
             triggerHaptic('heavy');
           }
-          if (showPlates && activeBook.plates?.length) {
-            const plateAt = activeBook.plates.findIndex(pl => pl.index > prev && pl.index <= next);
-            if (plateAt >= 0) {
-              setIsPlaying(false);
-              setPlateCard({plate: activeBook.plates[plateAt], n: plateAt, resume: true});
-              triggerHaptic('medium');
-              return activeBook.plates[plateAt].index;
-            }
-          }
+          const stop = pictures.find(p => !p.small && p.at > prev && p.at < next); if (stop) return stop.at;      // never jump over one
           return next;
         });
       }, delay);
     }
     return () => clearTimeout(timeout);
-  }, [isPlaying, wpm, activeBook, wordIndex, readMode, pauseAtChapters, showPlates, chunkSize]);
+  }, [isPlaying, wpm, activeBook, wordIndex, readMode, pauseAtChapters, pictures, chunkSize]);
+  // A picture after the very last word comes up once you have read that word.
+  useEffect(() => {
+    if (!justDone.current || isPlaying || !activeBook || wordIndex < activeBook.words.length - 1) return;
+    justDone.current = false; const list = pictures.filter(p => p.end && !p.small); if (!list.length || readMode !== 'rsvp') return;
+    const t = setTimeout(() => setPlateCard({list, k: 0, from: 'page'}), 1100); return () => clearTimeout(t);
+  }, [isPlaying, wordIndex]);
   const extractCoverBlob = async book => {
     try {
       const coverPath = await book.loaded.cover;
@@ -5231,25 +5456,9 @@ function App({hello = ''}) {
     r.onerror = reject;
     r.readAsDataURL(blob);
   });
-  const plateDataUrl = async blob => {
-    if (!blob || !/^image\//.test(blob.type || '')) return null;
-    try {
-      if (blob.size > 320000 && typeof createImageBitmap === 'function') {
-        const bmp = await createImageBitmap(blob);
-        const scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
-        if (scale < 1 || blob.size > 900000) {
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, Math.round(bmp.width * scale));
-          canvas.height = Math.max(1, Math.round(bmp.height * scale));
-          canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
-          const out = canvas.toDataURL('image/jpeg', 0.82);
-          if (out.length < 1400000) return out;
-        }
-      }
-    } catch (e) { /* fall through to the original image */ }
-    const url = await blobToDataUrl(blob).catch(() => null);
-    return url && url.length < 1400000 ? url : null;
-  };
+  // The shelf as it is right now. Books added one after another each need to see the one before.
+  const shelfNow = useRef(books); shelfNow.current = books;
+  const changeShelf = change => { shelfNow.current = change(shelfNow.current); setBooks(change); };
   const parseEpubFile = file => new Promise(resolve => {
     const reader = new FileReader();
     reader.onload = async event => {
@@ -5266,7 +5475,7 @@ function App({hello = ''}) {
         let extractedChapters = [];
         const extractedPlates = [];
         let platesBytes = 0;
-        const coverName = await book.loaded.cover.then(p => p ? decodeURIComponent(String(p).split('/').pop()).toLowerCase() : '').catch(() => '');
+        const coverName = await book.loaded.cover.then(p => p ? safeDecode(String(p).split('/').pop()).toLowerCase() : '').catch(() => '');
         let globalWordCount = 0;
         const spine = book.spine;
         const nav = await book.loaded.navigation;
@@ -5305,66 +5514,10 @@ function App({hello = ''}) {
               for (const block of blocks) {
                 const tag = (block.localName || '').toLowerCase();
                 if (tag === 'img' || tag === 'image') {
-                  const rawSrc = block.getAttribute('src') || block.getAttribute('href') || block.getAttributeNS?.('http://www.w3.org/1999/xlink', 'href') || '';
-                  const fileName = decodeURIComponent((rawSrc.split('#')[0].split('/').pop() || '')).toLowerCase();
-                  const wAttr = parseInt(block.getAttribute('width') || '', 10), hAttr = parseInt(block.getAttribute('height') || '', 10);
-                  if (!rawSrc || /spacer|blank|pixel|tracking/.test(fileName) || /^cover/.test(fileName) || /^logo\./.test(fileName) || (wAttr > 0 && wAttr < 40) || (hAttr > 0 && hAttr < 40)) continue;
-                  if (coverName && fileName === coverName) continue;
                   if (extractedPlates.length >= 160 || platesBytes > 12000000) continue;
-                  let blob = null;
-                  try {
-                    if (/^(blob:|data:)/.test(rawSrc)) blob = await (await fetch(rawSrc)).blob();
-                    else {
-                      // Resolve ../Images/... against the spine document's folder.
-                      // epub.js archive paths are absolute ("/OEBPS/Images/x.jpg"):
-                      // getBlob strips the first character, so a relative candidate
-                      // like "../Images/x.jpg" or "OEBPS/Text/../Images/x.jpg" never
-                      // matches a zip entry. Normalize first, then look the entry up
-                      // in the zip directly, with getBlob("/" + path) as fallback.
-                      const clean = decodeURIComponent(rawSrc.split('#')[0].split('?')[0]);
-                      const hrefPath = decodeURIComponent((item.href || '').split('#')[0]).replace(/^\//, '');
-                      const dirParts = hrefPath.split('/').slice(0, -1);
-                      const resolve = srcPath => {
-                        const parts = srcPath.startsWith('/') ? [] : [...dirParts];
-                        for (const seg of srcPath.split('/')) {
-                          if (!seg || seg === '.') continue;
-                          if (seg === '..') parts.pop(); else parts.push(seg);
-                        }
-                        return parts.join('/');
-                      };
-                      const resolved = resolve(clean);
-                      const candidates = [...new Set([resolved, resolve('/' + clean.replace(/^\.?\//, '')), clean.replace(/^\.?\//, '')])];
-                      const mime = {jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml'}[(fileName.split('.').pop() || '')] || 'image/jpeg';
-                      const zip = book.archive && book.archive.zip;
-                      for (const cand of candidates) {
-                        if (blob) break;
-                        try {
-                          const entry = zip && zip.file(cand);
-                          if (entry) blob = new Blob([await entry.async('uint8array')], {type: mime});
-                        } catch (e) { /* try next path */ }
-                      }
-                      if (!blob && zip && zip.files) {
-                        // Last resort: unique zip entry ending with the image filename.
-                        const hits = Object.keys(zip.files).filter(name => name.toLowerCase().endsWith('/' + fileName));
-                        if (hits.length === 1) {
-                          try { blob = new Blob([await zip.file(hits[0]).async('uint8array')], {type: mime}); } catch (e) { /* give up on this plate */ }
-                        }
-                      }
-                      if (!blob) {
-                        for (const cand of candidates) {
-                          try { blob = await book.archive.getBlob('/' + cand); if (blob) break; } catch (e) { /* try next path */ }
-                        }
-                      }
-                    }
-                  } catch (e) { blob = null; }
-                  const src = blob ? await plateDataUrl(blob) : null;
-                  // The same ornament/signature may legitimately recur at several
-                  // positions; only drop an exact repeat at the same word index.
-                  if (!src || extractedPlates.some(pl => pl.src === src && pl.index === baseIndex + cleanWords.length)) continue;
-                  const fig = block.closest?.('figure');
-                  const caption = ((fig?.querySelector?.('figcaption')?.textContent || '') || block.getAttribute('alt') || block.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 500);
-                  extractedPlates.push({index: baseIndex + cleanWords.length, src, caption});
-                  platesBytes += src.length;
+                  const pic = await takePicture(block, {page: item.href, archive: book.archive, coverName, coverSize: coverBlob?.size, side: platesBytes > 6000000 ? 900 : 1200}).catch(() => null), index = baseIndex + cleanWords.length;
+                  if (!pic || extractedPlates.some(pl => pl.index === index && pl.src === pic.src)) continue;
+                  extractedPlates.push({index, ...pic}); platesBytes += pic.src.length;
                   continue;
                 }
                 const t = (block.textContent || '').trim();
@@ -5400,26 +5553,19 @@ function App({hello = ''}) {
         // scrubbing backward still reach everything before it.
         const startIndex = extractedChapters.length > 0 ? extractedChapters[0].index : 0;
         const localBook = {id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, fileType: 'epub', originalName: file.name, progress: startIndex, cover: coverDataUrl, createdAt: Date.now(), title, author, words: extractedWords, chapters: extractedChapters, ...(extractedPlates.length ? {plates: extractedPlates.map(pl => ({...pl, index: Math.min(pl.index, Math.max(0, extractedWords.length - 1))}))} : {})};
-        let wasDuplicate = false, mergedBook = null;
-        setBooks(prev => {
-          const dup = prev.find(b => b.title.trim().toLowerCase() === title.trim().toLowerCase() && (b.author || '').trim().toLowerCase() === (author || '').trim().toLowerCase());
-          if (dup) {
-            wasDuplicate = true;
-            if (localBook.plates?.length && localBook.plates.length > (dup.plates?.length || 0)) {
-              mergedBook = {...dup, plates: localBook.plates, cover: dup.cover || localBook.cover};
-              return prev.map(b => b.id === dup.id ? mergedBook : b);
-            }
-            return prev;
+        // Already on your shelf: it stays as it is, with your place and highlights. Only its pictures are added if it had none, or older ones.
+        const twin = shelfNow.current.filter(b => sampleBookKey(b) === sampleBookKey(localBook)).sort((a, b) => (lastOpenedMap[b.id] || 0) - (lastOpenedMap[a.id] || 0))[0];
+        if (twin) {
+          const plates = movePictures(localBook.plates || [], localBook.words, twin.words), had = twin.plates || [], better = plates.length > had.length || (plates.length > 0 && plates.length === had.length && plates.some((p, i) => p.src !== had[i].src));
+          if (better || !twin.plates) {      // an empty list means: looked, and there are none
+            const next = b => ({...b, plates: better ? plates : [], cover: b.cover || localBook.cover});
+            await shelfChange(twin.id, next); changeShelf(list => list.map(b => b.id === twin.id ? next(b) : b));
           }
-          return [localBook, ...prev];
-        });
-        if (wasDuplicate) {
-          if (mergedBook) await idbPutBook(mergedBook).catch(err => console.error('Could not save plates to device storage:', err));
-          resolve({ok: true, duplicate: !mergedBook, title, plates: mergedBook ? mergedBook.plates.length : (localBook.plates?.length || 0)});
-          return;
+          resolve({ok: true, duplicate: !better, pictured: better, bare: !plates.length, title, id: twin.id}); return;
         }
-        await idbPutBook(localBook).catch(err => console.error('Could not save book to device storage:', err));
-        resolve({ok: true, title, plates: localBook.plates?.length || 0});
+        let full = false; await idbPutBook(localBook).catch(err => { full = true; console.error('Could not save book to device storage:', err); });
+        changeShelf(list => [localBook, ...list]);
+        resolve({ok: true, title, full, id: localBook.id});
       } catch (error) {
         console.error("Error parsing epub:", error);
         resolve({ok: false, name: file.name});
@@ -5489,26 +5635,29 @@ function App({hello = ''}) {
       if (task) await task.destroy().catch(() => {});
     }
   };
+  const wantPictures = useRef(false);      // you tapped "Add pictures" on a book
   const handleFileUpload = async e => {
-    const files = Array.from(e.target.files || []);
+    const files = Array.from(e.target.files || []), asked = wantPictures.current; wantPictures.current = false;
     if (files.length === 0) return;
     setIsParsing(true);
-    const failed = [];
-    const duplicates = [];
-    let added = 0;
+    const failed = [], there = [], pictured = [], full = [], added = [];
     for (const file of files) {
       const result = /\.epub$/i.test(file.name) ? await parseEpubFile(file) : await parseDocumentFile(file);
       if (!result.ok) failed.push(result.name);
-      else if (result.duplicate) duplicates.push(result.title);
-      else added++;
+      else (result.pictured ? pictured : result.duplicate ? there : result.full ? full : added).push(result);
     }
     setIsParsing(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
-    const messages = [];
-    if (files.length > 1 && added > 0) messages.push(`Added ${added} ${added === 1 ? 'book' : 'books'}.`);
-    if (duplicates.length > 0) messages.push(duplicates.length === 1 ? `Already on your shelf, skipped: ${duplicates[0]}.` : `${duplicates.length} already on your shelf, skipped.`);
-    if (failed.length > 0) messages.push(failed.length === 1 ? `Couldn't read this file: ${failed[0]}.` : `Couldn't read ${failed.length} files.`);
-    if (messages.length > 0) setToast(messages.join(' '));
+    // A link from another page was waiting for this book.
+    const wanted = linkWants.current && [...added, ...pictured, ...there, ...full].map(r => shelfNow.current.find(b => b.id === r.id)).find(b => b && linkWants.current.fits(b));
+    if (wanted) { const mode = linkWants.current.mode; linkWants.current = null; openBook(wanted, mode); }
+    const say = [], name = r => r.title.split(/[;:]/)[0], tidy = text => text.replace(/[.\s]+$/, '') + '.';
+    if (files.length > 1 && added.length) say.push(`Added ${added.length} ${added.length === 1 ? 'book' : 'books'}.`);
+    if (pictured.length) say.push(pictured.length === 1 ? `Pictures added to ${tidy(name(pictured[0]))}` : `Pictures added to ${pictured.length} books.`);
+    if (there.length && !(wanted && files.length === 1)) say.push(asked && there.length === 1 && there[0].bare ? `No pictures in ${tidy(name(there[0]))}` : there.length === 1 ? `${name(there[0])} is already on your shelf.` : `${there.length} are already on your shelf.`);
+    if (failed.length) say.push(failed.length === 1 ? tidy(`Couldn't read ${failed[0]}`) : `Couldn't read ${failed.length} files.`);
+    if (full.length) say.push(`There's no room to save ${full.length === 1 ? name(full[0]) : full.length + ' books'} on this device, so ${full.length === 1 ? 'it' : 'they'} will be gone when you close Lamplight.`);
+    if (say.length) setToast(say.join(' '));
   };
   const rsvpTapRef = useRef({time: 0, side: null});
   const rsvpTapTimeoutRef = useRef(null);
@@ -5698,7 +5847,7 @@ function App({hello = ''}) {
   // Opens the matching book if it is in this device's Lamplight library (or a
   // bundled sample, which is added first). Books live in IndexedDB per device,
   // so a book only in Jellyfin still needs its EPUB imported here once.
-  const deepLinkHandled = useRef(false);
+  const deepLinkHandled = useRef(false), linkWants = useRef(null);
   useEffect(() => {
     if (deepLinkHandled.current || isLoadingBooks) return;
     let params;
@@ -5709,21 +5858,25 @@ function App({hello = ''}) {
     const wantedAuthor = params.get('author') || '';
     const mode = ['rsvp', 'normal'].includes(params.get('mode')) ? params.get('mode') : undefined;
     const norm = v => (v || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-    const matches = b => norm(b.title) === norm(wantedTitle) && (!wantedAuthor || norm(b.author) === norm(wantedAuthor) || norm(b.author).split(' ').pop() === norm(wantedAuthor).split(' ').pop());
+    const sameAuthor = b => !wantedAuthor || norm(b.author) === norm(wantedAuthor) || norm(b.author).split(' ').pop() === norm(wantedAuthor).split(' ').pop();
+    // The title as it is, or without what comes after ; : or a bracket, so "Frankenstein" finds "Frankenstein; or, the modern prometheus".
+    const short = t => norm((t || '').split(/[;:(]/)[0]), exact = b => norm(b.title) === norm(wantedTitle) && sameAuthor(b);
+    const near = b => sameAuthor(b) && !!short(wantedTitle) && (short(b.title) === short(wantedTitle) || short(b.title).startsWith(short(wantedTitle) + ' in prose'));
+    const pickFrom = list => list.find(exact) || list.find(near), matches = b => exact(b) || near(b);
     try { window.history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (_) {}
-    const found = books.find(matches);
+    const found = pickFrom(books);
     if (found) { openBook(found, mode); return; }
-    const bundled = (window.CURATED_BOOKS || []).find(matches);
-    if (bundled) {
-      const [added] = makeSampleBooks(books, [bundled]);
-      if (added) {
-        idbPutBook(added).catch(console.error);
-        setBooks(prev => prev.some(b => b.id === added.id) ? prev : [added, ...prev]);
-        openBook(added, mode);
-        return;
-      }
-    }
-    setToast(wantedTitle + " isn't in Lamplight on this device yet. Import its EPUB once and this link will open it here.");
+    const bring = bundled => {
+      const [added] = bundled ? makeSampleBooks(books, [bundled]) : []; if (!added) return false;
+      idbPutBook(added).catch(console.error);
+      setBooks(prev => prev.some(b => b.id === added.id) ? prev : [added, ...prev]);
+      openBook(added, mode); return true;
+    };
+    if (bring(pickFrom(window.CURATED_BOOKS || []))) return;
+    // Not here yet: as soon as you add its EPUB, it opens.
+    const ask = () => { linkWants.current = {fits: matches, mode}; setToast(`Add the EPUB of ${wantedTitle} once, and this link opens it here.`); };
+    if (STARTER_TITLES.some(title => matches({title, author: wantedAuthor}))) loadStarterBooks().then(list => { if (activeBookRef.current || !bring(pickFrom(list))) ask(); }).catch(ask);
+    else ask();
   }, [books, isLoadingBooks]);
   useEffect(() => {
     if (!activeBook) return;
@@ -5941,6 +6094,14 @@ function App({hello = ''}) {
     else if (peek?.quotes) visiting.current = activeBook.id;
     else if (visiting.current === activeBook.id) { const id = activeBook.id; visiting.current = null; setLastOpenedMap(prev => ({...prev, [id]: Date.now()})); }
   }, [activeBook?.id, peek]);
+  // A picture, opened from a page or from the list. Looking at one never moves your place. Going to its page keeps the way back.
+  const showPicture = (p, from) => { triggerHaptic('light'); setIsPlaying(false); setShowChapters(false); setPlateCard({list: [p], k: 0, from}); };
+  const goToPicture = p => {
+    const back = peek || {from: wordIndex, mode: readMode};
+    setPlateCard(null); jumpTo(p.index); setPeek({from: back.from, mode: back.mode, hits: [], n: 0, at: p.index, picture: true}); setReadMode('normal'); setPageControls(false);
+  };
+  const morePictures = () => { setPlateCard(null); setContentsTab('plates'); setShowChapters(true); };
+  const nextOrOn = () => { if (plateCard.k < plateCard.list.length - 1) { setPlateCard({...plateCard, k: plateCard.k + 1}); return; } const on = plateCard.from === 'speed' && readMode === 'rsvp'; setPlateCard(null); if (on) setIsPlaying(true); };
   const leavePeek = () => {
     if (peek.quotes) { triggerHaptic('light'); closeBook(); setQuotes(quotesKept.current.view || {}); return; }
     const {from, mode} = peek; triggerHaptic('light'); jumpTo(from); setReadMode(mode); setPageControls(true);
@@ -5952,7 +6113,7 @@ function App({hello = ''}) {
   useEffect(() => { if (peek && Math.abs(wordIndex - peek.at) > KNOBS.peekWords) setPeek(null); }, [wordIndex, peek]);
   useEffect(() => { if (!showChapters) setFindKeys(0); }, [showChapters]);
   // Tips come once a screen is calm: nothing open, nothing playing.
-  const tipStage = activeBook ? readMode : 'home', busyNow = showIntro || lightsOut || isLoadingBooks || isParsing || isPlaying || !!tips || !!opening || !!quotes || !!card || !!peek || !!wordSelection || !!activeSpineId || !!shelfEditor || !!tuner || !!toast || !!pendingDeleteId || showShelfControls || showStatsPanel || showBackup || showChapters || showThemePicker;
+  const tipStage = activeBook ? readMode : 'home', busyNow = showIntro || lightsOut || isLoadingBooks || isParsing || isPlaying || !!tips || !!opening || !!quotes || !!card || !!plateCard || !!peek || !!wordSelection || !!activeSpineId || !!shelfEditor || !!tuner || !!toast || !!pendingDeleteId || showShelfControls || showStatsPanel || showBackup || showChapters || showThemePicker;
   useEffect(() => {
     if (busyNow || triedTips.current.has(tipStage)) return;
     const list = tipsDue(tipStage); if (!list.length) return;
@@ -6099,7 +6260,9 @@ function App({hello = ''}) {
   const bookSheet = h(Sheet, {open: !activeBook && !!held, onClose: () => setActiveSpineId(null), title: 'Book'}, shown && h(React.Fragment, null,
     h('div', {className: 'book-card'}, h(BookFace, {book: shown}), h('div', {className: 'min-w-0'}, h('h3', null, shown.title), h('p', null, shown.author), h('p', null, `${percentOf(shown)}% read, ${(shown.fileType || 'epub').toUpperCase()}`))),
     h('div', {className: 'two'}, h('button', {type: 'button', className: 'main-button', onClick: () => openFrom(shown, 'rsvp')}, 'Speed read'), h('button', {type: 'button', className: 'main-button', onClick: () => openFrom(shown, 'normal')}, 'Read pages')),
-    h('div', {className: 'choices'}, h('button', {type: 'button', 'aria-label': 'Edit title', onClick: () => { setShelfEditor({id: shown.id, mode: 'title'}); setActiveSpineId(null); }}, 'Rename'), h('button', {type: 'button', 'aria-label': 'Edit cover', onClick: () => { setShelfEditor({id: shown.id, mode: 'cover'}); setActiveSpineId(null); }}, 'Change spine'), h('button', {type: 'button', 'aria-label': 'Delete book', onClick: () => { setPendingDeleteId(shown.id); setActiveSpineId(null); }}, 'Delete'))));
+    h('div', {className: 'choices'}, h('button', {type: 'button', 'aria-label': 'Edit title', onClick: () => { setShelfEditor({id: shown.id, mode: 'title'}); setActiveSpineId(null); }}, 'Rename'), h('button', {type: 'button', 'aria-label': 'Edit cover', onClick: () => { setShelfEditor({id: shown.id, mode: 'cover'}); setActiveSpineId(null); }}, 'Change spine'),
+      (shown.fileType || 'epub') === 'epub' && !shown.isSample && !shown.plates && (shown.createdAt || 0) < PICTURES_SINCE && h('button', {type: 'button', onClick: () => { wantPictures.current = true; setActiveSpineId(null); fileInputRef.current?.click(); }}, 'Add pictures'),
+      h('button', {type: 'button', 'aria-label': 'Delete book', onClick: () => { setPendingDeleteId(shown.id); setActiveSpineId(null); }}, 'Delete'))));
 
   // Reader: two buttons in the top corners, everything else within reach of your thumb.
   const words = activeBook?.words || [], total = Math.max(1, words.length - 1), at = wordIndex / total * 100;
@@ -6115,9 +6278,9 @@ function App({hello = ''}) {
   const quietNow = speedOn ? isPlaying : !pageControls;
   // A tap on a page: the edges turn it, the middle shows or hides the buttons, a highlight opens its little menu.
   const tapPage = (e, rect) => {
-    const plateEl = e.target.closest?.('[data-plate-idx]');
-    if (plateEl && activeBook?.plates?.[+plateEl.dataset.plateIdx]) { const n = +plateEl.dataset.plateIdx; triggerHaptic('light'); setPlateCard({plate: activeBook.plates[n], n, resume: false}); return; }
     if (wordSelection) { setWordSelection(null); return; }
+    const pic = e.target.closest?.('[data-plate-idx]'), which = pic && pictures.find(p => p.n === +pic.dataset.plateIdx);
+    if (which) { showPicture(which, 'page'); return; }
     const word = e.target.closest?.('[data-word-idx]'), mark = word && (activeBook.highlights || []).find(m => +word.dataset.wordIdx >= m.start && +word.dataset.wordIdx <= m.end);
     if (mark) { triggerHaptic('light'); setWordSelection({...mark, kept: true}); return; }
     const x = rect ? (e.clientX - rect.left) / rect.width : 0.5;
@@ -6125,6 +6288,7 @@ function App({hello = ''}) {
   };
   const switchMode = () => {
     setIsPlaying(false); setPageControls(true);
+    if (readMode === 'normal' && words[wordIndex] === PARA_BREAK) pictureSeen.current = wordAfter(wordIndex);      // you were just looking at it
     setReadMode(m => m === 'rsvp' ? 'normal' : 'rsvp');
   };
   const scrubWord = words[wordIndex] === PARA_BREAK ? words.slice(wordIndex).find(w => w !== PARA_BREAK) : words[wordIndex];
@@ -6156,7 +6320,8 @@ function App({hello = ''}) {
       h('button', {type: 'button', className: 'round letters', 'aria-label': 'Customize', 'data-coach': 'rsvp-customize', onClick: () => { setIsPlaying(false); setShowThemePicker(true); }}, 'Aa')),
     speedOn && h('div', {className: 'reader-fade hides' + (quietNow ? ' away' : ''), style: {zIndex: 9, bottom: 0, height: isSmallLandscape ? 170 : 340, background: `linear-gradient(to top, ${readerTheme.bg} 74%, ${readerTheme.bg}00)`}}),
     peek?.quotes && !speedOn && !wordSelection && !showChapters && h(QuoteBar, {flat: viewportHeight < 500, onBack: leavePeek, onStay: () => { setPeek(null); setPageControls(true); }}),
-    peek && !peek.quotes && !speedOn && !wordSelection && !showChapters && h(FoundBar, {n: peek.n, of: peek.hits.length, flat: viewportHeight < 500, onStep: d => openHit(peek.hits, peek.n + d), onList: () => openFind(), onBack: leavePeek, onStay: () => { setPeek(null); setPageControls(true); }}),
+    peek?.picture && !speedOn && !wordSelection && !showChapters && h(QuoteBar, {flat: viewportHeight < 500, name: 'Picture', text: 'Back to my page', onBack: leavePeek, onStay: () => { setPeek(null); setPageControls(true); }}),
+    peek && !peek.quotes && !peek.picture && !speedOn && !wordSelection && !showChapters && h(FoundBar, {n: peek.n, of: peek.hits.length, flat: viewportHeight < 500, onStep: d => openHit(peek.hits, peek.n + d), onList: () => openFind(), onBack: leavePeek, onStay: () => { setPeek(null); setPageControls(true); }}),
     h('div', {className: `controls hides down${speedOn ? '' : ' pages-card'}` + (quietNow || (peek && !speedOn) ? ' away' : ''), style: isSmallLandscape && speedOn ? {width: 'min(760px, 100%)'} : undefined, onClick: e => e.stopPropagation()},
       speedOn && h('div', {className: 'controls-in'}, progressLine, isSmallLandscape ? null : whereRow,
         (isSmallLandscape ? h('div', {className: 'wide-row'}, speedRow, transport) : h(React.Fragment, null, speedRow, transport)), timerRow),
@@ -6168,31 +6333,19 @@ function App({hello = ''}) {
   const cardSheet = h(Sheet, {open: !!card, onClose: () => setCard(null), title: 'Quote card', className: 'card-sheet'},
     shownCard && h(QuoteCard, {key: quoteId(shownCard.book, shownCard.mark) + '-' + shownCard.mark.end, ...shownCard, theme: readerTheme, sky: skyMode, letters: theme.display}));
   const marks = activeBook?.highlights || [];
+  const gallery = everyPicture.filter(p => !p.small), tab = contentsTab === 'plates' && !gallery.length ? 'chapters' : contentsTab;
   const contentsSheet = h(Sheet, {open: !!activeBook && showChapters, onClose: () => setShowChapters(false), title: activeBook ? activeBook.title.split(/[;:]/)[0] : 'Contents'}, activeBook && h(React.Fragment, null,
     h(FindInBook, {key: activeBook.id, book: activeBook, query, onQuery: setQuery, place: peek ? peek.from : wordIndex, now: peek?.hits[peek.n], wantsKeys: findKeys, who: catHere, theme: readerTheme, onPick: openHit,
-      tabs: h(Seg, {value: contentsTab, onChange: setContentsTab, options: [['chapters', 'Chapters'], ['marks', marks.length ? `Highlights (${marks.length})` : 'Highlights'], ...((activeBook.plates || []).length ? [['plates', `Plates (${activeBook.plates.length})`]] : [])]})},
-    contentsTab === 'plates' && (activeBook.plates || []).length ? h('div', {className: 'plate-gallery'}, activeBook.plates.map((pl, i) => h('button', {key: i, type: 'button', style: {animationDelay: Math.min(i, 10) * 45 + 'ms'}, onClick: () => { setShowChapters(false); jumpTo(pl.index); setPlateCard({plate: pl, n: i, resume: false}); }}, h('img', {src: pl.src, alt: pl.caption || 'Illustration ' + (i + 1)}), h('span', null, pl.caption || 'Illustration ' + (i + 1)))))
-      : contentsTab === 'chapters' ? h('div', {className: 'chapters', ref: el => { if (el && !el.dataset.ready) { el.dataset.ready = '1'; el.querySelector('.here')?.scrollIntoView({block: 'center'}); } }}, (activeBook.chapters || []).map((c, i) => h('button', {key: i, type: 'button', className: i === Math.max(0, currentChapterIdx) ? 'here' : '', onClick: () => jumpTo(c.index)}, h('span', null, niceTitle(c.title)), h('small', null, minutesText(((activeBook.chapters[i + 1]?.index ?? words.length) - c.index) / wpm)))))
+      tabs: h(Seg, {value: tab, onChange: setContentsTab, options: gallery.length ? [['chapters', 'Chapters'], ['marks', 'Highlights'], ['plates', 'Pictures']] : [['chapters', 'Chapters'], ['marks', marks.length ? `Highlights (${marks.length})` : 'Highlights']]})},
+    tab === 'plates' ? h('div', {className: 'plate-gallery', ref: el => { if (el && !el.dataset.ready) { el.dataset.ready = '1'; const at = gallery.findLastIndex(p => p.index <= wordIndex); if (at > 1) el.children[at].scrollIntoView({block: 'center'}); } }}, gallery.map(p => h('button', {key: p.n, type: 'button', className: p.clear ? 'clear' : '', 'aria-label': p.name, onClick: () => showPicture(p, 'list')}, h('i', null, h('img', {src: pictureURL(p), alt: '', loading: 'lazy', decoding: 'async', width: Math.round(p.w), height: Math.round(p.h), style: {width: p.r > 1.14 ? '100%' : 'auto', height: p.r > 1.14 ? 'auto' : 116}})), p.words && h('span', null, p.words))))
+      : tab === 'chapters' ? h('div', {className: 'chapters', ref: el => { if (el && !el.dataset.ready) { el.dataset.ready = '1'; el.querySelector('.here')?.scrollIntoView({block: 'center'}); } }}, (activeBook.chapters || []).map((c, i) => h('button', {key: i, type: 'button', className: i === Math.max(0, currentChapterIdx) ? 'here' : '', onClick: () => jumpTo(c.index)}, h('span', null, niceTitle(c.title)), h('small', null, minutesText(((activeBook.chapters[i + 1]?.index ?? words.length) - c.index) / wpm)))))
       : marks.length ? marks.map(m => h(MarkRow, {key: m.start, mark: m, text: joinWords(words.slice(m.start, Math.min(m.end + 1, m.start + 60))) + (m.end - m.start >= 60 ? '\u2026' : ''), open: openMark === m.start, onGo: () => { setReadMode('normal'); jumpTo(m.start); }, onOpen: () => setOpenMark(o => o === m.start ? null : m.start),
           onSave: (mark, what, leaving) => { saveNote(mark || null, what || undefined); if (leaving) setOpenMark(o => o === m.start ? null : o); }, onRemove: () => { setOpenMark(null); removeMark(m); }}))
         : h('p', {style: {color: 'var(--soft)', fontSize: 16, lineHeight: 1.5}}, 'Hold a word on a page to highlight it.'))));
-  const plateOverlay = activeBook && plateCard && h('div', {className: 'plate-overlay', role: 'dialog', 'aria-modal': true, 'aria-label': plateCard.plate.caption || 'Illustration', onClick: e => e.stopPropagation()},
-    h('div', {className: 'plate-focus'},
-      h('figure', {className: 'plate-card'},
-        h('div', {className: 'plate-scene', 'aria-hidden': true}, h(PixelIcon, {name: skyMode, size: 34})),
-        h('img', {src: plateCard.plate.src, alt: plateCard.plate.caption || 'Illustration ' + (plateCard.n + 1)}),
-        h('div', {className: 'plate-kicker'}, 'Illustration ' + (plateCard.n + 1) + ' of ' + (activeBook.plates || []).length),
-        plateCard.plate.caption && h('figcaption', null, plateCard.plate.caption),
-        h('div', {className: 'plate-from'}, h('b', null, (activeBook.title || '').split(/\s*;/)[0]), activeBook.author && !NO_AUTHOR.test(activeBook.author.trim()) && h('span', null, activeBook.author.trim())),
-        h('div', {className: 'plate-shelf'},
-          h('div', {className: 'plate-cat'}, h(ShelfCat, {who: catHere, theme: readerTheme, awake: true, size: 2})),
-          h('div', {className: 'plate-book', 'aria-hidden': true}),
-          h(Plank, {color: KNOBS.shelfWood[skyMode] || '#8a5a35', bare: true})),
-        KNOBS.cardName && h('div', {className: 'plate-brand'}, KNOBS.cardName)),
-      h('div', {className: 'plate-actions'},
-        h('button', {type: 'button', className: 'main', onClick: () => { const resume = plateCard.resume; setPlateCard(null); if (resume && readMode === 'rsvp') setIsPlaying(true); }}, 'Continue'),
-        (activeBook.plates || []).length > 1 && h('button', {type: 'button', onClick: () => { setPlateCard(null); setContentsTab('plates'); setShowChapters(true); }}, 'All plates'),
-        h('button', {type: 'button', onClick: () => { setShowPlates(false); const resume = plateCard.resume; setPlateCard(null); if (resume && readMode === 'rsvp') setIsPlaying(true); }}, 'Skip plates'))));
+  const looking = plateCard?.list[plateCard.k];
+  const pictureSheet = activeBook && looking && h(PictureCard, {pic: looking, sky: skyMode, theme: readerTheme, who: catHere, disc: !hideMoonSun, pixelLamp, lit: pageLit, onLight: e => { e.stopPropagation(); setPageLit(v => !v); triggerHaptic('medium'); },
+    main: plateCard.from === 'speed' ? {text: 'Continue', go: nextOrOn} : plateCard.from === 'list' ? {text: 'Go to page', go: () => goToPicture(looking)} : {text: 'Close', go: nextOrOn},
+    onList: gallery.length > 1 ? morePictures : null, onClose: () => plateCard.from === 'list' ? morePictures() : setPlateCard(null)});
   // What each step of the intro shows. `show` appears in the light, `body` is on the card.
   const showsDemo = showIntro && ['pace', 'page'].includes(INTRO_STEPS[introStep]);
   const toPick = (window.CURATED_BOOKS || []).filter(b => !books.some(x => sampleBookKey(x) === sampleBookKey(b)));
@@ -6224,7 +6377,7 @@ function App({hello = ''}) {
         pageMode !== 'scroll' && h(Seg, {label: 'Page turn', value: pageAnimStyle, onChange: setPageAnimStyle, options: [['slide', 'Slide'], ['curl', 'Flip'], ['fade', 'Fade']]}),
         h(Seg, {label: 'Lines', value: textAlign, onChange: setTextAlign, options: [['left', 'Left'], ['center', 'Center'], ['justify', 'Even']]})),
     h(Seg, {label: 'Progress shows', value: progressDisplay, onChange: setProgressDisplay, options: [['percent', 'Percent'], ['page', 'Page']]}),
-    h(Toggle, {label: 'Show illustration plates', on: showPlates, onChange: setShowPlates}));
+    everyPicture.length > 0 && h(Toggle, {label: 'Pictures', on: showPlates, onChange: setShowPlates}));
   return h(
     'div',
     {className: 'ui w-full', style: {height: '100dvh', background: readerTheme.bg, color: readerTheme.ink, ...vars}},
@@ -6561,7 +6714,7 @@ function App({hello = ''}) {
                 key: activeBook.id + pageMode, book: activeBook, at: wordIndex, theme: readerTheme, sky: skyMode, font: theme, size: Math.round(FONT_SIZES[fontSizeIdx] * 16 * 2) / 2,
                 align: textAlign, lang: bookLanguage, turnStyle: pageAnimStyle, numbers: progressDisplay === 'page', two: twoPages, marks: activeBook.highlights || NO_MARKS, picked: wordSelection, found,
                 quiet: quietNow, room: showRoom, lit: pageLit, onLight: e => { e.stopPropagation(); setPageLit(v => !v); triggerHaptic('medium'); }, disc: !hideMoonSun, pixelLamp, arrows: supportsHover, api: pagerRef,
-                onTurn: setWordIndex, onWhere: setPageInfo, onFits: setTwoFit, onQuiet: () => setPageControls(false), onHold: holdWord, onScrollWay: setPageControls, showPlates,
+                onTurn: setWordIndex, onWhere: setPageInfo, onFits: setTwoFit, onQuiet: () => setPageControls(false), onHold: holdWord, onScrollWay: setPageControls, pictures,
                 onTap: tapPage,
               }),
           !speedOn && pageMode !== 'scroll' && supportsHover && viewportWidth >= 700 && [-1, 1].map(dir => h('button', {key: dir, type: 'button', className: 'round plain page-arrow' + (dir > 0 ? ' next' : ''), style: {[dir > 0 ? 'right' : 'left']: 10}, 'aria-label': dir > 0 ? 'Next page' : 'Previous page', onClick: () => turnPage(dir)}, h(PixelIcon, {name: 'back'}))),
@@ -6572,7 +6725,7 @@ function App({hello = ''}) {
           {
             className: 'h-full flex flex-col overflow-hidden relative',
             onClickCapture: (e) => {
-              if (!activeSpineId) return;
+              if (!activeSpineId || e.target === fileInputRef.current) return;      // 'Add pictures' opens the file window while the book's card is still up
               const activeNode = spineNodesRef.current[activeSpineId];
               if (activeNode && activeNode.contains(e.target)) return;
               e.preventDefault();
@@ -7057,7 +7210,7 @@ function App({hello = ''}) {
     contentsSheet,
     cardSheet,
     readerSheet,
-    plateOverlay,
+    pictureSheet,
     opening &&
       h(OpeningBook, {key: opening.book.id, book: opening.book, from: opening.from, color: opening.color, onOpen: () => openBook(opening.book, opening.mode), onDone: () => setOpening(null)}),
     pendingDeleteId &&
