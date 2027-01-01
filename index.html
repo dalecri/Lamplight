@@ -4969,6 +4969,32 @@ function App({hello = ''}) {
     }, 1000);
     return () => clearInterval(interval);
   }, [sleepTimerMinutes]);
+  // Keep the screen awake while speed reading: your hands are off the phone, so without
+  // this it dims and locks mid-chapter. The lock is asked for when RSVP starts playing
+  // and handed back on pause, finish, the sleep timer, or leaving the reader, so the
+  // shelf never holds the screen on. Phones drop the lock when the app goes to the
+  // background, so it is asked for again on return if the words are still playing.
+  // Where the browser has no wake lock (or says no), reading carries on as before.
+  useEffect(() => {
+    if (!isPlaying || readMode !== 'rsvp' || !activeBook) return;
+    if (!('wakeLock' in navigator)) return;
+    let lock = null, wanted = true;
+    const ask = async () => {
+      try {
+        lock = await navigator.wakeLock.request('screen');
+        lock.addEventListener('release', () => { lock = null; });
+        if (!wanted) { lock.release().catch(() => {}); lock = null; }
+      } catch (e) { lock = null; }
+    };
+    const look = () => { if (!document.hidden && !lock) ask(); };
+    ask();
+    document.addEventListener('visibilitychange', look);
+    return () => {
+      wanted = false;
+      document.removeEventListener('visibilitychange', look);
+      if (lock) lock.release().catch(() => {});
+    };
+  }, [isPlaying, readMode, activeBook]);
   const LAMP_PULL_MAX = 68;
   // A tap on the lamp, moon, sun or fire: play or pause while speed reading, light switch on the shelf.
   const [lightsOut, setLightsOut] = useState(false);
